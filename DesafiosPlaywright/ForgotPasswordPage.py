@@ -7,7 +7,9 @@ class ForgotPasswordPage(BasePage):
         super().__init__(page)
         self.email = page.locator("#email")
         self.submit = page.locator("#form_submit")
-        self.titulo_resultado = page.locator("h1")
+        self.mensaje_confirmacion = page.get_by_text(
+            "Your e-mail's been sent!", exact=True
+        )
 
     def enviar(self, email: str | None = None) -> Response | None:
         if email is not None:

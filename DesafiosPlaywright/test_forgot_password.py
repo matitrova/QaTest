@@ -16,52 +16,50 @@ def test_el_campo_email_no_tiene_validacion_de_formato_html(page: Page) -> None:
     assert page.locator("#email").get_attribute("type") == "text"
 
 
-# El formulario responde 500 Internal Server Error con cualquier email que
-# tenga forma de email, sin importar que sea uno real. No hay ningún mensaje
-# de "te enviamos un correo" que esta página pueda mostrar en los hechos.
+# El servidor ya no devuelve 500: responde 200 y redirige a /email_sent con
+# cualquier email que tenga forma de email, sin importar que sea uno real.
+# Sigue sin haber ninguna confirmación de que el correo se mandó de verdad --
+# solo un mensaje fijo que el servidor muestra siempre, acierte o no.
 
-def test_envio_con_email_valido_responde_500(page: Page) -> None:
+def test_envio_con_email_valido_responde_200(page: Page) -> None:
     forgot_password_page = ForgotPasswordPage(page)
     page.goto(f"{BASE_URL}/forgot_password")
 
     response = forgot_password_page.enviar("usuario@example.com")
 
-    assert response.status == 500
-    expect(forgot_password_page.titulo_resultado).to_have_text(
-        "Internal Server Error"
-    )
+    assert response.status == 200
+    assert response.url == f"{BASE_URL}/email_sent"
+    expect(forgot_password_page.mensaje_confirmacion).to_be_visible()
 
 
-# El 500 no depende de que el email tenga mala forma: pasa igual con el campo
-# vacío. Si el error fuera por una validación de formato que el servidor
-# hiciera mal, un campo vacío debería fallar distinto (o antes) que un email
-# con "@" -- en cambio, el resultado es idéntico en los dos casos, lo que
-# descarta que sea un problema de parseo del valor ingresado.
+# El 200 no depende de que el email tenga buena forma: pasa igual con el
+# campo vacío. Si el servidor validara el formato antes de "mandar" el
+# correo, un campo vacío debería fallar distinto (o antes) que un email con
+# "@" -- en cambio, el resultado es idéntico en los dos casos, lo que
+# confirma que el servidor jamás mira el contenido del campo.
 
-def test_envio_con_email_vacio_tambien_responde_500(page: Page) -> None:
+def test_envio_con_email_vacio_tambien_responde_200(page: Page) -> None:
     forgot_password_page = ForgotPasswordPage(page)
     page.goto(f"{BASE_URL}/forgot_password")
 
     response = forgot_password_page.enviar("")
 
-    assert response.status == 500
-    expect(forgot_password_page.titulo_resultado).to_have_text(
-        "Internal Server Error"
-    )
+    assert response.status == 200
+    assert response.url == f"{BASE_URL}/email_sent"
+    expect(forgot_password_page.mensaje_confirmacion).to_be_visible()
 
 
 # Mismo resultado con un string que ni siquiera tiene forma de email (sin "@"
 # ni dominio): los tres casos -- válido, vacío, basura -- dan exactamente el
-# mismo 500, lo que confirma que el formulario está roto en el servidor para
-# cualquier input, no solo para casos límite de validación.
+# mismo 200 con el mismo mensaje fijo, lo que confirma que el formulario
+# nunca valida nada en el servidor, solo dejó de romperse con un 500.
 
-def test_envio_con_texto_sin_forma_de_email_tambien_responde_500(page: Page) -> None:
+def test_envio_con_texto_sin_forma_de_email_tambien_responde_200(page: Page) -> None:
     forgot_password_page = ForgotPasswordPage(page)
     page.goto(f"{BASE_URL}/forgot_password")
 
     response = forgot_password_page.enviar("esto no es un email")
 
-    assert response.status == 500
-    expect(forgot_password_page.titulo_resultado).to_have_text(
-        "Internal Server Error"
-    )
+    assert response.status == 200
+    assert response.url == f"{BASE_URL}/email_sent"
+    expect(forgot_password_page.mensaje_confirmacion).to_be_visible()

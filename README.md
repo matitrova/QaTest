@@ -113,10 +113,12 @@ Suite sobre the-internet.herokuapp.com enfocada en problemas clásicos de automa
   esa línea varía entre recargas y que no existe ningún elemento individual
   para ubicarla por locator, solo texto plano dentro de un contenedor común
 - Recuperar contraseña: el formulario de `/forgot_password` responde
-  **500 Internal Server Error** con cualquier input -- un email con formato
-  válido, un campo vacío y un texto sin forma de email dan exactamente el
-  mismo resultado, lo que descarta que el error dependa de una validación de
-  formato
+  **200** y redirige a `/email_sent` con cualquier input -- un email con
+  formato válido, un campo vacío y un texto sin forma de email dan
+  exactamente el mismo resultado, lo que confirma que el servidor nunca
+  valida el contenido del campo (ver nota en "Mejoras sobre lo existente":
+  este formulario devolvía 500 con cualquier input hasta que el sitio lo
+  arregló)
 - Anuncio de entrada (`/entry_ad`): un modal que aparece 500ms después de
   cargar la página, se cierra al tocar el fondo o el botón "Close" pero no al
   tocar su propio contenido, y queda cerrado para el resto de la sesión --
@@ -440,18 +442,21 @@ Suite sobre the-internet.herokuapp.com enfocada en problemas clásicos de automa
   `ShiftingContentListPage.lineas()`. El test lo verifica explícitamente
   comprobando que ese locator exacto da `count() == 0`, en vez de asumir que
   "no funciona" sin probarlo.
-- `/forgot_password` tiene un bug real en el servidor: enviar el formulario
-  devuelve **500 Internal Server Error** sin importar qué se escriba en el
-  campo de email. El propio HTML no ayuda a sospecharlo de entrada: el input
-  es `type="text"`, no `type="email"`, así que el navegador no aplica ninguna
-  validación de formato antes de mandar el POST -- cualquier string llega
-  igual al servidor. Para confirmar que el 500 es un bug del backend y no el
-  resultado esperable de una validación que falla distinto según el input, el
-  test prueba tres casos (`usuario@example.com`, campo vacío y un texto sin
-  forma de email) y verifica que los tres dan la misma respuesta: si el error
-  dependiera de la validación del email, el campo vacío o el texto sin
-  arroba deberían fallar antes o distinto que un email con formato válido, y
-  no es así.
+- `/forgot_password` ya no tiene el bug de servidor que tenía: enviar el
+  formulario respondía **500 Internal Server Error** sin importar qué se
+  escribiera en el campo de email, y desde algún momento entre esta entrada
+  y la anterior el sitio lo arregló -- ahora responde **200** y redirige a
+  `/email_sent` con el mismo mensaje fijo para cualquier input (ver la nota
+  de esta misma investigación en "Mejoras sobre lo existente"). El propio
+  HTML sigue sin ayudar a sospecharlo de entrada: el input es `type="text"`,
+  no `type="email"`, así que el navegador no aplica ninguna validación de
+  formato antes de mandar el POST -- cualquier string llega igual al
+  servidor. Para confirmar que el servidor sigue sin validar nada, el test
+  prueba tres casos (`usuario@example.com`, campo vacío y un texto sin forma
+  de email) y verifica que los tres dan la misma respuesta: si el servidor
+  mirara el contenido del campo, el campo vacío o el texto sin arroba
+  deberían fallar antes o distinto que un email con formato válido, y no es
+  así.
 - `/entry_ad` promete "to re-enable it, click here" en un link que llama a
   `$.post('/entry-ad')` -- con GUION. El único endpoint que el servidor usa
   de verdad para marcar la sesión como "ya cerrado" es `/entry_ad`, con GUION
@@ -2572,6 +2577,39 @@ anotados arriba (`browser_permissions` x2, `chat`, `floating_menu`,
 `forgot_password` x3) siguen fallando exactamente igual, sin ninguna regresión nueva.
 Queda el índice `/frames` como único real del pool de `the-internet.herokuapp.com`
 todavía sin agotar.
+
+**`forgot_password`: uno de los 7 fallos conocidos era un bug que el sitio ya
+arregló, no un problema del sandbox.** Con el índice `/frames` como único resto
+real del pool y sin acceso hoy a `uitestingplayground.com` (el certificado TLS
+que devuelve ahora resuelve a un `*.azurewebsites.net` genérico de Microsoft, no
+al dominio pedido -- la página está caída o migrada, no bloqueada por este
+sandbox), esta entrada retoma la lista de 7 fallos sin investigar que quedó
+anotada en la entrada de `/slow_api`: `browser_permissions` x2, `chat`,
+`floating_menu`, `forgot_password` x3. Se eligió `forgot_password` porque sus
+3 fallos comparten pinta de ser la misma causa, así que arreglarlo de una
+resuelve tres de los 7 de golpe. Reproducido primero con `requests.post()` puro
+contra `/forgot_password`, sin Playwright de por medio, con los mismos tres
+inputs que usa la suite (`usuario@example.com`, vacío, texto sin arroba): los
+tres dan **200** y redirigen a `/email_sent`, no el 500 que esperaban los tests
+-- y la página de destino muestra siempre el mismo texto fijo, "Your e-mail's
+been sent!", dentro de un `<div id="content">` sin ningún `<h1>` adentro (el
+test viejo buscaba `page.locator("h1")`, que en esa página no existe). No es un
+problema de este sandbox ni de la versión de Chromium: es un cambio real del
+sitio, confirmado con una librería HTTP aparte y sin ningún navegador de por
+medio. Se actualizó `ForgotPasswordPage.mensaje_confirmacion` para apuntar a
+ese texto con `get_by_text(exact=True)` en vez de al `<h1>` que ya no está, y
+los tres tests pasaron de esperar un 500 a afirmar lo que el sitio realmente
+hace ahora: 200, redirección a `/email_sent` y el mensaje fijo visible, para
+los tres inputs por igual -- la conclusión de la suite no cambia (el servidor
+sigue sin validar el contenido del campo), solo cambió cuál es el código de
+respuesta y dónde vive la confirmación. Los 4 tests de `test_forgot_password.py`
+se corrieron tres veces seguidas sin un solo fallo. También se corrió la suite
+completa de `DesafiosPlaywright` (458 tests) antes y después del cambio: antes,
+los mismos 7 fallos ya conocidos; después, los otros 4 (`browser_permissions`
+x2, `chat`, `floating_menu`) siguen fallando exactamente igual y nada más se
+rompió -- es decir, los tres de `forgot_password` quedaron resueltos sin
+ninguna regresión nueva. Quedan sin investigar `browser_permissions` x2,
+`chat` y `floating_menu` para la próxima entrada de este tipo.
 
 ## Instalación
 
