@@ -2566,8 +2566,12 @@ se podía adivinar sin probarlo: `frame_locator("#shadow-frame")` lo encuentra d
 desde la página, sin nombrar `<frame-host>` ni su shadow root en el camino, porque el
 motor de selectores de Playwright atraviesa shadow roots abiertos solo -- a diferencia
 de `querySelector()` del propio navegador, que se detiene en ese límite. Los 5 tests
-nuevos se corrieron tres veces seguidas sin un solo fallo. Queda el índice `/frames`
-como único real del pool de `the-internet.herokuapp.com` todavía sin agotar.
+nuevos se corrieron tres veces seguidas sin un solo fallo. También se corrió la suite
+completa de `DesafiosPlaywright` (458 tests): los mismos 7 fallos ya conocidos y
+anotados arriba (`browser_permissions` x2, `chat`, `floating_menu`,
+`forgot_password` x3) siguen fallando exactamente igual, sin ninguna regresión nueva.
+Queda el índice `/frames` como único real del pool de `the-internet.herokuapp.com`
+todavía sin agotar.
 
 ## Instalación
 
