@@ -3,7 +3,7 @@
 [![Tests](https://github.com/matitrova/QaTest/actions/workflows/tests.yml/badge.svg)](https://github.com/matitrova/QaTest/actions/workflows/tests.yml)
 
 Automatización de pruebas con **Python, Pytest y Playwright**, sobre interfaces web y
-APIs REST. **639 casos de prueba** organizados con el patrón **Page Object Model**, que
+APIs REST. **652 casos de prueba** organizados con el patrón **Page Object Model**, que
 corren en integración continua con **GitHub Actions** en cada push.
 
 Incluye automatización sobre **ISPBoss**, un sistema real de gestión y facturación para
@@ -14,7 +14,7 @@ proveedores de internet en el que trabajé cuatro años como responsable de cali
 | Suite | Sobre qué | Tests | Tipo |
 |---|---|---|---|
 | [`IspbossTest`](IspbossTest) | ISPBoss, sistema real (entorno beta) | 3 | UI · E2E |
-| [`DesafiosPlaywright`](DesafiosPlaywright) | the-internet.herokuapp.com | 424 | UI |
+| [`DesafiosPlaywright`](DesafiosPlaywright) | the-internet.herokuapp.com | 437 | UI |
 | [`UiTestingPlaygroundTest`](UiTestingPlaygroundTest) | uitestingplayground.com | 93 | UI |
 | [`TestX`](TestX) | SauceDemo (e-commerce) | 29 | UI |
 | [`ReqResTest`](ReqResTest) | API de ReqRes | 25 | API |
@@ -385,6 +385,23 @@ Suite sobre the-internet.herokuapp.com enfocada en problemas clásicos de automa
   la respuesta real con un timeout de 35 segundos y confirma que, lejos
   de completar con 200 como da a entender el propio texto de la página,
   el pedido vence siempre con **503**.
+- TinyMCE (`/tinymce`): un editor WYSIWYG real (TinyMCE 5) montado dentro
+  de un `<iframe title="Rich Text Area">`, con una barra reducida a Undo,
+  Redo, Bold, Italic, alineación e indentación. Undo y Redo nacen
+  deshabilitados (`aria-disabled="true"`) porque el editor arranca sin
+  ningún historial; recién después de la primera edición Undo se habilita
+  y revierte al contenido con el que cargó la página (no a texto vacío),
+  dejando a su vez habilitado Redo para reaplicar ese mismo cambio.
+  Negrita y cursiva no tocan el texto visible: envuelven la selección en
+  `<strong>`/`<em>` dentro del HTML real del documento del iframe,
+  verificado con `inner_html()` porque `inner_text()` no distinguiría el
+  resultado del texto sin formato -- y Bold es un toggle que vuelve al
+  HTML original la segunda vez, reflejado en `aria-pressed`, no en una
+  clase CSS. Los tres botones de alineación pisan un único `style`
+  inline de `text-align` en el `<p>` contenedor en vez de acumularse, y
+  aumentar sangría suma `padding-left: 40px` por click mientras que
+  disminuirla sin ninguna sangría previa queda deshabilitado -- no es un
+  botón que "no haga nada" en silencio.
 
 **Desafíos técnicos resueltos:**
 - El timeout default de `expect()` (5000ms) quedaba corto contra la demora simulada del sitio (~5s) y hacía flaky el test — ajustado explícitamente en vez de agrandarlo a ciegas, confirmado corriendo la suite varias veces seguidas.
@@ -1313,6 +1330,20 @@ Suite sobre the-internet.herokuapp.com enfocada en problemas clásicos de automa
   hacía falta abortarlo: alcanza con no esperarlo, y un test aparte
   (`page.expect_request()`, sin esperar la respuesta) confirma que sí se
   dispara de verdad.
+- `/tinymce` es el caso que esta misma suite había descartado antes por
+  asumirlo de solo lectura en entornos sandboxeados -- resultó ser
+  editable de verdad, pero con dos trampas propias. La primera es el
+  `id` del iframe de contenido: TinyMCE lo genera como `mce_0_ifr` (un
+  contador interno, no un valor al azar como los ids de otras páginas de
+  este mismo sitio), así que apoyarse en ese número hubiera sido frágil
+  sin necesidad -- el iframe también expone `title="Rich Text Area"`, un
+  atributo de accesibilidad estable que no depende de cuántos editores
+  haya en la página, y es el que usa `page.frame_locator()`. La segunda
+  es que la barra de herramientas vive en el documento principal, pero
+  el contenido editable vive en el `document` del iframe: un locator de
+  Playwright puede atravesar esa frontera para clickear un botón de la
+  barra y leer el resultado dentro del iframe en la misma función de
+  test, sin ningún `frame_locator` intermedio para los botones en sí.
 
 ```bash
 cd DesafiosPlaywright && python3 -m pytest -v
