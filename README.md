@@ -3,7 +3,7 @@
 [![Tests](https://github.com/matitrova/QaTest/actions/workflows/tests.yml/badge.svg)](https://github.com/matitrova/QaTest/actions/workflows/tests.yml)
 
 Automatización de pruebas con **Python, Pytest y Playwright**, sobre interfaces web y
-APIs REST. **652 casos de prueba** organizados con el patrón **Page Object Model**, que
+APIs REST. **657 casos de prueba** organizados con el patrón **Page Object Model**, que
 corren en integración continua con **GitHub Actions** en cada push.
 
 Incluye automatización sobre **ISPBoss**, un sistema real de gestión y facturación para
@@ -15,7 +15,7 @@ proveedores de internet en el que trabajé cuatro años como responsable de cali
 |---|---|---|---|
 | [`IspbossTest`](IspbossTest) | ISPBoss, sistema real (entorno beta) | 3 | UI · E2E |
 | [`DesafiosPlaywright`](DesafiosPlaywright) | the-internet.herokuapp.com | 437 | UI |
-| [`UiTestingPlaygroundTest`](UiTestingPlaygroundTest) | uitestingplayground.com | 93 | UI |
+| [`UiTestingPlaygroundTest`](UiTestingPlaygroundTest) | uitestingplayground.com | 98 | UI |
 | [`TestX`](TestX) | SauceDemo (e-commerce) | 29 | UI |
 | [`ReqResTest`](ReqResTest) | API de ReqRes | 25 | API |
 | [`RestfulBookerTest`](RestfulBookerTest) | API de Restful Booker, con autenticación | 29 | API |
@@ -1351,7 +1351,7 @@ cd DesafiosPlaywright && python3 -m pytest -v
 
 ---
 
-## UI Testing Playground — ocho formas distintas de estar "oculto", un botón que ignora clicks de JS, una tabla que se reordena sola, una barra de progreso al azar, un link que se reemplaza a sí mismo al pasarle el mouse, un botón cuyo id cambia en cada carga, un dato que tarda 15 segundos reales en llegar por AJAX, otro que tarda los mismos 15 segundos sin tocar la red, una página cuya propia carga tarda 5 segundos reales de servidor, un espacio invisible que rompe un XPath aparentemente correcto, tres botones idénticos a simple vista que solo se distinguen por una clase CSS entre varias, un input que un div superpuesto vacía solo si se escribe sin escrollarlo antes a la vista, un botón verde que queda tapado por uno azul idéntico en posición al clickearlo, un botón que solo cambia de nombre si el campo se edita de una forma que el navegador reconoce como real, un segundo diálogo nativo que aparece recién un segundo después de responder al primero, un generador de GUID escondido dentro de un shadow root que el DOM global ni siquiera puede ver, un botón que un contenedor con scroll recorta fuera de su área visible sin que `is_visible()` se dé cuenta, un texto visible en pantalla que no es igual, carácter a carácter, al nodo de texto crudo del DOM que lo contiene, un formulario de login cuyos campos empiezan con id="username"/id="password" en el HTML real pero quedan con un GUID al azar apenas termina de cargar la página, y nueve controles -- ocho de formulario y un `<div contenteditable>` -- que fill("") vacía por igual pero que no se leen todos con la misma API
+## UI Testing Playground — ocho formas distintas de estar "oculto", un botón que ignora clicks de JS, una tabla que se reordena sola, una barra de progreso al azar, un link que se reemplaza a sí mismo al pasarle el mouse, un botón cuyo id cambia en cada carga, un dato que tarda 15 segundos reales en llegar por AJAX, otro que tarda los mismos 15 segundos sin tocar la red, una página cuya propia carga tarda 5 segundos reales de servidor, un espacio invisible que rompe un XPath aparentemente correcto, tres botones idénticos a simple vista que solo se distinguen por una clase CSS entre varias, un input que un div superpuesto vacía solo si se escribe sin escrollarlo antes a la vista, un botón verde que queda tapado por uno azul idéntico en posición al clickearlo, un botón que solo cambia de nombre si el campo se edita de una forma que el navegador reconoce como real, un segundo diálogo nativo que aparece recién un segundo después de responder al primero, un generador de GUID escondido dentro de un shadow root que el DOM global ni siquiera puede ver, un botón que un contenedor con scroll recorta fuera de su área visible sin que `is_visible()` se dé cuenta, un texto visible en pantalla que no es igual, carácter a carácter, al nodo de texto crudo del DOM que lo contiene, un formulario de login cuyos campos empiezan con id="username"/id="password" en el HTML real pero quedan con un GUID al azar apenas termina de cargar la página, nueve controles -- ocho de formulario y un `<div contenteditable>` -- que fill("") vacía por igual pero que no se leen todos con la misma API, y un campo de texto que arranca habilitado pese al nombre del único botón de la página ("Enable Edit Field with 5 seconds delay"), que en realidad lo deja inválido por 5 segundos reales antes de volver a habilitarlo solo
 
 Suite sobre uitestingplayground.com, un sitio diseñado a propósito para casos difíciles
 de automatización (a diferencia de the-internet, acá el desafío es cada página puntual,
@@ -1842,6 +1842,20 @@ no el sitio completo).
   (`AjaxDataPage`, `AlertsPage`, etc.) para las fixtures propias de la suite, y `str` para
   `id_campo` en el único test parametrizado (Clear Input). Verificado corriendo los 93 tests
   de la suite dos veces seguidas sin ningún fallo.
+- `/disabledinput`: un campo de texto y un botón llamado "Enable Edit Field with 5
+  seconds delay", verificando que el campo arranca habilitado desde que carga la
+  página -- pese a lo que promete el nombre del botón -- y que clickearlo hace
+  justo lo contrario de lo que dice: lo deshabilita de inmediato (confirmado
+  leyendo el propio label de estado, que pasa a "Input Disabled..."), y recién 5
+  segundos reales después lo vuelve a habilitar ("Input Enabled..."). Mientras
+  está deshabilitado, `fill()` reintenta contra el chequeo de actionability de
+  "enabled" hasta agotar su timeout y falla sin escribir nada; un
+  `expect().to_be_enabled()` reemplaza al `sleep(5)` a ciegas que pediría la
+  consigna de la página. Una vez habilitado, `fill()` deja el valor puesto y
+  dispara el evento `input`, pero el `onchange` que la página usa para
+  actualizar el status -- "Value changed to: ..." -- no dispara hasta que el
+  campo pierde el foco con `blur()`. Verificado corriendo los 98 tests de la
+  suite tres veces seguidas sin ningún fallo.
 
 ```bash
 cd UiTestingPlaygroundTest && python3 -m pytest -v
