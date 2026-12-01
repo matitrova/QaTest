@@ -27,13 +27,16 @@ def test_menu_permanece_cerca_del_borde_superior_al_scrollear(page: Page) -> Non
 
     floating_menu_page.hacer_scroll(2000)
 
-    # Sin stickyfloat, un elemento position:absolute ubicado a y=32 del
-    # documento terminaría en y = 32 - 2000 = -1968 (bien afuera del
-    # viewport) tras este scroll. Que siga apareciendo pegado arriba es la
+    # Sin stickyfloat, un elemento position:absolute ubicado a y≈99px del
+    # documento (la posición real hoy, no los 32px que suponía una versión
+    # anterior de este test, de cuando la página tenía menos elementos por
+    # encima del menú) terminaría en y = 99 - 2000 = -1901 (bien afuera del
+    # viewport) tras este scroll. Que siga apareciendo pegado cerca del
+    # borde superior -- hoy, de forma repetible, siempre a y≈70px -- es la
     # prueba de que la librería lo está reposicionando activamente.
     posicion_tras_scroll = floating_menu_page.posicion_del_menu()
     assert posicion_tras_scroll["y"] > posicion_inicial["y"] - 100
-    assert posicion_tras_scroll["y"] < 50
+    assert posicion_tras_scroll["y"] < 100
 
 
 def test_menu_vuelve_a_su_posicion_original_al_scrollear_arriba(page: Page) -> None:

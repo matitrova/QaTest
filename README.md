@@ -527,10 +527,14 @@ Suite sobre the-internet.herokuapp.com enfocada en problemas clásicos de automa
   cerca del borde superior. Por eso el test no afirma nada sobre el valor de
   `top` en sí (que crece sin límite junto con el scroll) sino sobre la
   posición resultante en pantalla (`bounding_box()`): sin esta librería, un
-  elemento `position: absolute` ubicado a 32px del tope del documento
-  terminaría en `y = 32 - 2000 = -1968` (bien afuera del viewport) después
-  de un scroll de 2000px, y que siga apareciendo pegado arriba es la prueba
-  de que algo lo está reposicionando activamente en cada frame.
+  elemento `position: absolute` ubicado a ~99px del tope del documento (la
+  posición real hoy; ver la entrada de "Mejoras sobre lo existente" sobre
+  por qué no son los 32px que suponía una versión anterior de este test)
+  terminaría en `y = 99 - 2000 = -1901` (bien afuera del viewport) después
+  de un scroll de 2000px, y que siga apareciendo pegado cerca del borde
+  superior -- de forma repetible, siempre a `y≈70px`, cualquiera sea la
+  cantidad scrolleada -- es la prueba de que algo lo está reposicionando
+  activamente en cada frame.
 - `/infinite_scroll` usa la librería `jscroll`, que no agrega contenido ante
   "cualquier" scroll sino solo cuando el scroll deja el final del documento
   lo bastante cerca del borde inferior del viewport -- por eso el contenido
@@ -2655,6 +2659,53 @@ x2, `chat`, `floating_menu`) siguen fallando exactamente igual y nada más se
 rompió -- es decir, los tres de `forgot_password` quedaron resueltos sin
 ninguna regresión nueva. Quedan sin investigar `browser_permissions` x2,
 `chat` y `floating_menu` para la próxima entrada de este tipo.
+
+**`floating_menu`: el umbral de la aserción estaba atado a un layout que ya
+cambió, no a un comportamiento real de `stickyfloat`.** Con el índice `/frames`
+como único resto real del pool de `the-internet.herokuapp.com` (sigue
+descartado: solo linkea a `/nested_frames`, ya cubierto, y a `/iframe`, el
+WYSIWYG editable que esta suite no toca) y sin acceso hoy a
+`uitestingplayground.com` (mismo síntoma que en la entrada anterior: el
+certificado TLS que devuelve resuelve a un `*.azurewebsites.net` genérico de
+Microsoft, no al dominio pedido), esta entrada retoma la lista de fallos sin
+investigar: de los tres que quedaban (`browser_permissions` x2, `chat`,
+`floating_menu`), los dos primeros resultaron **no reproducibles** --
+`test_browser_permissions.py` y `test_chat.py` corrieron limpios varias veces
+seguidas sin un solo fallo, así que lo que haya estado fallando ya no está
+presente. El que sí reprodujo de forma perfectamente estable, siempre con el
+mismo valor exacto, fue `floating_menu`:
+`test_menu_permanece_cerca_del_borde_superior_al_scrollear` esperaba
+`bounding_box()["y"] < 50` tras scrollear 2000px, y el valor real es
+**69.984375px**, siempre, en cinco corridas con distintas cantidades de scroll
+(500, 1000, 2000, 3000 y 5000px) medidas con un script de Playwright suelto,
+sin pytest de por medio. No es flakiness: es que la posición del menú *antes*
+de scrollear también cambió, de los 32px que documentaba una versión anterior
+de este test a **99.375px** hoy -- el layout de la página ganó elementos por
+encima del `#menu` (el bloque `#flash-messages`, vacío pero presente, entre
+otros) que no estaban cuando se escribió el umbral original. El menú sigue
+tan "flotante" como siempre -- sin la librería, a 99.375px de scroll
+restaría 2000 y terminaría en -1901px, bien afuera del viewport -- solo que
+su posición de reposo pegado arriba ya no es menor a 50px sino un valor
+mayor, también estable. Se actualizó el umbral a `< 100` y se corrigieron
+los números del comentario (y los de la nota correspondiente en "Decisiones y
+bugs encontrados" más arriba) para que documenten la realidad medida en vez
+de un valor que quedó viejo. Los 4 tests de `test_floating_menu.py` se
+corrieron tres veces seguidas sin un solo fallo. También se corrió la suite
+completa de `DesafiosPlaywright` (471 tests): los únicos 2 fallos fueron
+`test_digest_auth.py::test_sin_credenciales_la_navegacion_no_cuelga_y_devuelve_401`
+y `test_credenciales_incorrectas_tambien_devuelven_401`, y no cuentan como
+hallazgo nuevo -- este sandbox no tiene la revisión de Chromium que pide
+Playwright 1.61.0 (`chromium_headless_shell-1228`), así que la corrida usó
+`/opt/pw-browsers/chromium` (revisión 1243) como sustituto temporal vía un
+`conftest.py` local, borrado antes de este commit; `digest_auth` es
+justamente el caso que la entrada anterior de este tipo documentó como
+dependiente *de la versión exacta de Chromium*, así que una build distinta
+volviendo a tirar `net::ERR_HTTP_RESPONSE_CODE_FAILURE` en vez de un 401
+normal es un artefacto de ese sustituto, no una regresión real del sitio ni
+de este cambio. Ningún otro test se vio afectado. Queda `browser_permissions`
+y `chat` fuera de la lista de fallos pendientes (no reprodujeron), y el
+índice `/frames` sigue como único resto real del pool de
+`the-internet.herokuapp.com`.
 
 ## Instalación
 
