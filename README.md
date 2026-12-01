@@ -2707,6 +2707,36 @@ y `chat` fuera de la lista de fallos pendientes (no reprodujeron), y el
 índice `/frames` sigue como único resto real del pool de
 `the-internet.herokuapp.com`.
 
+**`test_bookings.py`: el archivo más viejo de `RestfulBookerTest` no seguía la
+convención que ya tenían sus hermanos.** Repasado el pool completo antes de
+escribir nada (los 76 links reales del menú de `the-internet.herokuapp.com`
+contra los 73 slugs que ya tiene `DesafiosPlaywright`, confirmando que sigue
+sin quedar ninguno real salvo el índice `/frames` ya descartado), y sin acceso
+hoy de nuevo a `uitestingplayground.com` (mismo certificado genérico de
+`*.azurewebsites.net`), esta entrada toma el camino de "mejora" en vez de caso
+nuevo. `test_filtros.py` y `test_auth_errores.py` ya factorizan la creación de
+una reserva en una única función `crear_reserva()` del propio archivo;
+`test_bookings.py` -- el primero de los tres, nunca actualizado después --
+seguía repitiendo a mano el mismo diccionario de 8 líneas en 6 de sus 11 tests.
+Se agregó esa misma función (parametrizada en lo que de verdad varía entre
+tests: nombre, precio, fechas, depósito y necesidades) y se reescribieron esos
+6 tests para usarla. De paso, dos hallazgos menores: `import pytest` nunca se
+usaba en el archivo (no hay un solo `@pytest.mark` ni fixture propia definida
+ahí), y `test_reserva_patch` -- mal nombrado, parecía una variación de
+`test_patch_reserva` dos líneas arriba -- en realidad probaba otra cosa por
+completo: un PATCH sin cookie de token, que tiene que dar 403 igual que ya
+prueban `test_put_sin_token_responde_403` y `test_put_con_token_invalido...`
+en `test_auth_errores.py` para PUT. Se renombró a
+`test_patch_sin_token_responde_403` para que el nombre diga lo que el test
+confirma, y se le sacó la reserva completa que armaba sin usar (solo hacía
+falta un id cualquiera para intentar el PATCH). La suite completa (29 tests)
+se corrió tres veces seguidas sin un solo fallo. No se tocaron
+`test_filtros.py` ni `test_auth_errores.py`: cada archivo de esta carpeta
+define su propio `crear_reserva()` a propósito, con la forma que necesita
+cada uno -- subirlos a un helper común en `conftest.py` hubiera sido forzar
+una abstracción compartida donde el repo ya eligió, de forma consistente,
+tres funciones chicas y locales.
+
 ## Instalación
 
 ```bash
