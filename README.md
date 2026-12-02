@@ -3,7 +3,7 @@
 [![Tests](https://github.com/matitrova/QaTest/actions/workflows/tests.yml/badge.svg)](https://github.com/matitrova/QaTest/actions/workflows/tests.yml)
 
 Automatización de pruebas con **Python, Pytest y Playwright**, sobre interfaces web y
-APIs REST. **657 casos de prueba** organizados con el patrón **Page Object Model**, que
+APIs REST. **662 casos de prueba** organizados con el patrón **Page Object Model**, que
 corren en integración continua con **GitHub Actions** en cada push.
 
 Incluye automatización sobre **ISPBoss**, un sistema real de gestión y facturación para
@@ -15,7 +15,7 @@ proveedores de internet en el que trabajé cuatro años como responsable de cali
 |---|---|---|---|
 | [`IspbossTest`](IspbossTest) | ISPBoss, sistema real (entorno beta) | 3 | UI · E2E |
 | [`DesafiosPlaywright`](DesafiosPlaywright) | the-internet.herokuapp.com | 437 | UI |
-| [`UiTestingPlaygroundTest`](UiTestingPlaygroundTest) | uitestingplayground.com | 98 | UI |
+| [`UiTestingPlaygroundTest`](UiTestingPlaygroundTest) | uitestingplayground.com | 103 | UI |
 | [`TestX`](TestX) | SauceDemo (e-commerce) | 29 | UI |
 | [`ReqResTest`](ReqResTest) | API de ReqRes | 25 | API |
 | [`RestfulBookerTest`](RestfulBookerTest) | API de Restful Booker, con autenticación | 29 | API |
@@ -1355,7 +1355,7 @@ cd DesafiosPlaywright && python3 -m pytest -v
 
 ---
 
-## UI Testing Playground — ocho formas distintas de estar "oculto", un botón que ignora clicks de JS, una tabla que se reordena sola, una barra de progreso al azar, un link que se reemplaza a sí mismo al pasarle el mouse, un botón cuyo id cambia en cada carga, un dato que tarda 15 segundos reales en llegar por AJAX, otro que tarda los mismos 15 segundos sin tocar la red, una página cuya propia carga tarda 5 segundos reales de servidor, un espacio invisible que rompe un XPath aparentemente correcto, tres botones idénticos a simple vista que solo se distinguen por una clase CSS entre varias, un input que un div superpuesto vacía solo si se escribe sin escrollarlo antes a la vista, un botón verde que queda tapado por uno azul idéntico en posición al clickearlo, un botón que solo cambia de nombre si el campo se edita de una forma que el navegador reconoce como real, un segundo diálogo nativo que aparece recién un segundo después de responder al primero, un generador de GUID escondido dentro de un shadow root que el DOM global ni siquiera puede ver, un botón que un contenedor con scroll recorta fuera de su área visible sin que `is_visible()` se dé cuenta, un texto visible en pantalla que no es igual, carácter a carácter, al nodo de texto crudo del DOM que lo contiene, un formulario de login cuyos campos empiezan con id="username"/id="password" en el HTML real pero quedan con un GUID al azar apenas termina de cargar la página, nueve controles -- ocho de formulario y un `<div contenteditable>` -- que fill("") vacía por igual pero que no se leen todos con la misma API, y un campo de texto que arranca habilitado pese al nombre del único botón de la página ("Enable Edit Field with 5 seconds delay"), que en realidad lo deja inválido por 5 segundos reales antes de volver a habilitarlo solo
+## UI Testing Playground — ocho formas distintas de estar "oculto", un botón que ignora clicks de JS, una tabla que se reordena sola, una barra de progreso al azar, un link que se reemplaza a sí mismo al pasarle el mouse, un botón cuyo id cambia en cada carga, un dato que tarda 15 segundos reales en llegar por AJAX, otro que tarda los mismos 15 segundos sin tocar la red, una página cuya propia carga tarda 5 segundos reales de servidor, un espacio invisible que rompe un XPath aparentemente correcto, tres botones idénticos a simple vista que solo se distinguen por una clase CSS entre varias, un input que un div superpuesto vacía solo si se escribe sin escrollarlo antes a la vista, un botón verde que queda tapado por uno azul idéntico en posición al clickearlo, un botón que solo cambia de nombre si el campo se edita de una forma que el navegador reconoce como real, un segundo diálogo nativo que aparece recién un segundo después de responder al primero, un generador de GUID escondido dentro de un shadow root que el DOM global ni siquiera puede ver, un botón que un contenedor con scroll recorta fuera de su área visible sin que `is_visible()` se dé cuenta, un texto visible en pantalla que no es igual, carácter a carácter, al nodo de texto crudo del DOM que lo contiene, un formulario de login cuyos campos empiezan con id="username"/id="password" en el HTML real pero quedan con un GUID al azar apenas termina de cargar la página, nueve controles -- ocho de formulario y un `<div contenteditable>` -- que fill("") vacía por igual pero que no se leen todos con la misma API, y un campo de texto que arranca habilitado pese al nombre del único botón de la página ("Enable Edit Field with 5 seconds delay"), que en realidad lo deja inválido por 5 segundos reales antes de volver a habilitarlo solo, y una página armada a propósito para la espera automática de Playwright donde destildar una sola de cinco propiedades de actionability (visible, habilitado, editable, que nada la tape, que tenga área no nula) y aplicar la invierte por una demora real antes de restaurarla sola, con un detalle que no está en el enunciado: destildar cualquiera de las primeras cuatro sin haber tocado nunca la quinta también colapsa el elemento a un bounding box de 0x0, porque el script de la página nunca inicializa esa bandera hasta que se interactúa con ese checkbox puntual
 
 Suite sobre uitestingplayground.com, un sitio diseñado a propósito para casos difíciles
 de automatización (a diferencia de the-internet, acá el desafío es cada página puntual,
@@ -1860,6 +1860,37 @@ no el sitio completo).
   actualizar el status -- "Value changed to: ..." -- no dispara hasta que el
   campo pierde el foco con `blur()`. Verificado corriendo los 98 tests de la
   suite tres veces seguidas sin ningún fallo.
+- `/autowait`: una página armada específicamente para practicar la espera
+  automática de Playwright, con un combobox que elige el tipo del elemento
+  `#target` (botón, input, textarea, select, label) y cinco checkboxes
+  (Visible, Enabled, Editable, On Top, Non Zero Size) que, al destildarse y
+  tocar un botón "Apply", invierten esa propiedad puntual por una demora real
+  (3, 5 o 10 segundos a elección) antes de que la propia página la restaure
+  sola. El hallazgo más interesante no está en el enunciado: el objeto
+  `options` que la página usa para recordar esas cinco banderas nunca
+  inicializa la clave `nonzero` -- se crea recién cuando ese checkbox puntual
+  dispara su propio evento `change` --, así que hasta que no se lo toca al
+  menos una vez, `!options.nonzero` evalúa `true` (`undefined` es falsy) y la
+  rutina que aplica los settings colapsa el elemento a un `bounding_box()` de
+  0x0 en *cualquier* Apply, no solo cuando se destilda "Non Zero Size" a
+  propósito -- confirmado destildando solo "Enabled" y leyendo el bounding box
+  real antes de clickear, sin asumir nada por el nombre del checkbox que sí se
+  tocó. El primer test deja ese colapso tal cual (botón disabled y sin área al
+  mismo tiempo); el resto primero destilda y vuelve a tildar "Non Zero Size"
+  sin cambiar su resultado -- para que la página registre esa clave de forma
+  explícita -- y así poder aislar una sola propiedad por vez: "Visible"
+  (oculto de verdad pero con el bounding box intacto), "On Top" (un
+  `<div id="overlay">` nuevo, del mismo tamaño y posición exactos que el
+  target, que intercepta el click en vez de tapar nada a la vista) y
+  "Editable" sobre un `<input>` elegido por el combobox (queda `readonly`,
+  que bloquea `fill()` igual que `disabled` bloquearía un `click()`). En
+  todos los casos, un `click()`/`fill()` con poco margen (500ms) agota su
+  propio timeout mientras la propiedad sigue invertida -- confirmado con
+  `pytest.raises` antes de asumir que el mismo call con más tiempo va a
+  funcionar --, y ese mismo `click()`/`fill()`, sin ningún `expect()` ni
+  `sleep()` de por medio, reintenta solo hasta que Playwright considera al
+  elemento actionable otra vez, justo cuando la página lo restaura. Verificado
+  corriendo los 103 tests de la suite dos veces seguidas sin ningún fallo.
 
 ```bash
 cd UiTestingPlaygroundTest && python3 -m pytest -v
