@@ -20,6 +20,7 @@ from OverlappedPage import OverlappedPage
 from ProgressBarPage import ProgressBarPage
 from SampleAppPage import SampleAppPage
 from ScrollbarsPage import ScrollbarsPage
+from ScrollToClickPage import ScrollToClickPage
 from ShadowDomPage import ShadowDomPage
 from TextInputPage import TextInputPage
 from VerifyTextPage import VerifyTextPage
@@ -138,6 +139,12 @@ def sample_app_page(page: Page) -> SampleAppPage:
 def scrollbars_page(page: Page) -> ScrollbarsPage:
     page.goto(f"{BASE_URL}/scrollbars")
     return ScrollbarsPage(page)
+
+
+@pytest.fixture
+def scroll_to_click_page(page: Page) -> ScrollToClickPage:
+    page.goto(f"{BASE_URL}/scrolltoclick")
+    return ScrollToClickPage(page)
 
 
 @pytest.fixture
