@@ -22,6 +22,7 @@ from ProgressBarPage import ProgressBarPage
 from SampleAppPage import SampleAppPage
 from ScrollbarsPage import ScrollbarsPage
 from ScrollToClickPage import ScrollToClickPage
+from SelectPage import SelectPage
 from ShadowDomPage import ShadowDomPage
 from TextInputPage import TextInputPage
 from VerifyTextPage import VerifyTextPage
@@ -152,6 +153,12 @@ def scrollbars_page(page: Page) -> ScrollbarsPage:
 def scroll_to_click_page(page: Page) -> ScrollToClickPage:
     page.goto(f"{BASE_URL}/scrolltoclick")
     return ScrollToClickPage(page)
+
+
+@pytest.fixture
+def select_page(page: Page) -> SelectPage:
+    page.goto(f"{BASE_URL}/select")
+    return SelectPage(page)
 
 
 @pytest.fixture

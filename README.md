@@ -3,7 +3,7 @@
 [![Tests](https://github.com/matitrova/QaTest/actions/workflows/tests.yml/badge.svg)](https://github.com/matitrova/QaTest/actions/workflows/tests.yml)
 
 Automatización de pruebas con **Python, Pytest y Playwright**, sobre interfaces web y
-APIs REST. **680 casos de prueba** organizados con el patrón **Page Object Model**, que
+APIs REST. **690 casos de prueba** organizados con el patrón **Page Object Model**, que
 corren en integración continua con **GitHub Actions** en cada push.
 
 Incluye automatización sobre **ISPBoss**, un sistema real de gestión y facturación para
@@ -15,7 +15,7 @@ proveedores de internet en el que trabajé cuatro años como responsable de cali
 |---|---|---|---|
 | [`IspbossTest`](IspbossTest) | ISPBoss, sistema real (entorno beta) | 3 | UI · E2E |
 | [`DesafiosPlaywright`](DesafiosPlaywright) | the-internet.herokuapp.com | 437 | UI |
-| [`UiTestingPlaygroundTest`](UiTestingPlaygroundTest) | uitestingplayground.com | 121 | UI |
+| [`UiTestingPlaygroundTest`](UiTestingPlaygroundTest) | uitestingplayground.com | 131 | UI |
 | [`TestX`](TestX) | SauceDemo (e-commerce) | 29 | UI |
 | [`ReqResTest`](ReqResTest) | API de ReqRes | 25 | API |
 | [`RestfulBookerTest`](RestfulBookerTest) | API de Restful Booker, con autenticación | 29 | API |
@@ -1355,7 +1355,7 @@ cd DesafiosPlaywright && python3 -m pytest -v
 
 ---
 
-## UI Testing Playground — ocho formas distintas de estar "oculto", un botón que ignora clicks de JS, una tabla que se reordena sola, una barra de progreso al azar, un link que se reemplaza a sí mismo al pasarle el mouse, un botón cuyo id cambia en cada carga, un dato que tarda 15 segundos reales en llegar por AJAX, otro que tarda los mismos 15 segundos sin tocar la red, una página cuya propia carga tarda 5 segundos reales de servidor, un espacio invisible que rompe un XPath aparentemente correcto, tres botones idénticos a simple vista que solo se distinguen por una clase CSS entre varias, un input que un div superpuesto vacía solo si se escribe sin escrollarlo antes a la vista, un botón verde que queda tapado por uno azul idéntico en posición al clickearlo, un botón que solo cambia de nombre si el campo se edita de una forma que el navegador reconoce como real, un segundo diálogo nativo que aparece recién un segundo después de responder al primero, un generador de GUID escondido dentro de un shadow root que el DOM global ni siquiera puede ver, un botón que un contenedor con scroll recorta fuera de su área visible sin que `is_visible()` se dé cuenta, un texto visible en pantalla que no es igual, carácter a carácter, al nodo de texto crudo del DOM que lo contiene, un formulario de login cuyos campos empiezan con id="username"/id="password" en el HTML real pero quedan con un GUID al azar apenas termina de cargar la página, nueve controles -- ocho de formulario y un `<div contenteditable>` -- que fill("") vacía por igual pero que no se leen todos con la misma API, y un campo de texto que arranca habilitado pese al nombre del único botón de la página ("Enable Edit Field with 5 seconds delay"), que en realidad lo deja inválido por 5 segundos reales antes de volver a habilitarlo solo, y una página armada a propósito para la espera automática de Playwright donde destildar una sola de cinco propiedades de actionability (visible, habilitado, editable, que nada la tape, que tenga área no nula) y aplicar la invierte por una demora real antes de restaurarla sola, con un detalle que no está en el enunciado: destildar cualquiera de las primeras cuatro sin haber tocado nunca la quinta también colapsa el elemento a un bounding box de 0x0, porque el script de la página nunca inicializa esa bandera hasta que se interactúa con ese checkbox puntual, y cuatro botones que piden cuatro formas distintas de ser "no clickeable de entrada" -- fuera del viewport, dentro de un contenedor con scroll propio, detrás de un scroll anidado de dos niveles y tapado por un `visibility: hidden` que depende de un hover -- donde el auto-scroll que trae `click()` de Playwright resuelve solo los primeros tres, no el cuarto, y una página armada para practicar selectores CSS -- ID, clase, clase compuesta, atributo, combinador adyacente y general, `:nth-child` en una lista y en una tabla -- con cinco botones que están igual de invisibles para un humano pero no para Playwright: `display:none` y `visibility:hidden` sí cuentan como ocultos, pero un padre con `overflow:hidden` de tamaño cero, `opacity:0` y una posición a miles de píxeles fuera de pantalla no mueven la aguja de `to_be_visible()`, que solo mira el tamaño de la caja propia del elemento y su estilo `visibility`, y tres niveles de shadow DOM anidados que un único locator atraviesa sin nombrar ningún host intermedio
+## UI Testing Playground — ocho formas distintas de estar "oculto", un botón que ignora clicks de JS, una tabla que se reordena sola, una barra de progreso al azar, un link que se reemplaza a sí mismo al pasarle el mouse, un botón cuyo id cambia en cada carga, un dato que tarda 15 segundos reales en llegar por AJAX, otro que tarda los mismos 15 segundos sin tocar la red, una página cuya propia carga tarda 5 segundos reales de servidor, un espacio invisible que rompe un XPath aparentemente correcto, tres botones idénticos a simple vista que solo se distinguen por una clase CSS entre varias, un input que un div superpuesto vacía solo si se escribe sin escrollarlo antes a la vista, un botón verde que queda tapado por uno azul idéntico en posición al clickearlo, un botón que solo cambia de nombre si el campo se edita de una forma que el navegador reconoce como real, un segundo diálogo nativo que aparece recién un segundo después de responder al primero, un generador de GUID escondido dentro de un shadow root que el DOM global ni siquiera puede ver, un botón que un contenedor con scroll recorta fuera de su área visible sin que `is_visible()` se dé cuenta, un texto visible en pantalla que no es igual, carácter a carácter, al nodo de texto crudo del DOM que lo contiene, un formulario de login cuyos campos empiezan con id="username"/id="password" en el HTML real pero quedan con un GUID al azar apenas termina de cargar la página, nueve controles -- ocho de formulario y un `<div contenteditable>` -- que fill("") vacía por igual pero que no se leen todos con la misma API, y un campo de texto que arranca habilitado pese al nombre del único botón de la página ("Enable Edit Field with 5 seconds delay"), que en realidad lo deja inválido por 5 segundos reales antes de volver a habilitarlo solo, y una página armada a propósito para la espera automática de Playwright donde destildar una sola de cinco propiedades de actionability (visible, habilitado, editable, que nada la tape, que tenga área no nula) y aplicar la invierte por una demora real antes de restaurarla sola, con un detalle que no está en el enunciado: destildar cualquiera de las primeras cuatro sin haber tocado nunca la quinta también colapsa el elemento a un bounding box de 0x0, porque el script de la página nunca inicializa esa bandera hasta que se interactúa con ese checkbox puntual, y cuatro botones que piden cuatro formas distintas de ser "no clickeable de entrada" -- fuera del viewport, dentro de un contenedor con scroll propio, detrás de un scroll anidado de dos niveles y tapado por un `visibility: hidden` que depende de un hover -- donde el auto-scroll que trae `click()` de Playwright resuelve solo los primeros tres, no el cuarto, y una página armada para practicar selectores CSS -- ID, clase, clase compuesta, atributo, combinador adyacente y general, `:nth-child` en una lista y en una tabla -- con cinco botones que están igual de invisibles para un humano pero no para Playwright: `display:none` y `visibility:hidden` sí cuentan como ocultos, pero un padre con `overflow:hidden` de tamaño cero, `opacity:0` y una posición a miles de píxeles fuera de pantalla no mueven la aguja de `to_be_visible()`, que solo mira el tamaño de la caja propia del elemento y su estilo `visibility`, y tres niveles de shadow DOM anidados que un único locator atraviesa sin nombrar ningún host intermedio, y cinco `<select>` -- uno cuyas opciones usan non-breaking space entre palabras en vez de espacio común, uno con dos values que comparten el mismo prefijo, y dos multi-select, uno con opciones ya preseleccionadas en el propio HTML -- donde `select_option(label=...)` normaliza el nbsp pero no acepta un regex compilado como label, así que "seleccionar por patrón" en los hechos es filtrar los `<option>` por texto y recién ahí seleccionar por el value real que matchea
 
 Suite sobre uitestingplayground.com, un sitio diseñado a propósito para casos difíciles
 de automatización (a diferencia de the-internet, acá el desafío es cada página puntual,
@@ -1946,8 +1946,28 @@ no el sitio completo).
   otro: `page.locator("#shadow-btn-l3")` perfora los tres niveles sin
   nombrar ningún host intermedio, mientras que
   `document.querySelector()` del navegador no ve nada más allá del árbol
-  liviano. Verificado corriendo los 121 tests de la suite tres veces
-  seguidas sin ningún fallo.
+  liviano.
+- `/select`: cinco controles `<select>` -- single-select por label y por
+  value, uno cuyas opciones (`New York`, `Salt Lake City`, ...) usan un
+  `\xa0` (non-breaking space) en vez de espacio común entre palabras, uno
+  con dos values que comparten el mismo prefijo (`v3.0` y `v3.0-beta`) y
+  dos multi-select, uno con tres opciones ya marcadas `selected` en el
+  propio HTML. A diferencia del XPath de `/nbsp` -- que exige el carácter
+  exacto --, `select_option(label=...)` sí normaliza el nbsp: un label
+  con espacios comunes encuentra igual la opción "Salt Lake City" aunque
+  su texto real use `\xa0` entre las tres palabras. La página promete
+  "regex-based selection" pero `select_option()` no acepta un `Pattern`
+  compilado como label -- lo rompe con un `TypeError`, no con un fallo
+  silencioso --, así que la única forma real de seleccionar "por regex"
+  es filtrar los `<option>` por texto con `.filter(has_text=...)`, leer
+  el `value` de la que matchea y pasarle ese value a `select_option()`;
+  sin anclas, ese mismo patrón matchea tanto "Release 3.0" como "Release
+  3.0 Beta" porque el primero es substring literal del segundo. En el
+  multi-select, pasarle una nueva lista de values a `select_option()` no
+  suma a lo ya tildado: reemplaza por completo la selección anterior, así
+  que las tres frutas preseleccionadas al cargar la página quedan todas
+  destildadas apenas se elige una sola distinta. Verificado corriendo los
+  131 tests de la suite dos veces seguidas sin ningún fallo.
 
 ```bash
 cd UiTestingPlaygroundTest && python3 -m pytest -v
