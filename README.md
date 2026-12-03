@@ -3,7 +3,7 @@
 [![Tests](https://github.com/matitrova/QaTest/actions/workflows/tests.yml/badge.svg)](https://github.com/matitrova/QaTest/actions/workflows/tests.yml)
 
 Automatización de pruebas con **Python, Pytest y Playwright**, sobre interfaces web y
-APIs REST. **667 casos de prueba** organizados con el patrón **Page Object Model**, que
+APIs REST. **680 casos de prueba** organizados con el patrón **Page Object Model**, que
 corren en integración continua con **GitHub Actions** en cada push.
 
 Incluye automatización sobre **ISPBoss**, un sistema real de gestión y facturación para
@@ -15,7 +15,7 @@ proveedores de internet en el que trabajé cuatro años como responsable de cali
 |---|---|---|---|
 | [`IspbossTest`](IspbossTest) | ISPBoss, sistema real (entorno beta) | 3 | UI · E2E |
 | [`DesafiosPlaywright`](DesafiosPlaywright) | the-internet.herokuapp.com | 437 | UI |
-| [`UiTestingPlaygroundTest`](UiTestingPlaygroundTest) | uitestingplayground.com | 108 | UI |
+| [`UiTestingPlaygroundTest`](UiTestingPlaygroundTest) | uitestingplayground.com | 121 | UI |
 | [`TestX`](TestX) | SauceDemo (e-commerce) | 29 | UI |
 | [`ReqResTest`](ReqResTest) | API de ReqRes | 25 | API |
 | [`RestfulBookerTest`](RestfulBookerTest) | API de Restful Booker, con autenticación | 29 | API |
@@ -1355,7 +1355,7 @@ cd DesafiosPlaywright && python3 -m pytest -v
 
 ---
 
-## UI Testing Playground — ocho formas distintas de estar "oculto", un botón que ignora clicks de JS, una tabla que se reordena sola, una barra de progreso al azar, un link que se reemplaza a sí mismo al pasarle el mouse, un botón cuyo id cambia en cada carga, un dato que tarda 15 segundos reales en llegar por AJAX, otro que tarda los mismos 15 segundos sin tocar la red, una página cuya propia carga tarda 5 segundos reales de servidor, un espacio invisible que rompe un XPath aparentemente correcto, tres botones idénticos a simple vista que solo se distinguen por una clase CSS entre varias, un input que un div superpuesto vacía solo si se escribe sin escrollarlo antes a la vista, un botón verde que queda tapado por uno azul idéntico en posición al clickearlo, un botón que solo cambia de nombre si el campo se edita de una forma que el navegador reconoce como real, un segundo diálogo nativo que aparece recién un segundo después de responder al primero, un generador de GUID escondido dentro de un shadow root que el DOM global ni siquiera puede ver, un botón que un contenedor con scroll recorta fuera de su área visible sin que `is_visible()` se dé cuenta, un texto visible en pantalla que no es igual, carácter a carácter, al nodo de texto crudo del DOM que lo contiene, un formulario de login cuyos campos empiezan con id="username"/id="password" en el HTML real pero quedan con un GUID al azar apenas termina de cargar la página, nueve controles -- ocho de formulario y un `<div contenteditable>` -- que fill("") vacía por igual pero que no se leen todos con la misma API, y un campo de texto que arranca habilitado pese al nombre del único botón de la página ("Enable Edit Field with 5 seconds delay"), que en realidad lo deja inválido por 5 segundos reales antes de volver a habilitarlo solo, y una página armada a propósito para la espera automática de Playwright donde destildar una sola de cinco propiedades de actionability (visible, habilitado, editable, que nada la tape, que tenga área no nula) y aplicar la invierte por una demora real antes de restaurarla sola, con un detalle que no está en el enunciado: destildar cualquiera de las primeras cuatro sin haber tocado nunca la quinta también colapsa el elemento a un bounding box de 0x0, porque el script de la página nunca inicializa esa bandera hasta que se interactúa con ese checkbox puntual, y cuatro botones que piden cuatro formas distintas de ser "no clickeable de entrada" -- fuera del viewport, dentro de un contenedor con scroll propio, detrás de un scroll anidado de dos niveles y tapado por un `visibility: hidden` que depende de un hover -- donde el auto-scroll que trae `click()` de Playwright resuelve solo los primeros tres, no el cuarto
+## UI Testing Playground — ocho formas distintas de estar "oculto", un botón que ignora clicks de JS, una tabla que se reordena sola, una barra de progreso al azar, un link que se reemplaza a sí mismo al pasarle el mouse, un botón cuyo id cambia en cada carga, un dato que tarda 15 segundos reales en llegar por AJAX, otro que tarda los mismos 15 segundos sin tocar la red, una página cuya propia carga tarda 5 segundos reales de servidor, un espacio invisible que rompe un XPath aparentemente correcto, tres botones idénticos a simple vista que solo se distinguen por una clase CSS entre varias, un input que un div superpuesto vacía solo si se escribe sin escrollarlo antes a la vista, un botón verde que queda tapado por uno azul idéntico en posición al clickearlo, un botón que solo cambia de nombre si el campo se edita de una forma que el navegador reconoce como real, un segundo diálogo nativo que aparece recién un segundo después de responder al primero, un generador de GUID escondido dentro de un shadow root que el DOM global ni siquiera puede ver, un botón que un contenedor con scroll recorta fuera de su área visible sin que `is_visible()` se dé cuenta, un texto visible en pantalla que no es igual, carácter a carácter, al nodo de texto crudo del DOM que lo contiene, un formulario de login cuyos campos empiezan con id="username"/id="password" en el HTML real pero quedan con un GUID al azar apenas termina de cargar la página, nueve controles -- ocho de formulario y un `<div contenteditable>` -- que fill("") vacía por igual pero que no se leen todos con la misma API, y un campo de texto que arranca habilitado pese al nombre del único botón de la página ("Enable Edit Field with 5 seconds delay"), que en realidad lo deja inválido por 5 segundos reales antes de volver a habilitarlo solo, y una página armada a propósito para la espera automática de Playwright donde destildar una sola de cinco propiedades de actionability (visible, habilitado, editable, que nada la tape, que tenga área no nula) y aplicar la invierte por una demora real antes de restaurarla sola, con un detalle que no está en el enunciado: destildar cualquiera de las primeras cuatro sin haber tocado nunca la quinta también colapsa el elemento a un bounding box de 0x0, porque el script de la página nunca inicializa esa bandera hasta que se interactúa con ese checkbox puntual, y cuatro botones que piden cuatro formas distintas de ser "no clickeable de entrada" -- fuera del viewport, dentro de un contenedor con scroll propio, detrás de un scroll anidado de dos niveles y tapado por un `visibility: hidden` que depende de un hover -- donde el auto-scroll que trae `click()` de Playwright resuelve solo los primeros tres, no el cuarto, y una página armada para practicar selectores CSS -- ID, clase, clase compuesta, atributo, combinador adyacente y general, `:nth-child` en una lista y en una tabla -- con cinco botones que están igual de invisibles para un humano pero no para Playwright: `display:none` y `visibility:hidden` sí cuentan como ocultos, pero un padre con `overflow:hidden` de tamaño cero, `opacity:0` y una posición a miles de píxeles fuera de pantalla no mueven la aguja de `to_be_visible()`, que solo mira el tamaño de la caja propia del elemento y su estilo `visibility`, y tres niveles de shadow DOM anidados que un único locator atraviesa sin nombrar ningún host intermedio
 
 Suite sobre uitestingplayground.com, un sitio diseñado a propósito para casos difíciles
 de automatización (a diferencia de the-internet, acá el desafío es cada página puntual,
@@ -1908,6 +1908,46 @@ no el sitio completo).
   sí solo -- confirmado con un `click()` que agota su propio timeout antes de
   agregar el `hover()` explícito que de verdad lo desbloquea. Verificado
   corriendo los 108 tests de la suite dos veces seguidas sin ningún fallo.
+- `/cssselectors`: una página de práctica de selectores CSS con seis
+  secciones -- ID, clase, atributo, combinadores, `:nth-child` y
+  visibilidad -- más tres niveles de shadow DOM anidados. El selector de
+  clase (`.css-btn-group .css-btn`) agrupa a los tres botones por igual,
+  pero el compuesto (`.css-btn.highlight`, sin espacio, dos clases en el
+  mismo elemento) encuentra solo al tercero, que es el único que suma esa
+  clase extra. El combinador adyacente (`+`) y el general (`~`) se
+  distinguen con los mismos tres hermanos: el `<span>` final sí es
+  adyacente al segundo párrafo (nada se interpone entre los dos), pero no
+  al primero -- `.first-para + .following-span` no encuentra nada porque
+  el hermano inmediato de `.first-para` es `.second-para`, no el span --
+  mientras que `~` lo encuentra desde cualquiera de los dos sin importar
+  la distancia. La sección de visibilidad tiene seis botones ocultos por
+  seis mecanismos CSS distintos, y el algoritmo de `to_be_visible()` de
+  Playwright no los trata a todos igual: `display:none` deja el elemento
+  sin caja (`bounding_box()` da `None`) y `visibility:hidden` sí reserva
+  su caja pero el estilo computado lo descalifica explícitamente, así que
+  los dos cuentan como ocultos -- pero un padre `overflow:hidden` de
+  tamaño cero, `opacity:0` y una posición a -9999px de la pantalla no
+  cuentan para nada: el elemento conserva su propia caja con tamaño real
+  y ningún `visibility:hidden` encima, así que Playwright los reporta
+  como visibles aunque un usuario real no vea ninguno de los tres. La
+  pseudo-clase `:visible` (propia de Playwright, no CSS estándar) filtra
+  exactamente igual que `to_be_visible()`, pero no existe un `:hidden`
+  complementario -- pedirlo explota con un `SyntaxError` real del motor
+  de selectores, no con una lista vacía, y la forma correcta de negarlo
+  es `:not(:visible)`. Encadenarla sola sobre un locator ya resuelto
+  (`locator("button").locator(":visible")`) tampoco filtra ese conjunto:
+  busca descendientes de cada botón que la cumplan, y un `<button>` no
+  tiene hijos, así que siempre da cero sin importar cuántos de los seis
+  sean realmente visibles -- la pseudo-clase tiene que ir pegada al
+  selector de elemento en el mismo paso, no colgada en un `.locator()`
+  encadenado aparte. Por último, tres custom elements anidados
+  (`<css-outer-component>` → `<css-inner-component>` →
+  `<css-deep-component>`) crean shadow roots abiertos uno dentro del
+  otro: `page.locator("#shadow-btn-l3")` perfora los tres niveles sin
+  nombrar ningún host intermedio, mientras que
+  `document.querySelector()` del navegador no ve nada más allá del árbol
+  liviano. Verificado corriendo los 121 tests de la suite tres veces
+  seguidas sin ningún fallo.
 
 ```bash
 cd UiTestingPlaygroundTest && python3 -m pytest -v

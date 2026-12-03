@@ -9,6 +9,7 @@ from ClassAttributePage import ClassAttributePage
 from ClearInputPage import ClearInputPage
 from ClickPage import ClickPage
 from ClientDelayPage import ClientDelayPage
+from CssSelectorsPage import CssSelectorsPage
 from DisabledInputPage import DisabledInputPage
 from DynamicIdPage import DynamicIdPage
 from DynamicTablePage import DynamicTablePage
@@ -73,6 +74,12 @@ def click_page(page: Page) -> ClickPage:
 def client_delay_page(page: Page) -> ClientDelayPage:
     page.goto(f"{BASE_URL}/clientDelay")
     return ClientDelayPage(page)
+
+
+@pytest.fixture
+def css_selectors_page(page: Page) -> CssSelectorsPage:
+    page.goto(f"{BASE_URL}/cssselectors")
+    return CssSelectorsPage(page)
 
 
 @pytest.fixture
