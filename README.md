@@ -3,7 +3,7 @@
 [![Tests](https://github.com/matitrova/QaTest/actions/workflows/tests.yml/badge.svg)](https://github.com/matitrova/QaTest/actions/workflows/tests.yml)
 
 Automatización de pruebas con **Python, Pytest y Playwright**, sobre interfaces web y
-APIs REST. **694 casos de prueba** organizados con el patrón **Page Object Model**, que
+APIs REST. **699 casos de prueba** organizados con el patrón **Page Object Model**, que
 corren en integración continua con **GitHub Actions** en cada push.
 
 Incluye automatización sobre **ISPBoss**, un sistema real de gestión y facturación para
@@ -17,7 +17,7 @@ proveedores de internet en el que trabajé cuatro años como responsable de cali
 | [`DesafiosPlaywright`](DesafiosPlaywright) | the-internet.herokuapp.com | 437 | UI |
 | [`UiTestingPlaygroundTest`](UiTestingPlaygroundTest) | uitestingplayground.com | 135 | UI |
 | [`TestX`](TestX) | SauceDemo (e-commerce) | 29 | UI |
-| [`ReqResTest`](ReqResTest) | API de ReqRes | 25 | API |
+| [`ReqResTest`](ReqResTest) | API de ReqRes | 30 | API |
 | [`RestfulBookerTest`](RestfulBookerTest) | API de Restful Booker, con autenticación | 29 | API |
 | [`ApiTest`](ApiTest) | API de JSONPlaceholder | 15 | API |
 | [`postman/`](postman) | API de Restful Booker, en Postman + Newman | 22 | API |
@@ -2161,6 +2161,12 @@ fixture y se envía en la cookie de las operaciones que lo requieren.
   `PUT` sin token y uno con un token inventado (ambos 403, confirmando que la API valida
   el contenido del token y no solo que la cookie exista), y una reserva pedida con un id
   no numérico (404, el mismo que un id numérico inexistente)
+- Recurso `/api/unknown` (colores) de ReqRes: comparado en la misma corrida contra
+  `/api/users` para confirmar que comparte exactamente la misma forma de paginación
+  (`total: 12`, `per_page: 6`, `total_pages: 2`) aunque sea un recurso sin relación
+  (colores, no personas), con su propio set de campos (`color` en hex, `pantone_value`
+  con el formato real "NN-NNNN"), un color puntual, un id inexistente con el mismo 404
+  que `/api/users/23`, y que sus dos páginas no se superponen
 - Contrato de schema de ReqRes (`jsonschema`): valida que `GET /users/<id>`, la lista de
   `GET /users` y el `POST /users` de creación cumplan la forma exacta del JSON que
   prometen (tipos, campos obligatorios, formato de `email` y de `avatar`), más dos tests
@@ -2303,6 +2309,16 @@ fixture y se envía en la cookie de las operaciones que lo requieren.
   enviado — confirmado con dos `POST` de payloads distintos que vuelven con
   el mismo id. Verificado corriendo la suite completa (15 tests) tres veces
   seguidas antes de commitear.
+- Las cuatro fuentes del pool quedaban formalmente agotadas, pero ReqRes tiene
+  un segundo recurso de ejemplo (`/api/unknown`, colores) que ningún test
+  anterior tocaba — toda la suite hablaba siempre de `/api/users`. Se agregó
+  `ReqResTest/test_colors.py` con 5 tests: paginación comparada en vivo contra
+  `/api/users` (mismo `total`/`per_page`/`total_pages` pese a ser datos
+  distintos), la forma propia de cada color (`color` en hex, `pantone_value`
+  con formato Pantone real), un color puntual, un id inexistente con el mismo
+  404 que `/api/users/23`, y que la página 2 no repite colores de la página 1.
+  Verificado corriendo `test_colors.py` solo y la suite completa de ReqRes
+  (30 tests) dos veces seguidas antes de commitear.
 
 ```bash
 cd ReqResTest && python3 -m pytest -v
