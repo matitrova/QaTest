@@ -3,6 +3,7 @@ from playwright.sync_api import Page
 
 from config import BASE_URL
 from AjaxDataPage import AjaxDataPage
+from AnimatedButtonPage import AnimatedButtonPage
 from AutoWaitPage import AutoWaitPage
 from AlertsPage import AlertsPage
 from ClassAttributePage import ClassAttributePage
@@ -45,6 +46,12 @@ def ajax_data_page(page: Page) -> AjaxDataPage:
 def alerts_page(page: Page) -> AlertsPage:
     page.goto(f"{BASE_URL}/alerts")
     return AlertsPage(page)
+
+
+@pytest.fixture
+def animated_button_page(page: Page) -> AnimatedButtonPage:
+    page.goto(f"{BASE_URL}/animation")
+    return AnimatedButtonPage(page)
 
 
 @pytest.fixture
