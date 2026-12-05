@@ -14,6 +14,7 @@ from CssSelectorsPage import CssSelectorsPage
 from DisabledInputPage import DisabledInputPage
 from DynamicIdPage import DynamicIdPage
 from DynamicTablePage import DynamicTablePage
+from FramesPage import FramesPage
 from HiddenLayersPage import HiddenLayersPage
 from LoadDelayPage import LoadDelayPage
 from MouseOverPage import MouseOverPage
@@ -106,6 +107,12 @@ def dynamic_id_page(page: Page) -> DynamicIdPage:
 def dynamic_table_page(page: Page) -> DynamicTablePage:
     page.goto(f"{BASE_URL}/dynamictable")
     return DynamicTablePage(page)
+
+
+@pytest.fixture
+def frames_page(page: Page) -> FramesPage:
+    page.goto(f"{BASE_URL}/frames")
+    return FramesPage(page)
 
 
 @pytest.fixture
