@@ -9,6 +9,7 @@ class LoginPage(BasePage):
         self.password_input = page.locator("#password")
         self.login_button = page.locator("#login-button")
         self.error_message = page.locator("[data-test='error']")
+        self.error_dismiss_button = page.locator(".error-button")
 
     def navigate(self) -> None:
         self.page.goto("https://www.saucedemo.com/")

@@ -3,7 +3,7 @@
 [![Tests](https://github.com/matitrova/QaTest/actions/workflows/tests.yml/badge.svg)](https://github.com/matitrova/QaTest/actions/workflows/tests.yml)
 
 Automatización de pruebas con **Python, Pytest y Playwright**, sobre interfaces web y
-APIs REST. **699 casos de prueba** organizados con el patrón **Page Object Model**, que
+APIs REST. **702 casos de prueba** organizados con el patrón **Page Object Model**, que
 corren en integración continua con **GitHub Actions** en cada push.
 
 Incluye automatización sobre **ISPBoss**, un sistema real de gestión y facturación para
@@ -16,7 +16,7 @@ proveedores de internet en el que trabajé cuatro años como responsable de cali
 | [`IspbossTest`](IspbossTest) | ISPBoss, sistema real (entorno beta) | 3 | UI · E2E |
 | [`DesafiosPlaywright`](DesafiosPlaywright) | the-internet.herokuapp.com | 437 | UI |
 | [`UiTestingPlaygroundTest`](UiTestingPlaygroundTest) | uitestingplayground.com | 135 | UI |
-| [`TestX`](TestX) | SauceDemo (e-commerce) | 29 | UI |
+| [`TestX`](TestX) | SauceDemo (e-commerce) | 32 | UI |
 | [`ReqResTest`](ReqResTest) | API de ReqRes | 30 | API |
 | [`RestfulBookerTest`](RestfulBookerTest) | API de Restful Booker, con autenticación | 29 | API |
 | [`ApiTest`](ApiTest) | API de JSONPlaceholder | 15 | API |
@@ -2027,6 +2027,12 @@ checkout.
   usuario vacío, y la sesión queda realmente invalidada del lado cliente, no solo
   "oculta" -- ni volviendo con el botón atrás del navegador ni entrando de nuevo a
   `/inventory.html` a mano se puede ver el catálogo sin loguearse otra vez
+- `locked_out_user`: nunca llega a entrar, pero el mensaje que recibe depende de si la
+  contraseña puesta era la correcta o no -- con `secret_sauce` ve el mensaje específico
+  de cuenta bloqueada, y con cualquier otra contraseña ve el mismo mensaje genérico de
+  "usuario y contraseña no coinciden" que vería cualquier login inválido, sin ninguna
+  mención al bloqueo. También se verifica que el botón "X" del mensaje de error lo
+  cierra, algo que ningún test anterior de login había probado
 
 **Desafíos técnicos resueltos:**
 - El test que ya existía para `problem_user` solo probaba que "Name (Z to A)" no
@@ -2115,6 +2121,12 @@ checkout.
   encuentra nada. El test del producto sano verifica el contador del carrito en vez de
   releer el mismo botón, que alcanza para mostrar el contraste con los tres rotos sin
   depender de un locator que el propio sitio invalida.
+- El bloqueo de `locked_out_user` no es un chequeo que corra antes que la validación de
+  credenciales, sino después: probando a propósito con una contraseña incorrecta para
+  ese mismo usuario, el sitio real nunca llega a mencionar el bloqueo y devuelve el
+  mensaje genérico de credenciales inválidas, idéntico al de cualquier otro usuario mal
+  escrito. El test de contraseña incorrecta confirma justamente esa ausencia de mención
+  al bloqueo, no solo que "algún" error aparezca.
 - Trece tests repetían a mano el mismo bloque de tres líneas (crear el `LoginPage`,
   navegar y loguearse) para después operar sobre el inventario. Ahora `TestX/conftest.py`
   suma dos fixtures, `login_as` y `inventory_as`, que reciben el usuario y devuelven el
