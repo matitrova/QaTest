@@ -28,6 +28,7 @@ from ScrollToClickPage import ScrollToClickPage
 from SelectPage import SelectPage
 from ShadowDomPage import ShadowDomPage
 from TextInputPage import TextInputPage
+from UploadPage import UploadPage
 from VerifyTextPage import VerifyTextPage
 from VisibilityPage import VisibilityPage
 
@@ -192,6 +193,12 @@ def shadow_dom_page(page: Page) -> ShadowDomPage:
 def text_input_page(page: Page) -> TextInputPage:
     page.goto(f"{BASE_URL}/textinput")
     return TextInputPage(page)
+
+
+@pytest.fixture
+def upload_page(page: Page) -> UploadPage:
+    page.goto(f"{BASE_URL}/upload")
+    return UploadPage(page)
 
 
 @pytest.fixture

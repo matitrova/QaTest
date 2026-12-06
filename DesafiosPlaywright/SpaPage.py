@@ -1,5 +1,5 @@
 from base_page import BasePage
-from playwright.sync_api import Page
+from playwright.sync_api import Locator, Page
 
 
 class SpaPage(BasePage):
@@ -9,7 +9,7 @@ class SpaPage(BasePage):
         self.texto_vista = page.locator("#view-text")
         self.contador = page.locator("#page-loads")
 
-    def link_de_nav(self, nombre: str):
+    def link_de_nav(self, nombre: str) -> Locator:
         return self.page.locator("#spa-nav").get_by_role("link", name=nombre)
 
     def marcar_carga_actual(self) -> None:

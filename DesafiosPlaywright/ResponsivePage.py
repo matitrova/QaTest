@@ -1,5 +1,5 @@
 from base_page import BasePage
-from playwright.sync_api import Page
+from playwright.sync_api import Locator, Page
 
 
 class ResponsivePage(BasePage):
@@ -10,7 +10,7 @@ class ResponsivePage(BasePage):
         self.resultado_nav = page.locator("#nav-result")
         self.cards = page.locator("#cards .card")
 
-    def link_de_menu(self, texto: str):
+    def link_de_menu(self, texto: str) -> Locator:
         return self.menu.get_by_role("link", name=texto)
 
     def layout_actual(self) -> str:
