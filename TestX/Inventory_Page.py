@@ -13,6 +13,7 @@ class InventoryPage(BasePage):
         self.boton_menu = page.locator("#react-burger-menu-btn")
         self.link_logout = page.locator("#logout_sidebar_link")
         self.mensaje_error = page.locator("[data-test='error']")
+        self.imagen_detalle = page.locator(".inventory_details_img")
 
     def boton_agregar(self, nombre_producto: str) -> Locator:
         # Selector por atributo, no "#id": el producto
@@ -44,3 +45,7 @@ class InventoryPage(BasePage):
         self.boton_menu.click()
         self.link_logout.wait_for(state="visible")
         self.link_logout.click()
+
+    def abrir_detalle(self, nombre_producto: str) -> None:
+        self.nombres.filter(has_text=nombre_producto).click()
+        self.imagen_detalle.wait_for(state="visible")

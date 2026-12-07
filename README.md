@@ -3,7 +3,7 @@
 [![Tests](https://github.com/matitrova/QaTest/actions/workflows/tests.yml/badge.svg)](https://github.com/matitrova/QaTest/actions/workflows/tests.yml)
 
 Automatización de pruebas con **Python, Pytest y Playwright**, sobre interfaces web y
-APIs REST. **702 casos de prueba** organizados con el patrón **Page Object Model**, que
+APIs REST. **708 casos de prueba** organizados con el patrón **Page Object Model**, que
 corren en integración continua con **GitHub Actions** en cada push.
 
 Incluye automatización sobre **ISPBoss**, un sistema real de gestión y facturación para
@@ -16,7 +16,7 @@ proveedores de internet en el que trabajé cuatro años como responsable de cali
 | [`IspbossTest`](IspbossTest) | ISPBoss, sistema real (entorno beta) | 3 | UI · E2E |
 | [`DesafiosPlaywright`](DesafiosPlaywright) | the-internet.herokuapp.com | 437 | UI |
 | [`UiTestingPlaygroundTest`](UiTestingPlaygroundTest) | uitestingplayground.com | 155 | UI |
-| [`TestX`](TestX) | SauceDemo (e-commerce) | 32 | UI |
+| [`TestX`](TestX) | SauceDemo (e-commerce) | 38 | UI |
 | [`ReqResTest`](ReqResTest) | API de ReqRes | 30 | API |
 | [`RestfulBookerTest`](RestfulBookerTest) | API de Restful Booker, con autenticación | 29 | API |
 | [`ApiTest`](ApiTest) | API de JSONPlaceholder | 15 | API |
@@ -2193,6 +2193,18 @@ checkout.
   mensaje genérico de credenciales inválidas, idéntico al de cualquier otro usuario mal
   escrito. El test de contraseña incorrecta confirma justamente esa ausencia de mención
   al bloqueo, no solo que "algún" error aparezca.
+- `visual_user`: un sexto usuario de prueba de SauceDemo, distinto de los cinco ya
+  cubiertos arriba, pensado para bugs *visuales* en vez de funcionales. Tiene tres fallas
+  reales y reproducibles contra el sitio real, todas verificadas antes de escribir el
+  test: la miniatura de "Sauce Labs Backpack" en el catálogo se reemplaza por un
+  placeholder de 404 (`sl-404-...`) mientras las otras cinco cargan normal; los seis
+  precios que muestra el catálogo no coinciden con los reales y además no son
+  constantes -- se vuelven a generar al azar en cada carga de la página, confirmado
+  pegándole tres veces seguidas y viendo seis valores distintos cada vez, así que el
+  test solo puede afirmar que no coinciden con el catálogo real, no un valor fijo; y al
+  abrir el detalle de esa misma mochila, el `src` de la imagen pasa a ser el correcto
+  (a diferencia de la miniatura) pero su altura real en pantalla queda achatada, con
+  una relación de aspecto distinta a la que ve `standard_user` con el mismo archivo.
 - Trece tests repetían a mano el mismo bloque de tres líneas (crear el `LoginPage`,
   navegar y loguearse) para después operar sobre el inventario. Ahora `TestX/conftest.py`
   suma dos fixtures, `login_as` y `inventory_as`, que reciben el usuario y devuelven el
