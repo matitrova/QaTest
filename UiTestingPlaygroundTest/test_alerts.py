@@ -1,6 +1,6 @@
 import time
 
-from playwright.sync_api import Page
+from playwright.sync_api import Dialog, Page
 
 from AlertsPage import AlertsPage
 
@@ -17,7 +17,7 @@ from AlertsPage import AlertsPage
 def test_alert_simple(page: Page, alerts_page: AlertsPage) -> None:
     dialogos = []
 
-    def manejar(dialog):
+    def manejar(dialog: Dialog) -> None:
         dialogos.append((dialog.type, dialog.message))
         dialog.accept()
 
@@ -33,7 +33,7 @@ def test_confirm_aceptado_dispara_un_segundo_alert_con_yes_despues_de_un_segundo
     dialogos = []
     tiempos = []
 
-    def manejar(dialog):
+    def manejar(dialog: Dialog) -> None:
         dialogos.append((dialog.type, dialog.message))
         tiempos.append(time.monotonic())
         dialog.accept()
@@ -56,7 +56,7 @@ def test_confirm_aceptado_dispara_un_segundo_alert_con_yes_despues_de_un_segundo
 def test_confirm_cancelado_dispara_un_segundo_alert_con_no(page: Page, alerts_page: AlertsPage) -> None:
     dialogos = []
 
-    def manejar(dialog):
+    def manejar(dialog: Dialog) -> None:
         dialogos.append((dialog.type, dialog.message))
         dialog.dismiss()
 
@@ -77,7 +77,7 @@ def test_prompt_con_texto_dispara_un_segundo_alert_con_el_valor_ingresado(
     texto_ingresado = "perros"
     dialogos = []
 
-    def manejar(dialog):
+    def manejar(dialog: Dialog) -> None:
         dialogos.append((dialog.type, dialog.message))
         dialog.accept(texto_ingresado)
 
@@ -95,7 +95,7 @@ def test_prompt_con_texto_dispara_un_segundo_alert_con_el_valor_ingresado(
 def test_prompt_cancelado_el_segundo_alert_muestra_no_answer(page: Page, alerts_page: AlertsPage) -> None:
     dialogos = []
 
-    def manejar(dialog):
+    def manejar(dialog: Dialog) -> None:
         dialogos.append((dialog.type, dialog.message))
         dialog.dismiss()
 

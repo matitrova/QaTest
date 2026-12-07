@@ -1,4 +1,4 @@
-from playwright.sync_api import Page
+from playwright.sync_api import Dialog, Page
 
 from config import BASE_URL
 from ClassAttributePage import ClassAttributePage
@@ -44,7 +44,7 @@ def test_click_en_boton_primary_dispara_el_alert(page: Page, class_page: ClassAt
     # nunca termina de resolver mientras el alert siga abierto.
     mensajes = []
 
-    def registrar_y_aceptar(dialog):
+    def registrar_y_aceptar(dialog: Dialog) -> None:
         mensajes.append(dialog.message)
         dialog.accept()
 
@@ -63,7 +63,7 @@ def test_click_en_los_otros_dos_botones_no_dispara_ningun_alert(page: Page, clas
     # explotó.
     dialogos = []
 
-    def registrar_y_descartar(dialog):
+    def registrar_y_descartar(dialog: Dialog) -> None:
         dialogos.append(dialog.message)
         dialog.dismiss()
 

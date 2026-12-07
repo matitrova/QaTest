@@ -2955,6 +2955,60 @@ cada uno -- subirlos a un helper común en `conftest.py` hubiera sido forzar
 una abstracción compartida donde el repo ya eligió, de forma consistente,
 tres funciones chicas y locales.
 
+**`browser_permissions` y `chat`: dos de dos fallos reales de Chromium, no flakiness
+del sandbox.** Repasado el pool completo antes de escribir nada otra vez (sigue sin
+quedar ningún real salvo el índice `/frames`, y hoy tampoco hubo problema de acceso a
+`uitestingplayground.com`, pero ya no queda ningún caso suyo sin cubrir), esta entrada
+corrió la suite completa de `DesafiosPlaywright` como punto de partida: **3 fallos**
+sobre 471 tests, los dos mismos archivos que una entrada anterior (la de
+`floating_menu`) había marcado como "no reprodujo, puede ser flakiness vieja". Tres
+corridas más seguidas de esos dos archivos solos confirmaron que esta vez sí son
+estables -- 2 ó 3 de 3 fallando siempre con el mismo mensaje, nunca al azar -- así que
+se investigó cada uno a fondo en vez de volver a anotarlos como pendientes.
+
+`test_chat.py::test_controles_estan_deshabilitados_hasta_conectar_y_unirse` esperaba
+que el botón de unirse estuviera deshabilitado justo después de `page.goto()`, antes
+de que el WebSocket terminara de conectar. Confirmado con un script de Playwright
+suelto, sin pytest de por medio, corrido 5 veces seguidas: en este sandbox el
+handshake del WebSocket siempre termina *antes* de que `page.goto()` devuelva el
+control -- `#status` ya dice "Connected" y `#join` ya está habilitado en el primer
+chequeo posible. No es que el estado "Connecting" no exista (el propio servidor lo
+manda primero), es que acá es más rápido que cualquier aserción hecha después de
+navegar. La solución no fue estirar un timeout ni inventar un `wait_for_timeout`:
+`page.route_web_socket()` (soportado desde Playwright 1.48, confirmado disponible en
+el 1.61.0 que fija `requirements.txt`) deja interceptar el handshake real y demorar a
+mano el único paso de `connect_to_server()`, sin tocar ningún mensaje que vaya a pasar
+por la conexión real -- confirmado con el mismo script suelto, 3 de 3 corridas viendo
+"Connecting" / `join` deshabilitado en el chequeo inmediato. Se aplicó esa ruta
+únicamente en este test (los otros cinco de `test_chat.py` no la necesitan, ya pasan
+por `esperar_conectado()` antes de mirar nada).
+
+`test_browser_permissions.py` tenía dos fallos con la misma causa de fondo: el propio
+comentario del archivo decía que `writeText()` ("Copy") no exige ningún permiso de
+Chromium, y que un intento fallido de `readText()` ("Paste") sin permiso resolvía la
+tabla a "denied" solo, como efecto colateral. Confirmado a mano contra el sitio real
+con un script de Playwright suelto (sin otorgar nada): "Copy" ahora falla con "Copy
+failed: NotAllowedError", y otorgar sólo el permiso `clipboard-write` (nunca
+`clipboard-read`, que sigue sin hacer falta) alcanza para que pase a "Copied: ..." --
+tres corridas seguidas, mismo resultado las tres. "Paste" sigue fallando igual que
+antes (`NotAllowedError`, eso no cambió), pero la tabla ya no se mueve de "prompt" a
+"denied" por ese intento fallido: queda en "prompt", sin que nadie la haya tocado --
+confirmado también con tres corridas sueltas. Los dos son cambios reales de una
+versión más nueva de Chromium (más estricta exigiendo el permiso de escritura, y que
+ya no resuelve permisos como side effect de un intento fallido), no nada de este
+sandbox ni de este repo. Se renombraron los dos tests para que el nombre diga lo que
+pasa ahora (`test_copiar_al_portapapeles_necesita_clipboard_write_no_clipboard_read`,
+`test_pegar_sin_el_permiso_otorgado_falla_y_el_estado_sigue_en_prompt`) y se
+actualizaron sus aserciones y comentarios. Los 12 tests de `test_browser_permissions.py`
+más los 6 de `test_chat.py` se corrieron tres veces seguidas sin un solo fallo. También
+se corrió la suite completa de `DesafiosPlaywright` (471 tests) dos veces seguidas al
+final: las dos, sin un solo fallo -- no queda ningún resto pendiente de investigar por
+ahora. De paso, se completaron ocho anotaciones de tipo que faltaban en handlers
+locales de diálogo (cinco en `test_alerts.py`, dos en `test_class_attribute.py`) y en
+un callback de `page.on("response", ...)` (uno en `test_broken_images.py`),
+encontradas recorriendo el AST de cada archivo de las cinco suites de Python en
+busca de funciones sin anotar su tipo de retorno.
+
 ## Instalación
 
 ```bash

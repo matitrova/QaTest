@@ -1,7 +1,8 @@
+import time
 import uuid
 
 import pytest
-from playwright.sync_api import Browser, Page, expect
+from playwright.sync_api import Browser, Page, WebSocketRoute, expect
 
 from config import BASE_URL
 from ChatPage import ChatPage
@@ -23,6 +24,22 @@ def chat_page(page: Page) -> ChatPage:
 
 def test_controles_estan_deshabilitados_hasta_conectar_y_unirse(page: Page) -> None:
     chat = ChatPage(page)
+
+    # Contra el sitio real, el handshake del WebSocket termina antes de que
+    # page.goto() devuelva el control: el estado "Connecting" existe (el
+    # propio servidor lo manda primero) pero en este sandbox es más rápido
+    # que cualquier chequeo de Playwright hecho después de navegar, así que
+    # sin esta ruta las tres aserciones de "deshabilitado antes de conectar"
+    # de abajo no tienen ninguna ventana real para observar ese estado y la
+    # conexión ya está lista cuando se las evalúa. route_web_socket demora a
+    # mano la conexión al servidor real (no reemplaza ningún mensaje, sólo
+    # pospone cuándo se la deja completar) para abrir esa ventana sin
+    # inventar un timeout fijo ni depender de la latencia real de la red.
+    def demorar_conexion(ws: WebSocketRoute) -> None:
+        time.sleep(0.8)
+        ws.connect_to_server()
+
+    page.route_web_socket("**/*", demorar_conexion)
     page.goto(f"{BASE_URL}/chat?room={_room()}")
 
     # Antes de que el WebSocket termine de conectar, ni siquiera el botón de

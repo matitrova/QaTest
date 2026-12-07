@@ -1,4 +1,4 @@
-from playwright.sync_api import Page
+from playwright.sync_api import Page, Response
 
 from config import BASE_URL
 from BrokenImagesPage import BrokenImagesPage
@@ -15,7 +15,7 @@ def test_el_src_de_cada_imagen_determina_si_responde_200_o_404(page: Page) -> No
     broken_images_page = BrokenImagesPage(page)
     respuestas = {}
 
-    def guardar_respuesta(response):
+    def guardar_respuesta(response: Response) -> None:
         if response.request.resource_type == "image":
             respuestas[response.url] = response.status
 
