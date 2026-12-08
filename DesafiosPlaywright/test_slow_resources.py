@@ -1,14 +1,7 @@
-import pytest
 from playwright.sync_api import Page, expect
 
 from config import BASE_URL
 from SlowResourcesPage import SlowResourcesPage
-
-
-@pytest.fixture
-def slow_resources_page(page: Page) -> SlowResourcesPage:
-    page.goto(f"{BASE_URL}/slow")
-    return SlowResourcesPage(page)
 
 
 def test_la_pagina_carga_rapido_pese_al_pedido_externo_lento(

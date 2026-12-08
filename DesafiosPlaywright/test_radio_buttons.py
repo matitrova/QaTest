@@ -1,14 +1,7 @@
 import pytest
-from playwright.sync_api import Page, expect
+from playwright.sync_api import expect
 
-from config import BASE_URL
 from RadioButtonsPage import RadioButtonsPage
-
-
-@pytest.fixture
-def radio_buttons_page(page: Page) -> RadioButtonsPage:
-    page.goto(f"{BASE_URL}/radio_buttons")
-    return RadioButtonsPage(page)
 
 
 # A diferencia de la mayoría de los ejemplos de radio buttons, esta página no

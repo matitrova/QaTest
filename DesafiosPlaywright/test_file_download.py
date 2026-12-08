@@ -1,16 +1,6 @@
 from pathlib import Path
 
-import pytest
-from playwright.sync_api import Page
-
-from config import BASE_URL
 from FileDownloadPage import FileDownloadPage
-
-
-@pytest.fixture
-def download_page(page: Page) -> FileDownloadPage:
-    page.goto(f"{BASE_URL}/download")
-    return FileDownloadPage(page)
 
 
 # La lista de archivos la pueblan los que cualquier visitante sube en

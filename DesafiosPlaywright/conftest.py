@@ -3,6 +3,37 @@ from typing import Iterator
 import pytest
 from playwright.sync_api import Page
 
+from config import BASE_URL
+from AdvancedIframesPage import AdvancedIframesPage
+from AutocompletePage import AutocompletePage
+from CheckboxesPage import CheckboxesPage
+from ContextMenuPage import ContextMenuPage
+from CustomDropdownPage import CustomDropdownPage
+from DatePickersPage import DatePickersPage
+from DragAndDropPage import DragAndDropPage
+from DropdownPage import DropdownPage
+from DynamicControlsPage import DynamicControlsPage
+from FileDownloadPage import FileDownloadPage
+from FormValidationPage import FormValidationPage
+from HoversPage import HoversPage
+from LargeDomPage import LargeDomPage
+from LargeFormPage import LargeFormPage
+from ModernFileDownloadPage import ModernFileDownloadPage
+from MultipleDropdownPage import MultipleDropdownPage
+from NestedFramesPage import NestedFramesPage
+from NetworkConsolePage import NetworkConsolePage
+from PointerEventsPage import PointerEventsPage
+from RadioButtonsPage import RadioButtonsPage
+from ReadonlyInputsPage import ReadonlyInputsPage
+from SecureFileDownloadPage import SecureFileDownloadPage
+from SlowApiPage import SlowApiPage
+from SlowResourcesPage import SlowResourcesPage
+from SpaPage import SpaPage
+from StaleElementPage import StaleElementPage
+from ToastsPage import ToastsPage
+from VirtualListPage import VirtualListPage
+from WindowsPage import WindowsPage
+
 
 @pytest.fixture(autouse=True)
 def bloquear_analitica_externa(page: Page) -> Iterator[None]:
@@ -14,3 +45,192 @@ def bloquear_analitica_externa(page: Page) -> Iterator[None]:
     # Antes esta misma fixture estaba copiada y pegada en 15 archivos.
     page.route("**/*.optimizely.com/**", lambda route: route.abort())
     yield
+
+
+# Cada uno de estos ~29 tests archivos repetía su propio fixture de tres
+# líneas ("goto" + instanciar el Page Object), copiado y pegado página por
+# página -- el mismo patrón que ya se había centralizado en
+# UiTestingPlaygroundTest/conftest.py, pero nunca en esta suite, la más
+# grande del repo. Quedan afuera a propósito los fixtures que hacen algo más
+# que "navegar y devolver la página" (geolocation, locale, chat, websocket,
+# responsive) y el "browser_context_args" propio de secure_file_download,
+# porque moverlos acá los aplicaría a toda la suite en vez de a un solo
+# archivo.
+
+
+@pytest.fixture
+def advanced_iframes_page(page: Page) -> AdvancedIframesPage:
+    page.goto(f"{BASE_URL}/iframes_advanced")
+    return AdvancedIframesPage(page)
+
+
+# Se navega con `?delay=50` para que el servidor simulado responda casi al
+# toque -- el debounce de 300ms del propio input ya es tiempo de sobra para
+# una suite que corre decenas de veces. El delay real (por default 500ms, el
+# que corre en producción) se prueba aparte, sin este parámetro.
+@pytest.fixture
+def autocomplete_page(page: Page) -> AutocompletePage:
+    page.goto(f"{BASE_URL}/autocomplete?delay=50")
+    return AutocompletePage(page)
+
+
+@pytest.fixture
+def checkboxes_page(page: Page) -> CheckboxesPage:
+    page.goto(f"{BASE_URL}/checkboxes")
+    return CheckboxesPage(page)
+
+
+@pytest.fixture
+def context_menu_page(page: Page) -> ContextMenuPage:
+    page.goto(f"{BASE_URL}/context_menu")
+    return ContextMenuPage(page)
+
+
+@pytest.fixture
+def custom_dropdown_page(page: Page) -> CustomDropdownPage:
+    page.goto(f"{BASE_URL}/custom_dropdown")
+    return CustomDropdownPage(page)
+
+
+@pytest.fixture
+def date_pickers_page(page: Page) -> DatePickersPage:
+    page.goto(f"{BASE_URL}/date_pickers")
+    return DatePickersPage(page)
+
+
+@pytest.fixture
+def download_page(page: Page) -> FileDownloadPage:
+    page.goto(f"{BASE_URL}/download")
+    return FileDownloadPage(page)
+
+
+@pytest.fixture
+def drag_page(page: Page) -> DragAndDropPage:
+    page.goto(f"{BASE_URL}/drag_and_drop")
+    return DragAndDropPage(page)
+
+
+@pytest.fixture
+def dropdown_page(page: Page) -> DropdownPage:
+    page.goto(f"{BASE_URL}/dropdown")
+    return DropdownPage(page)
+
+
+@pytest.fixture
+def dynamic_controls_page(page: Page) -> DynamicControlsPage:
+    page.goto(f"{BASE_URL}/dynamic_controls")
+    return DynamicControlsPage(page)
+
+
+@pytest.fixture
+def form_page(page: Page) -> FormValidationPage:
+    page.goto(f"{BASE_URL}/form_validation")
+    return FormValidationPage(page)
+
+
+@pytest.fixture
+def hovers_page(page: Page) -> HoversPage:
+    page.goto(f"{BASE_URL}/hovers")
+    return HoversPage(page)
+
+
+@pytest.fixture
+def large_dom_page(page: Page) -> LargeDomPage:
+    page.goto(f"{BASE_URL}/large")
+    return LargeDomPage(page)
+
+
+@pytest.fixture
+def large_form_page(page: Page) -> LargeFormPage:
+    page.goto(f"{BASE_URL}/large_form")
+    return LargeFormPage(page)
+
+
+@pytest.fixture
+def modern_download_page(page: Page) -> ModernFileDownloadPage:
+    page.goto(f"{BASE_URL}/download_modern")
+    return ModernFileDownloadPage(page)
+
+
+@pytest.fixture
+def multiple_dropdown_page(page: Page) -> MultipleDropdownPage:
+    page.goto(f"{BASE_URL}/multiple_dropdown")
+    return MultipleDropdownPage(page)
+
+
+@pytest.fixture
+def nested_frames_page(page: Page) -> NestedFramesPage:
+    page.goto(f"{BASE_URL}/nested_frames")
+    return NestedFramesPage(page)
+
+
+@pytest.fixture
+def network_console_page(page: Page) -> NetworkConsolePage:
+    page.goto(f"{BASE_URL}/network_console")
+    return NetworkConsolePage(page)
+
+
+@pytest.fixture
+def pointer_events_page(page: Page) -> PointerEventsPage:
+    page.goto(f"{BASE_URL}/pointer_events")
+    return PointerEventsPage(page)
+
+
+@pytest.fixture
+def radio_buttons_page(page: Page) -> RadioButtonsPage:
+    page.goto(f"{BASE_URL}/radio_buttons")
+    return RadioButtonsPage(page)
+
+
+@pytest.fixture
+def readonly_page(page: Page) -> ReadonlyInputsPage:
+    page.goto(f"{BASE_URL}/readonly")
+    return ReadonlyInputsPage(page)
+
+
+@pytest.fixture
+def secure_download_page(page: Page) -> SecureFileDownloadPage:
+    page.goto(f"{BASE_URL}/download_secure")
+    return SecureFileDownloadPage(page)
+
+
+@pytest.fixture
+def slow_api_page(page: Page) -> SlowApiPage:
+    page.goto(f"{BASE_URL}/slow_api")
+    return SlowApiPage(page)
+
+
+@pytest.fixture
+def slow_resources_page(page: Page) -> SlowResourcesPage:
+    page.goto(f"{BASE_URL}/slow")
+    return SlowResourcesPage(page)
+
+
+@pytest.fixture
+def spa_page(page: Page) -> SpaPage:
+    page.goto(f"{BASE_URL}/spa")
+    return SpaPage(page)
+
+
+@pytest.fixture
+def stale_element_page(page: Page) -> StaleElementPage:
+    page.goto(f"{BASE_URL}/stale_element")
+    return StaleElementPage(page)
+
+
+@pytest.fixture
+def toasts_page(page: Page) -> ToastsPage:
+    page.goto(f"{BASE_URL}/toasts")
+    return ToastsPage(page)
+
+
+@pytest.fixture
+def virtual_list_page(page: Page) -> VirtualListPage:
+    page.goto(f"{BASE_URL}/virtual_list")
+    return VirtualListPage(page)
+
+
+@pytest.fixture
+def windows_page(page: Page) -> WindowsPage:
+    page.goto(f"{BASE_URL}/windows")
+    return WindowsPage(page)

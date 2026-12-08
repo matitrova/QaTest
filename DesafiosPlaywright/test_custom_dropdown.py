@@ -1,14 +1,7 @@
 import pytest
 from playwright.sync_api import Page, expect
 
-from config import BASE_URL
 from CustomDropdownPage import CustomDropdownPage
-
-
-@pytest.fixture
-def custom_dropdown_page(page: Page) -> CustomDropdownPage:
-    page.goto(f"{BASE_URL}/custom_dropdown")
-    return CustomDropdownPage(page)
 
 
 # No es un <select>: es un <div role="combobox"> con un <div role="listbox">

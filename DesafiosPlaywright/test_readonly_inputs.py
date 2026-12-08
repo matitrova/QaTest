@@ -1,14 +1,7 @@
 import pytest
-from playwright.sync_api import Page, expect
+from playwright.sync_api import expect
 
-from config import BASE_URL
 from ReadonlyInputsPage import ReadonlyInputsPage
-
-
-@pytest.fixture
-def readonly_page(page: Page) -> ReadonlyInputsPage:
-    page.goto(f"{BASE_URL}/readonly")
-    return ReadonlyInputsPage(page)
 
 
 # "Disabled (not the same as read-only)" lo dice el propio label: son dos

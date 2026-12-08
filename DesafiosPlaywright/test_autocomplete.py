@@ -5,16 +5,6 @@ from config import BASE_URL
 from AutocompletePage import AutocompletePage
 
 
-# Se navega con `?delay=50` para que el servidor simulado responda casi al
-# toque -- el debounce de 300ms del propio input ya es tiempo de sobra para
-# una suite que corre decenas de veces. El delay real (por default 500ms, el
-# que corre en producción) se prueba aparte, sin este parámetro.
-@pytest.fixture
-def autocomplete_page(page: Page) -> AutocompletePage:
-    page.goto(f"{BASE_URL}/autocomplete?delay=50")
-    return AutocompletePage(page)
-
-
 def test_estado_inicial_sin_sugerencias_ni_seleccion(
     autocomplete_page: AutocompletePage,
 ) -> None:

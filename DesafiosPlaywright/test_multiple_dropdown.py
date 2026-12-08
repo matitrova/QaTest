@@ -1,14 +1,6 @@
-import pytest
-from playwright.sync_api import Page, expect
+from playwright.sync_api import expect
 
-from config import BASE_URL
 from MultipleDropdownPage import MultipleDropdownPage
-
-
-@pytest.fixture
-def multiple_dropdown_page(page: Page) -> MultipleDropdownPage:
-    page.goto(f"{BASE_URL}/multiple_dropdown")
-    return MultipleDropdownPage(page)
 
 
 def test_ninguna_opcion_viene_tildada_al_cargar(

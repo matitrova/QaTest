@@ -1,16 +1,9 @@
 import datetime
 
-import pytest
 from playwright.sync_api import Page, expect
 
 from config import BASE_URL
 from DatePickersPage import DatePickersPage
-
-
-@pytest.fixture
-def date_pickers_page(page: Page) -> DatePickersPage:
-    page.goto(f"{BASE_URL}/date_pickers")
-    return DatePickersPage(page)
 
 
 def test_sin_llenar_nada_el_resultado_dice_no_values_yet(

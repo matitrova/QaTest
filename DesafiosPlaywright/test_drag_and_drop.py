@@ -1,14 +1,4 @@
-import pytest
-from playwright.sync_api import Page
-
-from config import BASE_URL
 from DragAndDropPage import DragAndDropPage
-
-
-@pytest.fixture
-def drag_page(page: Page) -> DragAndDropPage:
-    page.goto(f"{BASE_URL}/drag_and_drop")
-    return DragAndDropPage(page)
 
 
 def test_arrastrar_columna_a_intercambia_contenido_con_b(

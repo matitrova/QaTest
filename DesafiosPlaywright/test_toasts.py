@@ -5,12 +5,6 @@ from config import BASE_URL
 from ToastsPage import ToastsPage
 
 
-@pytest.fixture
-def toasts_page(page: Page) -> ToastsPage:
-    page.goto(f"{BASE_URL}/toasts")
-    return ToastsPage(page)
-
-
 def test_duracion_inicial_es_3000(toasts_page: ToastsPage) -> None:
     expect(toasts_page.duration_input).to_have_value("3000")
 

@@ -1,14 +1,6 @@
-import pytest
-from playwright.sync_api import Page, expect
+from playwright.sync_api import expect
 
-from config import BASE_URL
 from LargeDomPage import LargeDomPage
-
-
-@pytest.fixture
-def large_dom_page(page: Page) -> LargeDomPage:
-    page.goto(f"{BASE_URL}/large")
-    return LargeDomPage(page)
 
 
 def test_no_siblings_anidado_50_divs_adentro_se_ubica_directo_por_id(

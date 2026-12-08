@@ -3021,6 +3021,29 @@ un callback de `page.on("response", ...)` (uno en `test_broken_images.py`),
 encontradas recorriendo el AST de cada archivo de las cinco suites de Python en
 busca de funciones sin anotar su tipo de retorno.
 
+**`DesafiosPlaywright/conftest.py`: se centralizaron los 29 fixtures de página que
+seguían duplicados archivo por archivo.** `UiTestingPlaygroundTest/conftest.py` ya
+había pasado por este mismo refactor hace varias entradas; `DesafiosPlaywright` --la
+suite más grande del repo, con 76 archivos de test-- nunca lo tuvo, así que cada uno
+de sus ~29 casos "navegar y devolver el Page Object" (`checkboxes_page`, `hovers_page`,
+`windows_page`, etc.) seguía copiado y pegado en su propio archivo. Se movieron todos a
+`conftest.py`, incluido el comentario que explicaba por qué `/autocomplete` navega con
+`?delay=50`. Quedaron deliberadamente afuera los fixtures que hacen algo más que
+"navegar y construir" -- `browser_context_args` propio de `test_geolocation.py` y de
+`test_secure_file_download.py`, el contexto a medida de `test_locale.py`, y los que
+esperan una conexión real (`chat_page`, `websocket_page`) o fijan un viewport
+(`responsive_page`) -- porque centralizarlos aplicaría ese comportamiento a toda la
+suite en vez de a un solo archivo. La migración destapó una colisión de nombres real:
+`test_form_validation.py` y `test_large_form.py` definían cada uno su propio fixture
+llamado igual, `form_page`, apuntando a dos Page Objects distintos -- invisible
+mientras cada uno vivía aislado en su archivo, hubiera roto en silencio al compartir
+`conftest.py` (el segundo pisa al primero y ningún test de `test_form_validation.py`
+notaría que está recibiendo un `LargeFormPage`). Se renombró el de `test_large_form.py`
+a `large_form_page` antes de mover nada. Limpiados también los imports de `BASE_URL` y
+`Page` que quedaron sin uso en cada archivo migrado, confirmado archivo por archivo con
+`pyflakes` en vez de a ojo. La suite completa (471 tests) se corrió dos veces seguidas
+después del cambio, sin un solo fallo.
+
 ## Instalación
 
 ```bash

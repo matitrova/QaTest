@@ -1,14 +1,7 @@
-import pytest
 from playwright.sync_api import Page, expect
 
 from config import BASE_URL
 from SpaPage import SpaPage
-
-
-@pytest.fixture
-def spa_page(page: Page) -> SpaPage:
-    page.goto(f"{BASE_URL}/spa")
-    return SpaPage(page)
 
 
 def test_home_view_al_cargar_sin_navegaciones(spa_page: SpaPage) -> None:

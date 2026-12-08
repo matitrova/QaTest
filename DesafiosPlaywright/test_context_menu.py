@@ -1,14 +1,4 @@
-import pytest
-from playwright.sync_api import Page
-
-from config import BASE_URL
 from ContextMenuPage import ContextMenuPage
-
-
-@pytest.fixture
-def context_menu_page(page: Page) -> ContextMenuPage:
-    page.goto(f"{BASE_URL}/context_menu")
-    return ContextMenuPage(page)
 
 
 # El listener de "dialog" se registra ANTES del clic derecho, igual que en

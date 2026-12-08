@@ -1,14 +1,7 @@
 import pytest
-from playwright.sync_api import Page, expect
+from playwright.sync_api import expect
 
-from config import BASE_URL
 from StaleElementPage import StaleElementPage
-
-
-@pytest.fixture
-def stale_element_page(page: Page) -> StaleElementPage:
-    page.goto(f"{BASE_URL}/stale_element")
-    return StaleElementPage(page)
 
 
 def test_lista_inicial_tiene_tres_items_y_contador_en_cero(

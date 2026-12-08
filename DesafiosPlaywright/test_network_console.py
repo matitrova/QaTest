@@ -1,14 +1,7 @@
-import pytest
 from playwright.sync_api import Page, expect
 
 from config import BASE_URL
 from NetworkConsolePage import NetworkConsolePage
-
-
-@pytest.fixture
-def network_console_page(page: Page) -> NetworkConsolePage:
-    page.goto(f"{BASE_URL}/network_console")
-    return NetworkConsolePage(page)
 
 
 def test_fetch_json_dispara_un_request_real_y_logea_la_respuesta(

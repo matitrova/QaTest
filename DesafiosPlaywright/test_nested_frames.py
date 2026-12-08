@@ -1,14 +1,7 @@
-import pytest
 from playwright.sync_api import Page, expect
 
 from config import BASE_URL
 from NestedFramesPage import NestedFramesPage
-
-
-@pytest.fixture
-def nested_frames_page(page: Page) -> NestedFramesPage:
-    page.goto(f"{BASE_URL}/nested_frames")
-    return NestedFramesPage(page)
 
 
 def test_frame_left_muestra_su_texto(nested_frames_page: NestedFramesPage) -> None:

@@ -1,14 +1,7 @@
-import pytest
 from playwright.sync_api import Page, expect
 
 from config import BASE_URL
 from WindowsPage import WindowsPage
-
-
-@pytest.fixture
-def windows_page(page: Page) -> WindowsPage:
-    page.goto(f"{BASE_URL}/windows")
-    return WindowsPage(page)
 
 
 def test_abrir_nueva_ventana(windows_page: WindowsPage) -> None:

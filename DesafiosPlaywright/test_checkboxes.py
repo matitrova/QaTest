@@ -1,14 +1,6 @@
-import pytest
-from playwright.sync_api import Page, expect
+from playwright.sync_api import expect
 
-from config import BASE_URL
 from CheckboxesPage import CheckboxesPage
-
-
-@pytest.fixture
-def checkboxes_page(page: Page) -> CheckboxesPage:
-    page.goto(f"{BASE_URL}/checkboxes")
-    return CheckboxesPage(page)
 
 
 def test_estado_inicial(checkboxes_page: CheckboxesPage) -> None:

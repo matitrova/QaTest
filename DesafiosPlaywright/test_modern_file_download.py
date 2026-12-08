@@ -1,7 +1,7 @@
 from pathlib import Path
 
 import pytest
-from playwright.sync_api import Page, TimeoutError as PlaywrightTimeoutError
+from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 
 from config import BASE_URL
 from ModernFileDownloadPage import ModernFileDownloadPage
@@ -11,12 +11,6 @@ from ModernFileDownloadPage import ModernFileDownloadPage
 # data URL) o depende de cómo el servidor manda el header
 # Content-Disposition, así que a diferencia de esas dos suites, acá sí vale
 # la pena fijar nombres y contenidos puntuales -- son el objeto del test.
-
-
-@pytest.fixture
-def modern_download_page(page: Page) -> ModernFileDownloadPage:
-    page.goto(f"{BASE_URL}/download_modern")
-    return ModernFileDownloadPage(page)
 
 
 def test_arranca_sin_ninguna_descarga_hecha(

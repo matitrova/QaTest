@@ -1,14 +1,4 @@
-import pytest
-from playwright.sync_api import Page
-
-from config import BASE_URL
 from PointerEventsPage import PointerEventsPage
-
-
-@pytest.fixture
-def pointer_events_page(page: Page) -> PointerEventsPage:
-    page.goto(f"{BASE_URL}/pointer_events")
-    return PointerEventsPage(page)
 
 
 def test_arrastrar_first_debajo_de_third_reordena_la_lista(

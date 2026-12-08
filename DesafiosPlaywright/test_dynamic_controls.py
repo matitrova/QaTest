@@ -1,14 +1,7 @@
 import pytest
-from playwright.sync_api import Page, expect
+from playwright.sync_api import expect
 
-from config import BASE_URL
 from DynamicControlsPage import DynamicControlsPage
-
-
-@pytest.fixture
-def dynamic_controls_page(page: Page) -> DynamicControlsPage:
-    page.goto(f"{BASE_URL}/dynamic_controls")
-    return DynamicControlsPage(page)
 
 
 # El checkbox no se oculta con CSS: swapCheckbox() llama a check.remove(), así

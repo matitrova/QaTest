@@ -1,14 +1,6 @@
-import pytest
-from playwright.sync_api import Page, expect
+from playwright.sync_api import expect
 
-from config import BASE_URL
 from SlowApiPage import SlowApiPage
-
-
-@pytest.fixture
-def slow_api_page(page: Page) -> SlowApiPage:
-    page.goto(f"{BASE_URL}/slow_api")
-    return SlowApiPage(page)
 
 
 def test_sin_fallos_responde_en_el_primer_intento(slow_api_page: SlowApiPage) -> None:

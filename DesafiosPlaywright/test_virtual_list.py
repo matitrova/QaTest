@@ -1,14 +1,6 @@
-import pytest
-from playwright.sync_api import Page, expect
+from playwright.sync_api import expect
 
-from config import BASE_URL
 from VirtualListPage import VirtualListPage
-
-
-@pytest.fixture
-def virtual_list_page(page: Page) -> VirtualListPage:
-    page.goto(f"{BASE_URL}/virtual_list")
-    return VirtualListPage(page)
 
 
 def test_estado_inicial_solo_renderiza_las_primeras_filas_cerca_del_tope(

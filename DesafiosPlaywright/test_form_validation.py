@@ -2,16 +2,10 @@ import time
 
 import pytest
 import requests
-from playwright.sync_api import Page, Route, expect
+from playwright.sync_api import Route, expect
 
 from config import BASE_URL
 from FormValidationPage import FormValidationPage
-
-
-@pytest.fixture
-def form_page(page: Page) -> FormValidationPage:
-    page.goto(f"{BASE_URL}/form_validation")
-    return FormValidationPage(page)
 
 
 def test_envio_valido_crea_la_cuenta(form_page: FormValidationPage) -> None:

@@ -2,7 +2,6 @@ from pathlib import Path
 
 import pytest
 import requests
-from playwright.sync_api import Page
 
 from config import BASE_URL
 from SecureFileDownloadPage import SecureFileDownloadPage
@@ -24,12 +23,6 @@ def browser_context_args(browser_context_args: dict) -> dict:
         **browser_context_args,
         "http_credentials": {"username": "admin", "password": "admin"},
     }
-
-
-@pytest.fixture
-def secure_download_page(page: Page) -> SecureFileDownloadPage:
-    page.goto(f"{BASE_URL}/download_secure")
-    return SecureFileDownloadPage(page)
 
 
 def test_sin_credenciales_devuelve_401() -> None:

@@ -1,14 +1,6 @@
-import pytest
-from playwright.sync_api import Page, expect
+from playwright.sync_api import expect
 
-from config import BASE_URL
 from DropdownPage import DropdownPage
-
-
-@pytest.fixture
-def dropdown_page(page: Page) -> DropdownPage:
-    page.goto(f"{BASE_URL}/dropdown")
-    return DropdownPage(page)
 
 
 def test_estado_inicial_es_el_placeholder(dropdown_page: DropdownPage) -> None:

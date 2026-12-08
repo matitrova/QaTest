@@ -1,14 +1,6 @@
-import pytest
-from playwright.sync_api import Page, expect
+from playwright.sync_api import expect
 
-from config import BASE_URL
 from HoversPage import HoversPage
-
-
-@pytest.fixture
-def hovers_page(page: Page) -> HoversPage:
-    page.goto(f"{BASE_URL}/hovers")
-    return HoversPage(page)
 
 
 def test_captions_ocultas_antes_de_pasar_el_mouse(hovers_page: HoversPage) -> None:

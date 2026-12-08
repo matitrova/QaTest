@@ -1,14 +1,6 @@
-import pytest
-from playwright.sync_api import Page, expect
+from playwright.sync_api import expect
 
-from config import BASE_URL
 from AdvancedIframesPage import AdvancedIframesPage
-
-
-@pytest.fixture
-def advanced_iframes_page(page: Page) -> AdvancedIframesPage:
-    page.goto(f"{BASE_URL}/iframes_advanced")
-    return AdvancedIframesPage(page)
 
 
 def test_el_padre_no_puede_leer_el_iframe_sandboxeado(
