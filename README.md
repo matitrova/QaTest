@@ -3044,6 +3044,28 @@ a `large_form_page` antes de mover nada. Limpiados también los imports de `BASE
 `pyflakes` en vez de a ojo. La suite completa (471 tests) se corrió dos veces seguidas
 después del cambio, sin un solo fallo.
 
+**`TestX`: los tres tests de login más viejos del repo seguían con el código previo a
+todas las convenciones de este archivo.** Recorriendo el árbol completo antes de
+escribir nada (el pool real de las cuatro fuentes sigue agotado salvo el índice
+`/frames`), `Test_Login.py`, `Test_Login_Error.py` y `Test_Login_Username.py`
+resultaron ser los únicos tres archivos de test de todo el repo con el nombre en
+PascalCase en vez de `test_snake_case.py`, y el escaneo por AST que ya había revisado
+las otras cinco suites de Python en busca de funciones sin tipo de retorno nunca había
+tocado `TestX` en esa pasada. Los tres compartían el mismo patrón: `import pytest` sin
+usar, el parámetro `page` sin anotar, ninguna función con `-> None`, y un login armado
+a mano (`LoginPage(page)`, `login.navigate()`, `login.login(...)`) en vez de la fixture
+`login_as` que `conftest.py` ya ofrece desde una entrada anterior -- la misma fixture
+que ya usan `test_logout.py` y `test_usuario_bloqueado.py` para el mismo flujo de
+login. Se consolidaron los tres en un único `test_login.py` (un archivo por feature,
+como ya hace el resto de `TestX`), tipado, usando `login_as` y aserciones con
+`expect()` en vez de comparar strings a mano contra `inner_text()`. Los 3 tests se
+corrieron dos veces seguidas sin un solo fallo. También se corrió la suite completa de
+`TestX` (41 tests) dos veces seguidas: la primera con un fallo aislado en
+`test_performance_glitch_user_el_delay_es_intermitente_no_constante` (el propio test ya
+documenta que el delay es intermitente, ~70% de las corridas, no el 100%), la segunda
+sin ningún fallo -- confirmando que es la flakiness real y ya conocida del sitio, no una
+regresión de este cambio.
+
 ## Instalación
 
 ```bash
