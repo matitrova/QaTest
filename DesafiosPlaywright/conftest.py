@@ -6,6 +6,7 @@ from playwright.sync_api import Page
 from config import BASE_URL
 from AdvancedIframesPage import AdvancedIframesPage
 from AutocompletePage import AutocompletePage
+from BrokenImagesPage import BrokenImagesPage
 from CheckboxesPage import CheckboxesPage
 from ContextMenuPage import ContextMenuPage
 from CustomDropdownPage import CustomDropdownPage
@@ -72,6 +73,12 @@ def advanced_iframes_page(page: Page) -> AdvancedIframesPage:
 def autocomplete_page(page: Page) -> AutocompletePage:
     page.goto(f"{BASE_URL}/autocomplete?delay=50")
     return AutocompletePage(page)
+
+
+@pytest.fixture
+def broken_images_page(page: Page) -> BrokenImagesPage:
+    page.goto(f"{BASE_URL}/broken_images")
+    return BrokenImagesPage(page)
 
 
 @pytest.fixture

@@ -1,5 +1,5 @@
 from base_page import BasePage
-from playwright.sync_api import FilePayload, Locator, Page
+from playwright.sync_api import FilePayload, Page
 
 
 class UploadPage(BasePage):

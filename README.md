@@ -3066,6 +3066,38 @@ documenta que el delay es intermitente, ~70% de las corridas, no el 100%), la se
 sin ningún fallo -- confirmando que es la flakiness real y ya conocida del sitio, no una
 regresión de este cambio.
 
+**`test_broken_images.py`: el único archivo de `DesafiosPlaywright` que seguía repitiendo
+"goto + instanciar" a mano después de la migración a `conftest.py`.** Repasado el árbol
+completo antes de escribir nada (el pool real de las cuatro fuentes sigue agotado salvo
+el índice `/frames`, ya descartado), correr `pyflakes` sobre todo el repo -- salvo
+`IspbossTest/`, fuera de alcance -- encontró dos hallazgos reales: un import de
+`Locator` sin usar en `UiTestingPlaygroundTest/UploadPage.py` (quedó del tipado de una
+entrada anterior, ningún método del archivo lo necesita) y una variable local
+`broken_images_page` en `test_broken_images.py` asignada y nunca leída en
+`test_el_src_de_cada_imagen_determina_si_responde_200_o_404`. Investigando esa segunda
+antes de borrarla sola: el archivo entero había quedado afuera de la migración de los
+~29 fixtures "navegar y construir" a `DesafiosPlaywright/conftest.py` de la entrada
+anterior, así que sus tres tests seguían instanciando `BrokenImagesPage(page)` a mano.
+Se agregó la fixture `broken_images_page` a `conftest.py` y se migraron los dos tests
+que sí siguen el patrón simple; el tercero (`test_el_src_de_cada_imagen...`) no puede
+usarla porque necesita registrar el listener `page.on("response", ...)` *antes* del
+`goto()` para no perderse las respuestas de las imágenes que el navegador dispara
+apenas arranca a parsear el HTML -- se documentó esa razón en un comentario en vez de
+dejar la excepción sin explicar, y se borró la variable muerta que ya no hacía falta
+ahí. Se sacó también el import de `Locator` en `UploadPage.py`. `pyflakes` sobre todo
+el repo (salvo `IspbossTest/`) volvió a correr limpio después de los dos cambios.
+`test_broken_images.py` se corrió tres veces seguidas sin un solo fallo. También se
+corrió la suite completa de `DesafiosPlaywright` (471 tests): 5 fallos, ninguno en los
+archivos tocados por este cambio -- los 2 de `test_digest_auth.py` son el mismo
+artefacto ya documentado del sustituto de Chromium que usa este sandbox (ver la entrada
+de `floating_menu` más arriba), y de los otros 3 (`test_advanced_iframes.py` x2,
+`test_browser_permissions.py` x1) solo `test_pegar_sin_el_permiso_otorgado_falla_y_el_
+estado_sigue_en_prompt` reprodujo de forma estable en una segunda corrida de esos tres
+archivos solos -- los de `advanced_iframes` no, cada corrida falló en un test distinto,
+así que es flakiness real del sitio. Queda ese fallo de `browser_permissions` anotado
+para la próxima entrada de este tipo, ya que la entrada anterior sobre este mismo
+archivo lo había dejado pasando limpio.
+
 ## Instalación
 
 ```bash
