@@ -3,7 +3,7 @@
 [![Tests](https://github.com/matitrova/QaTest/actions/workflows/tests.yml/badge.svg)](https://github.com/matitrova/QaTest/actions/workflows/tests.yml)
 
 Automatización de pruebas con **Python, Pytest y Playwright**, sobre interfaces web y
-APIs REST. **708 casos de prueba** organizados con el patrón **Page Object Model**, que
+APIs REST. **776 casos de prueba** organizados con el patrón **Page Object Model**, que
 corren en integración continua con **GitHub Actions** en cada push.
 
 Incluye automatización sobre **ISPBoss**, un sistema real de gestión y facturación para
@@ -14,9 +14,9 @@ proveedores de internet en el que trabajé cuatro años como responsable de cali
 | Suite | Sobre qué | Tests | Tipo |
 |---|---|---|---|
 | [`IspbossTest`](IspbossTest) | ISPBoss, sistema real (entorno beta) | 3 | UI · E2E |
-| [`DesafiosPlaywright`](DesafiosPlaywright) | the-internet.herokuapp.com | 437 | UI |
+| [`DesafiosPlaywright`](DesafiosPlaywright) | the-internet.herokuapp.com | 471 | UI |
 | [`UiTestingPlaygroundTest`](UiTestingPlaygroundTest) | uitestingplayground.com | 155 | UI |
-| [`TestX`](TestX) | SauceDemo (e-commerce) | 38 | UI |
+| [`TestX`](TestX) | SauceDemo (e-commerce) | 41 | UI |
 | [`ReqResTest`](ReqResTest) | API de ReqRes | 30 | API |
 | [`RestfulBookerTest`](RestfulBookerTest) | API de Restful Booker, con autenticación | 29 | API |
 | [`ApiTest`](ApiTest) | API de JSONPlaceholder | 15 | API |
@@ -3097,6 +3097,27 @@ archivos solos -- los de `advanced_iframes` no, cada corrida falló en un test d
 así que es flakiness real del sitio. Queda ese fallo de `browser_permissions` anotado
 para la próxima entrada de este tipo, ya que la entrada anterior sobre este mismo
 archivo lo había dejado pasando limpio.
+
+**La tabla de "Qué cubre" llevaba varias entradas sin actualizarse: dos de sus números
+ya no reflejaban el repo real.** Recorrido el árbol completo antes de escribir nada (el
+pool real de las cuatro fuentes sigue agotado, con el índice `/frames` ya descartado, y
+`pyflakes` sobre todo el repo salvo `IspbossTest/` no encontró ningún hallazgo nuevo:
+las dos entradas anteriores ya habían dejado esto limpio), se recontaron con
+`pytest --collect-only` los nueve números de la tabla en vez de confiar en los que ya
+estaban escritos -- el mismo motivo por el que una entrada anterior encontró páginas
+sin cubrir recorriendo el menú real de `the-internet.herokuapp.com` en lugar de la
+lista guardada. Siete de los nueve coincidían, pero dos se habían quedado atrás de
+entradas que sumaron tests sin tocar esta tabla: `DesafiosPlaywright` figuraba con 437
+y tiene 471 (la diferencia son los tests de `/slow` y `/iframes_advanced`, agregados
+después de la última vez que se actualizó la tabla), y `TestX` figuraba con 38 y tiene
+41 (la diferencia es `test_visual_user.py`, el sexto usuario de prueba, agregado en la
+misma situación). El total general de "708 casos de prueba" del párrafo inicial sumaba
+los nueve números viejos de la tabla, así que también quedó desactualizado: pasa a 776,
+la suma real de `IspbossTest` (3) + `DesafiosPlaywright` (471) + `UiTestingPlaygroundTest`
+(155) + `TestX` (41) + `ReqResTest` (30) + `RestfulBookerTest` (29) + `ApiTest` (15) +
+`postman/` (22) + `practica/` (10). Los otros siete números de la tabla, y el conteo de
+`postman/` (11 requests de la colección, corridos dos veces en CI -- con y sin
+environment -- de ahí el 22) se confirmaron correctos y no se tocaron.
 
 ## Instalación
 
