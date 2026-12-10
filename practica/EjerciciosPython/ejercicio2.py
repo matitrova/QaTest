@@ -1,4 +1,4 @@
-def validar_dni(dni):
+def validar_dni(dni: str) -> bool:
     if len(dni) == 8 and dni.isdigit():
         return True
     return False

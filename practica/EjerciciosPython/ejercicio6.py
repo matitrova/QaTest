@@ -5,12 +5,12 @@ abonados = [
     {"nombre": "Ana", "dni": "11111111", "estado": "Activo"}
 ]
 
-class SistemaAbonados: 
+class SistemaAbonados:
 
-    def __init__(self, abonados):
-        self.abonados = abonados              
+    def __init__(self, abonados: list[dict[str, str]]) -> None:
+        self.abonados = abonados
 
-    def verificar_todos(self):
+    def verificar_todos(self) -> None:
         for abonado in self.abonados:
             if len(abonado["dni"]) == 8 and abonado["dni"].isdigit():
                 if abonado["estado"] == "Activo":
@@ -22,10 +22,10 @@ class SistemaAbonados:
             else:
                 print(f'El DNI del abonado {abonado["nombre"]} es inválido.')
    
-    def validar_dni(self, abonado):
+    def validar_dni(self, abonado: dict[str, str]) -> bool:
         if len(abonado["dni"]) == 8 and abonado["dni"].isdigit():
             return True
-        return False            
+        return False
     
 sistema = SistemaAbonados(abonados)
 sistema.verificar_todos() 

@@ -3119,6 +3119,58 @@ la suma real de `IspbossTest` (3) + `DesafiosPlaywright` (471) + `UiTestingPlayg
 `postman/` (11 requests de la colección, corridos dos veces en CI -- con y sin
 environment -- de ahí el 22) se confirmaron correctos y no se tocaron.
 
+**`entry_ad`: una race real de cookies que no se pudo cerrar de forma determinística,
+y `practica/`: los únicos ocho métodos del repo (fuera de `IspbossTest/`) sin tipar.**
+Antes de escribir nada, de nuevo recorrido el árbol completo (pool de las cuatro
+fuentes sigue agotado, `/frames` como único resto ya descartado) y corrida la suite
+completa de `DesafiosPlaywright` (471 tests): 2 fallos, `test_chat.py::test_avisa_
+cuando_alguien_se_va` y `test_entry_ad.py::test_reiniciar_nunca_reactiva_el_anuncio`.
+El de `chat` no reprodujo en tres corridas sueltas de ese archivo solo -- la misma
+pinta de flakiness bajo carga que ya quedó descartada para `browser_permissions` y
+`chat` en una entrada anterior, solo que esta vez en otro test del mismo archivo. El
+de `entry_ad` sí reprodujo de forma estable (2 de 3 corriendo el archivo solo), y la
+investigación encontró una causa real y nueva: clickear `#restart-ad` no dispara solo
+el `$.post('/entry-ad')` roto que ya documentaba el comentario de ese test, dispara
+**cuatro** cosas a la vez que compiten por la misma cookie de sesión (un rolling
+session de Rack, que se reescribe y refirma en cada respuesta) -- ese POST roto, un
+segundo POST a `/entry_ad` (el bueno) porque el click en un link fuera de `.modal`
+burbujea hasta `$('body').on('click', dismissedAd)`, la navegación por default del
+propio link (`href=""` sin `preventDefault()`) y el `location.reload()` que programa
+el handler. Confirmado con scripts de Playwright sueltos, sin pytest, mirando el log
+de red de cada corrida. Se probó reemplazar los `wait_for_timeout` fijos del test por
+`page.wait_for_load_state("networkidle")` (después del click y después del segundo
+`goto()`) con la hipótesis de que bastaba con esperar a que las cuatro terminaran: en
+una primera tanda de 10 corridas sueltas con ese cambio salió 10 de 10 sin fallar, pero
+una segunda tanda -- con pytest, el archivo completo, y después 20 corridas sueltas de
+ese único test -- volvió a mostrar el mismo fallo entre 1 de 4 y 4 de 20 veces. Es
+decir, `networkidle` reduce la frecuencia pero no la elimina: el problema no es que
+falte esperar, es que el navegador ya mandó las cuatro solicitudes casi en simultáneo
+antes de que exista nada que esperar, y cuál de las cuatro respuestas termina de
+aplicarse último depende de timing de red real, no de nada que un cliente pueda forzar
+desde afuera sin bloquear alguna de las cuatro a propósito (lo que cambiaría el
+comportamiento real que el test quiere observar). No se encontró una forma
+determinística de cerrar esto en el tiempo de esta entrada, así que **se abandonó el
+intento sobre `entry_ad`** sin tocar el archivo -- queda esta nota en vez de un fix a
+medias, y el hallazgo en sí (la race de cuatro solicitudes concurrentes por un solo
+click) es nuevo y real, documentado acá para no perderlo.
+
+Pasando al segundo caso: recorrido con un script por AST los directorios que las
+entradas de tipado anteriores nunca habían tocado (`ApiTest`, `ReqResTest`,
+`RestfulBookerTest`, `practica/`) -- los primeros tres ya estaban completamente
+tipados, pero `practica/` tenía ocho funciones y métodos sin ningún tipo: los tres
+validadores de `ejercicio4.py`, los dos métodos de `SistemaAbonados` en `ejercicio6.py`,
+`validar_dni` de `ejercicio2.py`, y los tres métodos de `LoginPage` en
+`RepasoPlaywright/` (que tampoco tenía el import de `Page` ni heredaba ninguna
+convención de tipado del resto del repo). Se completaron los ocho, más las siete
+funciones de test de `practica/EjerciciosPython/test_abonados.py` y
+`test_endpoint_funciona.py` y las dos de `RepasoPlaywright/test_login.py`, que
+tampoco anotaban su `-> None`. `pyflakes` sobre todo el repo (salvo `IspbossTest/`)
+corrió limpio después del cambio. Los 10 tests de `practica/` (8 de `pytest` +
+2 de Playwright) se corrieron dos veces seguidas sin un solo fallo, y los seis
+scripts sueltos de `EjerciciosPython/` (`ejercicio1.py` a `ejercicio6.py`, que no son
+tests sino ejemplos que imprimen por consola) se ejecutaron a mano las mismas dos
+veces para confirmar que el output no cambió.
+
 ## Instalación
 
 ```bash

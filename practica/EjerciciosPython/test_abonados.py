@@ -1,6 +1,7 @@
 from ejercicio6 import SistemaAbonados
 
-def test_abonados_validos ():
+
+def test_abonados_validos() -> None:
     abonados = [
         {"nombre": "Juan", "dni": "12345678", "estado": "Activo"},
         {"nombre": "Maria", "dni": "87654321", "estado": "Activo"},
