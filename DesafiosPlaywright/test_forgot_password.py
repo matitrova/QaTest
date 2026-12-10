@@ -27,6 +27,7 @@ def test_envio_con_email_valido_responde_200(page: Page) -> None:
 
     response = forgot_password_page.enviar("usuario@example.com")
 
+    assert response is not None
     assert response.status == 200
     assert response.url == f"{BASE_URL}/email_sent"
     expect(forgot_password_page.mensaje_confirmacion).to_be_visible()
@@ -44,6 +45,7 @@ def test_envio_con_email_vacio_tambien_responde_200(page: Page) -> None:
 
     response = forgot_password_page.enviar("")
 
+    assert response is not None
     assert response.status == 200
     assert response.url == f"{BASE_URL}/email_sent"
     expect(forgot_password_page.mensaje_confirmacion).to_be_visible()
@@ -60,6 +62,7 @@ def test_envio_con_texto_sin_forma_de_email_tambien_responde_200(page: Page) -> 
 
     response = forgot_password_page.enviar("esto no es un email")
 
+    assert response is not None
     assert response.status == 200
     assert response.url == f"{BASE_URL}/email_sent"
     expect(forgot_password_page.mensaje_confirmacion).to_be_visible()

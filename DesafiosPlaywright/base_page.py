@@ -15,6 +15,9 @@ _spec = importlib.util.spec_from_file_location(
     "_shared_base_page",
     Path(__file__).resolve().parent.parent / "shared" / "base_page.py",
 )
+assert _spec is not None and _spec.loader is not None, (
+    "shared/base_page.py no se pudo localizar en disco"
+)
 _shared_base_page = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_shared_base_page)
 

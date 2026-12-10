@@ -13,6 +13,7 @@ def test_status_code_en_body_y_en_response(page: Page, codigo: int) -> None:
     status_codes_page = StatusCodesPage(page)
     response = page.goto(f"{BASE_URL}/status_codes/{codigo}")
 
+    assert response is not None
     assert response.status == codigo
     expect(status_codes_page.mensaje).to_have_text(
         status_codes_page.texto_esperado(codigo)

@@ -36,11 +36,13 @@ def test_sin_credenciales_la_navegacion_no_cuelga_y_devuelve_401(page: Page) -> 
     # diferencia de Basic Auth (que sí deja pendiente un diálogo nativo que
     # nunca se resuelve), Digest Auth sin credenciales termina comportándose
     # igual que pegarle directo con `requests` (ver test de abajo).
+    assert page.context.browser is not None
     context = page.context.browser.new_context()
     pagina_sin_auth = context.new_page()
 
     response = pagina_sin_auth.goto(f"{BASE_URL}/digest_auth")
 
+    assert response is not None
     assert response.status == 401
     context.close()
 
@@ -53,6 +55,7 @@ def test_credenciales_incorrectas_tambien_devuelven_401(page: Page) -> None:
     # a mano, eso tampoco pasa más. Chromium ya no distingue "sin
     # credenciales" de "credenciales incorrectas": en los dos casos deja
     # pasar el 401 del servidor tal cual, sin tirar ningún error de red.
+    assert page.context.browser is not None
     context = page.context.browser.new_context(
         http_credentials={"username": "admin", "password": "incorrecta"}
     )
@@ -60,6 +63,7 @@ def test_credenciales_incorrectas_tambien_devuelven_401(page: Page) -> None:
 
     response = pagina_con_auth_mala.goto(f"{BASE_URL}/digest_auth")
 
+    assert response is not None
     assert response.status == 401
     context.close()
 

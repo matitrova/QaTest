@@ -3171,6 +3171,63 @@ scripts sueltos de `EjerciciosPython/` (`ejercicio1.py` a `ejercicio6.py`, que n
 tests sino ejemplos que imprimen por consola) se ejecutaron a mano las mismas dos
 veces para confirmar que el output no cambió.
 
+**`mypy` nunca se había corrido sobre este repo -- solo `pyflakes` y escaneos por AST
+en busca de anotaciones faltantes, ninguno de los dos detecta un tipo mal usado.**
+Con el pool de las cuatro fuentes todavía agotado (`/frames` como único resto ya
+descartado, y confirmado de nuevo hoy con un script suelto que el propio `/iframe`
+-- el WYSIWYG que varias entradas venían dejando afuera por si quedaba de solo
+lectura -- es el mismo editor de TinyMCE de un solo iframe que ya cubre
+`test_tinymce.py` sobre `/tinymce`, no uno anidado dentro de otro: no hay caso nuevo
+ahí, solo el mismo cubierto con otra URL), correr `mypy --ignore-missing-imports`
+por primera vez sobre cada carpeta (una por una, porque sin `__init__.py` dos
+`GeolocationPage.py` de carpetas distintas colisionan como "mismo módulo" si se las
+pasa juntas) encontró 41 errores reales en `DesafiosPlaywright` -- varios no son
+ruido de tipado estricto sino accesos sin guardia a valores que la propia librería
+marca como opcionales. Se investigaron y corrigieron dos focos concretos, dejando el
+resto anotado para no perder el rastro:
+
+`DesafiosPlaywright/base_page.py` -- el loader dinámico que carga
+`shared/base_page.py` por ruta absoluta para que las ocho suites de Python no
+colisionen de nombre -- nunca confirmaba que `importlib.util.spec_from_file_location`
+hubiera encontrado el archivo antes de usar `_spec.loader`: en la práctica siempre lo
+encuentra (la ruta es relativa al propio archivo, no depende de nada externo), pero
+el tipo real de la función es `ModuleSpec | None`, y de ahí cuelga literalmente cada
+test del repo que importa `BasePage`. Se agregó un `assert` explícito en vez de un
+cast silencioso, para que un cambio futuro que sí rompa esa ruta falle con un mensaje
+claro en vez de un `AttributeError` críptico.
+
+El segundo foco fue el mismo patrón repetido en cuatro archivos de test:
+`page.goto()` devuelve `Response | None` (puede ser `None` en navegaciones sin
+documento, como un cambio de hash), y `test_status_codes.py`,
+`test_forgot_password.py` y `test_network_console.py` leían `.status`, `.url` o
+`.headers` de esa respuesta sin confirmarlo antes -- en los tres casos funciona
+porque la navegación real siempre devuelve un documento, pero el tipo no lo
+garantiza. `test_digest_auth.py` tenía el mismo problema además con
+`page.context.browser`, que también es `Browser | None` (una `BrowserContext`
+creada por `launch_persistent_context()` no tiene un `Browser` dueño, aunque la de
+este test sí). Se agregaron los `assert` correspondientes en los cinco lugares, sin
+tocar ninguna aserción existente. `mypy` sobre los cinco archivos corrió limpio
+después del cambio, y también `pyflakes`. Los tests de esos cuatro archivos (25 en
+total) se corrieron dos veces seguidas: 21 en verde las dos veces, y los mismos 2
+fallos ya documentados en la entrada de `floating_menu` (`test_digest_auth.py`
+contra el sustituto de Chromium que usa este sandbox, revisión 1243 en vez de la
+1228 que pide Playwright 1.61.0, vía un `conftest.py` local con
+`browser_type_launch_args` apuntando a `/opt/pw-browsers/chromium`, borrado antes de
+este commit) -- ninguna regresión nueva.
+
+Quedan 56 errores más sin tocar para una próxima entrada de este tipo, todos del
+mismo tipo de hallazgo (acceso sin guardia a un valor opcional, o un tipo pasado
+donde la librería espera otro) y no simple ruido:
+`PointerEventsPage.py`/`HorizontalSliderPage.py`/`FloatingMenuPage.py` y sus tests
+(`bounding_box()` también devuelve `FloatRect | None`, el mismo patrón que
+`base_page.py` pero con coordenadas en vez de un loader), `test_responsive.py`
+(`set_viewport_size()` quiere un `ViewportSize`, no cualquier `dict`), los `json=`
+de `requests` en `ApiTest`/`RestfulBookerTest` (esperan un alias `JsonType` más
+estricto que `dict[str, object]`), y 15 errores más en `UiTestingPlaygroundTest`
+(el mismo patrón de `bounding_box()`, más `get_attribute()` y `text_content()`
+devolviendo `str | None` sin guardia en `test_select.py`, `test_nbsp.py`,
+`test_verify_text.py` y `test_dynamic_id.py`).
+
 ## Instalación
 
 ```bash

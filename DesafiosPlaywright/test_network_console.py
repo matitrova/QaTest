@@ -107,6 +107,7 @@ def test_csp_violation_se_reporta_pero_no_bloquea_el_recurso_por_ser_report_only
     network_console_page = NetworkConsolePage(page)
     respuesta = page.goto(f"{BASE_URL}/network_console")
 
+    assert respuesta is not None
     assert (
         respuesta.headers.get("content-security-policy-report-only")
         == "img-src 'self'"
