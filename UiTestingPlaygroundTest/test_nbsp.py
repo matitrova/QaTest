@@ -10,7 +10,9 @@ def test_xpath_con_nbsp_si_encuentra_el_boton(nbsp_page: NbspPage) -> None:
 
 
 def test_el_espacio_real_del_boton_es_un_nbsp(nbsp_page: NbspPage) -> None:
-    assert ESPACIO_NO_SEPARABLE in nbsp_page.texto_crudo()
+    texto = nbsp_page.texto_crudo()
+    assert texto is not None
+    assert ESPACIO_NO_SEPARABLE in texto
 
 
 def test_get_by_role_encuentra_el_boton_sin_importar_el_tipo_de_espacio(nbsp_page: NbspPage) -> None:

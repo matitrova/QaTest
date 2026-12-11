@@ -3228,6 +3228,85 @@ estricto que `dict[str, object]`), y 15 errores más en `UiTestingPlaygroundTest
 devolviendo `str | None` sin guardia en `test_select.py`, `test_nbsp.py`,
 `test_verify_text.py` y `test_dynamic_id.py`).
 
+**Segunda entrada de `mypy`, con el pool de las cuatro fuentes todavía agotado** (se
+confirmó de nuevo contra el sitio real que no quedan páginas nuevas en
+the-internet.herokuapp.com ni en uitestingplayground.com, y que los items de
+SauceDemo y de ReqRes/Restful Booker que seguía listando el pool de esta rutina
+también están cubiertos ya): se corrigieron los 56 errores que había quedado
+documentados arriba, más 3 nuevos que `mypy` no había señalado hasta ahora porque
+nunca se había corrido sobre `TestX`.
+
+`PointerEventsPage.py`, `HorizontalSliderPage.py` y `FloatingMenuPage.py`
+tenían el mismo patrón sin guardia que el loader de `base_page.py`, pero con
+`bounding_box()` en vez de `spec_from_file_location`: esa llamada también
+devuelve `FloatRect | None` (puede dar `None` si el elemento no tiene layout
+en ese instante), y las tres lo indexaban directo. Se agregaron los `assert`
+correspondientes y se tipó `_mover_mouse_al_centro` con `FloatRect` en vez de
+un `dict` genérico. `test_responsive.py` tenía el mismo problema dos veces --
+`bounding_box()` sin guardia dentro de dos generadores -- más
+`set_viewport_size()` recibiendo un `dict` plano en vez de `ViewportSize`;
+se resolvió con una función `_x()` que hace el assert una sola vez y
+tipando las dos constantes de viewport.
+
+`test_context_menu.py` no era un caso de `Optional`: el `func-returns-value`
+que marcaba `mypy` era por el truco de armar una tupla
+`(mensajes.append(...), dialog.accept())` dentro del propio lambda del
+listener de `dialog` para hacer dos cosas con una sola expresión -- funciona
+en runtime porque Python evalúa la tupla igual, pero `list.append()` no
+devuelve nada útil y usarlo ahí no tiene sentido para el tipo. Se cambió a
+una función con nombre que hace las dos cosas como dos statements, en los dos
+tests que repetían el patrón.
+
+`TestX/base_page.py` -- el mismo loader dinámico de `shared/base_page.py` que
+ya se había corregido en `DesafiosPlaywright`, copiado en esta suite sin el
+`assert` -- tenía los tres errores idénticos (`mypy` nunca se había corrido
+sobre `TestX` hasta esta entrada). Se aplicó el mismo fix. Por el mismo motivo
+se corrigió `UiTestingPlaygroundTest/base_page.py`, que tenía la copia exacta.
+
+`ApiTest/test_api_post.py`, `test_api_put.py` y `RestfulBookerTest/test_bookings.py`
+pasaban un diccionario con valores de distinto tipo (`str` e `int`, y en
+`test_bookings.py` también un `dict` anidado) como `json=` de `requests` sin
+anotar la variable: sin una anotación explícita, `mypy` infiere el tipo más
+amplio que encuentra (`dict[str, object]`), que el alias `JsonType` de
+`requests` no acepta. Se anotaron las variables (`dict[str, str | int]` en
+`ApiTest`, `dict[str, Any]` en `test_bookings.py` por el anidamiento) en vez
+de tocar los valores reales que se mandan.
+
+`UiTestingPlaygroundTest/ScrollbarsPage.py` tenía el mismo caso que
+`FloatingMenuPage.py`: dos métodos tipados `-> dict | None` que en realidad
+devuelven `FloatRect | None`. `test_scrollbars.py`, `test_visibility.py`
+(dos veces) y `test_geolocation.py` leían un `bounding_box()` o un
+`get_attribute()` sin guardia; `test_verify_text.py` lo mismo con
+`text_content()`. `test_select.py` tenía dos casos distintos: un
+`texto_crudo_de_la_opcion()` sin guardia, y un test que a propósito le pasa
+un `Pattern` compilado a `select_option(label=...)` para confirmar que
+Playwright lo rechaza con `TypeError` en runtime -- ahí no hay nada que
+guardar, porque el error es el punto del test, así que se marcó con
+`# type: ignore[arg-type]` en vez de forzar un tipo que no es el que se
+quiere probar. `test_dynamic_id.py` repetía el guardia faltante en dos
+lugares con `id_actual()`. `test_nbsp.py` tenía el mismo patrón una vez más.
+
+`mypy --ignore-missing-imports` corre limpio ahora sobre las nueve carpetas
+del repo con código propio (`DesafiosPlaywright`, `UiTestingPlaygroundTest`,
+`TestX`, `ApiTest`, `RestfulBookerTest`, `ReqResTest`, `practica/EjerciciosPython`,
+`practica/RepasoPlaywright` y `shared`) -- no queda ningún error pendiente de
+esta serie. `pyflakes` también corre limpio sobre las carpetas tocadas. Los
+15 archivos de test afectados, incluidos los que no se tocaron pero dependen
+de un Page Object que sí cambió (75 tests: 28 en `DesafiosPlaywright`, 34 en
+`UiTestingPlaygroundTest`, 2 en `ApiTest`, 11 en `RestfulBookerTest`) corrieron
+dos veces seguidas en verde. Las suites completas de `DesafiosPlaywright`
+(471 tests) y `UiTestingPlaygroundTest` (155 tests) corrieron una vez más
+cada una para confirmar que el cambio no afectó nada fuera de los archivos
+tocados: 468 y 155 en verde respectivamente, con los mismos 3 fallos ya
+documentados en `DesafiosPlaywright` (2 de `digest_auth` + 1 de
+`browser_permissions`, ambos por el sustituto de Chromium de este sandbox) y
+ninguno nuevo. `TestX` (41 tests) corrió una vez completa: 39 o 40 en verde
+según la corrida, con los dos fallos ya conocidos y documentados en sus
+propias entradas (`performance_glitch_user`, intermitente por diseño, y la
+imagen distorsionada de `visual_user`, sensible al renderizado del sustituto
+de Chromium) -- ninguno en los archivos de este commit, que no tocó ningún
+test de `TestX`, solo su `base_page.py`.
+
 ## Instalación
 
 ```bash

@@ -4,7 +4,7 @@ from config import BASE_URL
 
 
 def test_modificar_post(session: requests.Session) -> None:
-    post_actualizado = {
+    post_actualizado: dict[str, str | int] = {
         "title": "Título modificado",
         "body": "Contenido actualizado",
         "userId": 1

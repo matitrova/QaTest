@@ -35,6 +35,7 @@ def test_menu_permanece_cerca_del_borde_superior_al_scrollear(page: Page) -> Non
     # borde superior -- hoy, de forma repetible, siempre a y≈70px -- es la
     # prueba de que la librería lo está reposicionando activamente.
     posicion_tras_scroll = floating_menu_page.posicion_del_menu()
+    assert posicion_inicial is not None and posicion_tras_scroll is not None
     assert posicion_tras_scroll["y"] > posicion_inicial["y"] - 100
     assert posicion_tras_scroll["y"] < 100
 

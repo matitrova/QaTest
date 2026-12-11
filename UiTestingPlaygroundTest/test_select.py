@@ -17,6 +17,7 @@ def test_seleccionar_por_valor_selecciona_la_opcion_correcta(select_page: Select
 
 def test_el_texto_real_de_las_opciones_de_ciudad_tiene_nbsp(select_page: SelectPage) -> None:
     texto = select_page.texto_crudo_de_la_opcion(select_page.select_ciudad, "slc")
+    assert texto is not None
     assert "\xa0" in texto
     assert texto == "Salt\xa0Lake\xa0City"
 
@@ -38,7 +39,7 @@ def test_select_option_no_admite_un_regex_para_el_label(select_page: SelectPage)
     # strings exactos (o listas de ellos). Pedírselo rompe con un TypeError,
     # no con un fallo silencioso ni con una lista vacía de coincidencias.
     with pytest.raises(TypeError):
-        select_page.select_producto.select_option(label=re.compile(r"^Release 3\.0$"))
+        select_page.select_producto.select_option(label=re.compile(r"^Release 3\.0$"))  # type: ignore[arg-type]
 
 
 def test_regex_sin_anclar_matchea_las_dos_versiones_de_producto(

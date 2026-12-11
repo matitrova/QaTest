@@ -1,3 +1,5 @@
+from typing import Any
+
 import requests
 
 from config import BASE_URL
@@ -72,7 +74,7 @@ def test_modificar_reserva(token: str, reservas_creadas: list[int]) -> None:
     )
     reservas_creadas.append(booking_id)
 
-    reserva_modificada = {
+    reserva_modificada: dict[str, Any] = {
         "firstname": "Jane",
         "lastname": "Doe",
         "totalprice": 250,
@@ -103,7 +105,7 @@ def test_modificar_reserva(token: str, reservas_creadas: list[int]) -> None:
 def test_flujo_completo(token: str) -> None:
     booking_id = crear_reserva("Alice", "Johnson", 300, "2024-03-01", "2024-03-10")
 
-    reserva_modificada = {
+    reserva_modificada: dict[str, Any] = {
         "firstname": "Alice",
         "lastname": "Williams",
         "totalprice": 350,
@@ -142,7 +144,7 @@ def test_patch_reserva(token: str, reservas_creadas: list[int]) -> None:
     booking_id = crear_reserva("Bob", "Brown", 400, "2024-04-01", "2024-04-10")
     reservas_creadas.append(booking_id)
 
-    patch_data = {
+    patch_data: dict[str, Any] = {
         "totalprice": 450,
         "additionalneeds": "Dinner"
     }

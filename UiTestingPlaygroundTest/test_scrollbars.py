@@ -6,6 +6,7 @@ def test_el_boton_queda_fuera_del_area_visible_pero_is_visible_da_true(
 ) -> None:
     cont_box = scrollbars_page.box_contenedor()
     boton_box = scrollbars_page.box_boton()
+    assert cont_box is not None and boton_box is not None
 
     # El botón vive dentro de un contenido de 600x300 recortado por un
     # contenedor de 300x150 con scroll propio: su posición real en la página

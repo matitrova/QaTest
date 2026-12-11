@@ -26,6 +26,7 @@ class HorizontalSliderPage(BasePage):
         for _ in range(veces):
             self.slider.press("ArrowLeft")
 
-    def clickear_en(self, posicion_x: int) -> None:
+    def clickear_en(self, posicion_x: float) -> None:
         caja = self.slider.bounding_box()
+        assert caja is not None
         self.slider.click(position={"x": posicion_x, "y": caja["height"] / 2})

@@ -26,7 +26,7 @@ def reservas_creadas(token: str) -> Iterator[list[int]]:
     # try/finally propio). Este fixture centraliza esa limpieza: el test
     # registra cada booking_id que crea y el fixture los borra al terminar,
     # se haya o no el test cumplido con exito.
-    ids = []
+    ids: list[int] = []
     yield ids
     for booking_id in ids:
         requests.delete(

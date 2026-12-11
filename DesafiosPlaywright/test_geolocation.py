@@ -57,4 +57,5 @@ def test_el_link_a_google_maps_usa_las_mismas_coordenadas(
     geolocation_page.boton_donde_estoy.click()
 
     href = geolocation_page.link_mapa.get_attribute("href")
+    assert href is not None
     assert f"q={latitud},{longitud}" in href

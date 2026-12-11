@@ -1,5 +1,5 @@
 from base_page import BasePage
-from playwright.sync_api import Page
+from playwright.sync_api import FloatRect, Page
 
 
 class FloatingMenuPage(BasePage):
@@ -8,7 +8,7 @@ class FloatingMenuPage(BasePage):
         self.menu = page.locator("#menu")
         self.link_home = page.locator("#menu a[href='#home']")
 
-    def posicion_del_menu(self) -> dict | None:
+    def posicion_del_menu(self) -> FloatRect | None:
         return self.menu.bounding_box()
 
     def estilo_top_del_menu(self) -> str | None:

@@ -36,7 +36,9 @@ def test_ancho_cero_no_es_visible(visibility_page: VisibilityPage) -> None:
     # presente en el DOM, pero con un bounding box de ancho 0: Playwright lo
     # trata como no visible.
     assert not visibility_page.boton_zero_width.is_visible()
-    assert visibility_page.boton_zero_width.bounding_box()["width"] == 0
+    caja = visibility_page.boton_zero_width.bounding_box()
+    assert caja is not None
+    assert caja["width"] == 0
 
 
 def test_opacity_cero_playwright_lo_sigue_viendo_visible(visibility_page: VisibilityPage) -> None:
@@ -79,7 +81,9 @@ def test_offscreen_playwright_lo_sigue_viendo_visible(visibility_page: Visibilit
     # negativas) y ningún estilo de los que is_visible() chequea lo
     # descarta.
     assert visibility_page.boton_offscreen.is_visible()
-    assert visibility_page.boton_offscreen.bounding_box()["x"] < 0
+    caja = visibility_page.boton_offscreen.bounding_box()
+    assert caja is not None
+    assert caja["x"] < 0
 
 
 def test_overlapped_es_visible_pero_el_click_no_llega(visibility_page: VisibilityPage) -> None:

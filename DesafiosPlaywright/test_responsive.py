@@ -1,11 +1,16 @@
 import pytest
-from playwright.sync_api import Page, expect
+from playwright.sync_api import FloatRect, Page, ViewportSize, expect
 
 from config import BASE_URL
 from ResponsivePage import ResponsivePage
 
-VIEWPORT_DESKTOP = {"width": 1280, "height": 800}
-VIEWPORT_MOBILE = {"width": 375, "height": 800}
+VIEWPORT_DESKTOP = ViewportSize(width=1280, height=800)
+VIEWPORT_MOBILE = ViewportSize(width=375, height=800)
+
+
+def _x(caja: FloatRect | None) -> float:
+    assert caja is not None
+    return caja["x"]
 
 
 @pytest.fixture
@@ -98,17 +103,13 @@ def test_el_layout_cambia_de_desktop_a_mobile_y_vuelta_sin_recargar(
 def test_en_mobile_las_tarjetas_quedan_en_una_sola_columna(
     responsive_page: ResponsivePage, page: Page
 ) -> None:
-    cajas_desktop = [box["x"] for box in (
-        responsive_page.cards.nth(i).bounding_box() for i in range(3)
-    )]
+    cajas_desktop = [_x(responsive_page.cards.nth(i).bounding_box()) for i in range(3)]
     # En desktop el grid es de 3 columnas: las tres tarjetas arrancan en un x distinto.
     assert len(set(cajas_desktop)) == 3
 
     page.set_viewport_size(VIEWPORT_MOBILE)
 
-    cajas_mobile = [box["x"] for box in (
-        responsive_page.cards.nth(i).bounding_box() for i in range(3)
-    )]
+    cajas_mobile = [_x(responsive_page.cards.nth(i).bounding_box()) for i in range(3)]
     # En mobile el grid baja a 1 columna: las tres arrancan en el mismo x,
     # apiladas una debajo de la otra.
     assert len(set(cajas_mobile)) == 1

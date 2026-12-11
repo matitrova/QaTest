@@ -56,6 +56,7 @@ def test_click_en_el_extremo_salta_directo_al_valor_mas_cercano(page: Page) -> N
     page.goto(f"{BASE_URL}/horizontal_slider")
 
     caja = slider_page.slider.bounding_box()
+    assert caja is not None
     slider_page.clickear_en(caja["width"] - 1)
 
     expect(slider_page.valor_mostrado).to_have_text("5")

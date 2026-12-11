@@ -4,7 +4,9 @@ from DynamicIdPage import ID_DINAMICO, DynamicIdPage
 
 
 def test_el_id_del_boton_tiene_formato_de_id_dinamico(dynamic_id_page: DynamicIdPage) -> None:
-    assert ID_DINAMICO.match(dynamic_id_page.id_actual())
+    id_actual = dynamic_id_page.id_actual()
+    assert id_actual is not None
+    assert ID_DINAMICO.match(id_actual)
 
 
 def test_el_id_del_boton_cambia_entre_recargas(page: Page, dynamic_id_page: DynamicIdPage) -> None:
@@ -23,6 +25,7 @@ def test_el_id_de_una_carga_anterior_deja_de_existir_tras_recargar(
     page: Page, dynamic_id_page: DynamicIdPage
 ) -> None:
     id_anterior = dynamic_id_page.id_actual()
+    assert id_anterior is not None
 
     page.reload()
 

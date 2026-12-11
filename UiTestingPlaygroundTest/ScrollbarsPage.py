@@ -1,5 +1,5 @@
 from base_page import BasePage
-from playwright.sync_api import Page
+from playwright.sync_api import FloatRect, Page
 
 
 class ScrollbarsPage(BasePage):
@@ -12,10 +12,10 @@ class ScrollbarsPage(BasePage):
         self.contenedor = page.locator("div[style*='overflow-y: scroll']")
         self.boton = page.locator("#hidingButton")
 
-    def box_contenedor(self) -> dict | None:
+    def box_contenedor(self) -> FloatRect | None:
         return self.contenedor.bounding_box()
 
-    def box_boton(self) -> dict | None:
+    def box_boton(self) -> FloatRect | None:
         return self.boton.bounding_box()
 
     def scroll_actual(self) -> list[float]:

@@ -1,5 +1,5 @@
 from base_page import BasePage
-from playwright.sync_api import Locator, Page
+from playwright.sync_api import FloatRect, Locator, Page
 
 
 class PointerEventsPage(BasePage):
@@ -31,6 +31,7 @@ class PointerEventsPage(BasePage):
         origen.scroll_into_view_if_needed()
         caja_origen = origen.bounding_box()
         caja_destino = destino.bounding_box()
+        assert caja_origen is not None and caja_destino is not None
         self._mover_mouse_al_centro(caja_origen)
         self.page.mouse.down()
         self.page.mouse.move(
@@ -43,6 +44,7 @@ class PointerEventsPage(BasePage):
     def swipe(self, distancia_x: int) -> None:
         self.area_swipe.scroll_into_view_if_needed()
         caja = self.area_swipe.bounding_box()
+        assert caja is not None
         y = caja["y"] + caja["height"] / 2
         inicio_x = caja["x"] + caja["width"] / 2
         self.page.mouse.move(inicio_x, y)
@@ -52,7 +54,9 @@ class PointerEventsPage(BasePage):
 
     def presionar_boton(self, duracion_ms: int) -> None:
         self.boton_long_press.scroll_into_view_if_needed()
-        self._mover_mouse_al_centro(self.boton_long_press.bounding_box())
+        caja = self.boton_long_press.bounding_box()
+        assert caja is not None
+        self._mover_mouse_al_centro(caja)
         self.page.mouse.down()
         # El listener arranca un setTimeout(800) en el pointerdown: si el pointerup
         # llega antes de que venza, lo cancela y es "short press"; si no, es "long press".
@@ -60,5 +64,5 @@ class PointerEventsPage(BasePage):
             self.page.wait_for_timeout(duracion_ms)
         self.page.mouse.up()
 
-    def _mover_mouse_al_centro(self, caja: dict) -> None:
+    def _mover_mouse_al_centro(self, caja: FloatRect) -> None:
         self.page.mouse.move(caja["x"] + caja["width"] / 2, caja["y"] + caja["height"] / 2)

@@ -27,8 +27,10 @@ def test_xpath_con_normalize_space_encuentra_el_span_del_playground(verify_text_
     # ...pero el nodo de texto crudo del DOM conserva la indentación y los
     # saltos de línea del markup original, que es justo lo que hace que la
     # igualdad exacta de más arriba no encuentre nada.
-    assert span.text_content() != FRASE_OBJETIVO
-    assert span.text_content().strip() == FRASE_OBJETIVO
+    texto_crudo = span.text_content()
+    assert texto_crudo != FRASE_OBJETIVO
+    assert texto_crudo is not None
+    assert texto_crudo.strip() == FRASE_OBJETIVO
 
 
 def test_get_by_text_exacto_coincide_con_el_mismo_span_que_normalize_space(
