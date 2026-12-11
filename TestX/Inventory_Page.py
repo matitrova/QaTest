@@ -25,6 +25,12 @@ class InventoryPage(BasePage):
     def agregar_al_carrito(self, nombre_producto: str) -> None:
         self.boton_agregar(nombre_producto).click()
 
+    def boton_eliminar(self, nombre_producto: str) -> Locator:
+        return self.page.locator(f'[id="remove-{nombre_producto}"]')
+
+    def eliminar_del_carrito(self, nombre_producto: str) -> None:
+        self.boton_eliminar(nombre_producto).click()
+
     def obtener_cantidad_carrito(self) -> str:
         return self.cantidad_carrito.inner_text()
 

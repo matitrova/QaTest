@@ -2057,13 +2057,13 @@ cd UiTestingPlaygroundTest && python3 -m pytest -v
 
 ---
 
-## SauceDemo — Login, carrito, checkout completo, logout, ordenar productos y usuarios especiales
+## SauceDemo — Login, carrito, eliminar productos, checkout completo, logout, ordenar productos y usuarios especiales
 
-Tests de login (casos exitosos, errores y validaciones), agregado de productos al
-carrito, el flujo completo de compra, el cierre de sesión, el ordenamiento del
-catálogo y los usuarios de prueba que SauceDemo ofrece a propósito con bugs y
-comportamientos distintos, con Page Objects para el login, el inventario y el
-checkout.
+Tests de login (casos exitosos, errores y validaciones), agregado y eliminación de
+productos del carrito, el flujo completo de compra, el cierre de sesión, el
+ordenamiento del catálogo y los usuarios de prueba que SauceDemo ofrece a propósito
+con bugs y comportamientos distintos, con Page Objects para el login, el inventario,
+el carrito y el checkout.
 
 **Cubre:**
 - Ordenar el catálogo por precio (`lohi`, de menor a mayor, y `hilo`, de mayor a
@@ -2072,6 +2072,13 @@ checkout.
   ($15.99) mantienen su orden relativo original en ambos sentidos
 - Checkout de principio a fin: agregar un producto, ir al carrito, completar los tres
   pasos del checkout y llegar a la pantalla de confirmación
+- Eliminar productos del carrito, tanto desde el botón "Remove" del propio catálogo
+  (vuelve a mostrar "Add to cart" y baja el contador) como desde la lista del
+  carrito (saca el producto de `.cart_item` y también baja el contador), confirmando
+  que ambos caminos comparten el mismo estado: eliminar desde el carrito y volver con
+  "Continue Shopping" deja el catálogo con el botón ya revertido, sin recargar la
+  página. También que vaciar el carrito del todo hace desaparecer el badge en vez de
+  dejarlo en "0"
 - Verificación de que el impuesto (8% del subtotal) y el total se calculan de verdad, no
   son un texto fijo en la página
 - Que el carrito queda vacío después de confirmar la compra
@@ -2205,6 +2212,29 @@ checkout.
   abrir el detalle de esa misma mochila, el `src` de la imagen pasa a ser el correcto
   (a diferencia de la miniatura) pero su altura real en pantalla queda achatada, con
   una relación de aspecto distinta a la que ve `standard_user` con el mismo archivo.
+- Eliminar un producto no esconde ni deshabilita el botón original: SauceDemo
+  reemplaza el elemento entero, así que el `#add-to-cart-...` que existía antes del
+  click deja de encontrarse por completo (`count() == 0`) y aparece un `#remove-...`
+  nuevo en su lugar, no el mismo nodo con otro texto. Confirmado leyendo el DOM real
+  antes de escribir el test, porque un `expect(...).to_be_hidden()` sobre el locator
+  viejo da falso: no está oculto, no existe. Lo mismo pasa a la inversa al volver a
+  agregarlo, y es la razón por la que `InventoryPage.boton_eliminar()` necesita su
+  propio selector en vez de reutilizar `boton_agregar()` con otro texto esperado.
+- El carrito es estado compartido entre `/inventory.html` y `/cart.html`, no algo que
+  cada página recalcule leyendo la URL: sacar un producto desde la lista del carrito y
+  volver al catálogo con "Continue Shopping" alcanza para que ese mismo producto ya
+  aparezca con su botón de "Add to cart" en el inventario, sin recargar la página ni
+  volver a loguearse. Verificado contra el sitio real antes de escribir el test,
+  porque bien podría haber sido una vista derivada de la URL que recién se actualiza
+  al navegar de nuevo.
+- La misma carrera de SPA que ya afecta al checkout (la URL cambia por
+  `history.pushState` antes de que el componente nuevo esté montado) aparece también
+  al entrar al carrito: un `.count()` leído apenas después de `wait_for_url()` a veces
+  todavía ve el DOM del inventario. A diferencia del resto de la suite, que resuelve
+  esto con un `wait_for_url()` seguido de un `expect().to_be_visible()` sobre un
+  elemento puntual, acá alcanza con `expect(cart.items).to_have_count(...)`: la propia
+  aserción ya reintenta sola hasta que el carrito termina de montarse, sin necesitar un
+  wait aparte.
 - Trece tests repetían a mano el mismo bloque de tres líneas (crear el `LoginPage`,
   navegar y loguearse) para después operar sobre el inventario. Ahora `TestX/conftest.py`
   suma dos fixtures, `login_as` y `inventory_as`, que reciben el usuario y devuelven el
