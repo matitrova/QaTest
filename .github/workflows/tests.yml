@@ -57,6 +57,50 @@ jobs:
         working-directory: ${{ matrix.dir }}
         run: python -m pytest ${{ matrix.target }} -v
 
+  # mypy y pyflakes se vienen corriendo a mano antes de cada commit (ver README),
+  # pero nada impedía que un cambio futuro reintrodujera un error de tipado sin que
+  # nadie lo notara hasta la próxima pasada manual. Este trabajo corre los dos sobre
+  # las mismas carpetas, una por una por el mismo motivo que el de arriba (mezclar
+  # módulos de distintas carpetas rompe la resolución de mypy).
+  #
+  # IspbossTest NO entra acá, por el mismo motivo que no entra en el trabajo de
+  # arriba. postman/ tampoco: no es código Python.
+  lint:
+    name: "Lint · ${{ matrix.suite }}"
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { suite: "The Internet",          dir: DesafiosPlaywright }
+          - { suite: "Testing Playground",    dir: UiTestingPlaygroundTest }
+          - { suite: "SauceDemo",             dir: TestX }
+          - { suite: "JSONPlaceholder",       dir: ApiTest }
+          - { suite: "Restful Booker",        dir: RestfulBookerTest }
+          - { suite: "ReqRes",                dir: ReqResTest }
+          - { suite: "Práctica · Python",     dir: practica/EjerciciosPython }
+          - { suite: "Práctica · Playwright", dir: practica/RepasoPlaywright }
+          - { suite: "shared",                dir: shared }
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Instalar dependencias
+        run: pip install -r requirements.txt
+
+      - name: mypy
+        working-directory: ${{ matrix.dir }}
+        run: python -m mypy --ignore-missing-imports .
+
+      - name: pyflakes
+        working-directory: ${{ matrix.dir }}
+        run: python -m pyflakes .
+
   # La colección de Postman corre con Newman, que es Postman desde la terminal.
   # Es un trabajo aparte porque usa Node en vez de Python.
   postman:

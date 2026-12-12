@@ -3337,6 +3337,35 @@ imagen distorsionada de `visual_user`, sensible al renderizado del sustituto
 de Chromium) -- ninguno en los archivos de este commit, que no tocó ningún
 test de `TestX`, solo su `base_page.py`.
 
+**`mypy` y `pyflakes` corrían limpios en el repo, pero solo porque alguien se
+acordaba de correrlos a mano antes de cada commit.** Con el pool de las cuatro
+fuentes agotado otra vez (se volvió a confirmar contra the-internet.herokuapp.com,
+uitestingplayground.com, SauceDemo y ReqRes/Restful Booker), nada en la integración
+continua impedía que un cambio futuro reintrodujera un acceso sin guardia a un
+`Optional` -- como los que se vinieron corrigiendo en las dos entradas anteriores --
+sin que nadie lo notara hasta la próxima pasada manual. Se sumó un trabajo `lint` al
+workflow de GitHub Actions (`.github/workflows/tests.yml`) que corre `mypy
+--ignore-missing-imports .` y `pyflakes .` por separado en cada una de las carpetas
+con código propio (la misma lista que ya corre tests: `DesafiosPlaywright`,
+`UiTestingPlaygroundTest`, `TestX`, `ApiTest`, `RestfulBookerTest`, `ReqResTest`,
+`practica/EjerciciosPython`, `practica/RepasoPlaywright` y `shared`), una por carpeta
+y no desde la raíz, por el mismo motivo documentado arriba para el trabajo de tests:
+mezclar módulos de distintas carpetas rompe la resolución de mypy (`TestX` en
+particular falla con "Source file found twice under different module names" si se lo
+corre junto con las demás desde la raíz, porque sus tests lo importan como paquete
+-- `from TestX.LoginPage import ...` -- mientras que las otras ocho carpetas no).
+`IspbossTest` no entra en este trabajo, igual que no entra en el de tests: automatiza
+un sistema real de un empleador y no corre en esta integración continua.
+
+Se agregaron `mypy`, `pyflakes` y sus dependencias (`mypy_extensions`, `pathspec`,
+`ast-serialize`, `librt`) a `requirements.txt`, con las mismas versiones que ya
+venían usándose a mano en este repo, para que el job de lint no dependa de instalar
+nada por fuera del archivo que ya usan todos los demás jobs. Antes de commitear se
+corrieron `mypy` y `pyflakes` dos veces seguidas en las nueve carpetas, tal como
+quedarían en el job nuevo (desde cada carpeta, no desde la raíz): limpio en las dos
+corridas, sin ningún hallazgo nuevo. No se tocó ningún archivo de test ni ningún
+Page Object -- el cambio es sólo el workflow y el `requirements.txt`.
+
 ## Instalación
 
 ```bash
