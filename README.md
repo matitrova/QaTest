@@ -3,7 +3,7 @@
 [![Tests](https://github.com/matitrova/QaTest/actions/workflows/tests.yml/badge.svg)](https://github.com/matitrova/QaTest/actions/workflows/tests.yml)
 
 Automatización de pruebas con **Python, Pytest y Playwright**, sobre interfaces web y
-APIs REST. **776 casos de prueba** organizados con el patrón **Page Object Model**, que
+APIs REST. **779 casos de prueba** organizados con el patrón **Page Object Model**, que
 corren en integración continua con **GitHub Actions** en cada push.
 
 Incluye automatización sobre **ISPBoss**, un sistema real de gestión y facturación para
@@ -17,7 +17,7 @@ proveedores de internet en el que trabajé cuatro años como responsable de cali
 | [`DesafiosPlaywright`](DesafiosPlaywright) | the-internet.herokuapp.com | 471 | UI |
 | [`UiTestingPlaygroundTest`](UiTestingPlaygroundTest) | uitestingplayground.com | 155 | UI |
 | [`TestX`](TestX) | SauceDemo (e-commerce) | 41 | UI |
-| [`ReqResTest`](ReqResTest) | API de ReqRes | 30 | API |
+| [`ReqResTest`](ReqResTest) | API de ReqRes | 33 | API |
 | [`RestfulBookerTest`](RestfulBookerTest) | API de Restful Booker, con autenticación | 29 | API |
 | [`ApiTest`](ApiTest) | API de JSONPlaceholder | 15 | API |
 | [`postman/`](postman) | API de Restful Booker, en Postman + Newman | 22 | API |
@@ -2281,6 +2281,11 @@ fixture y se envía en la cookie de las operaciones que lo requieren.
   `PUT` sin token y uno con un token inventado (ambos 403, confirmando que la API valida
   el contenido del token y no solo que la cookie exista), y una reserva pedida con un id
   no numérico (404, el mismo que un id numérico inexistente)
+- Códigos de error específicos de ReqRes sobre su propio `x-api-key`: sin
+  ningún header de autenticación la API responde 200 igual (modo demo
+  compartido), pero una key con formato válido que no existe sí se rechaza
+  con 403 y un cuerpo de error propio (`"error": "invalid_api_key"`), tanto
+  en un `GET` como en un `POST` de creación
 - Recurso `/api/unknown` (colores) de ReqRes: comparado en la misma corrida contra
   `/api/users` para confirmar que comparte exactamente la misma forma de paginación
   (`total: 12`, `per_page: 6`, `total_pages: 2`) aunque sea un recurso sin relación
@@ -2323,6 +2328,15 @@ fixture y se envía en la cookie de las operaciones que lo requieren.
 - `total_pages` no es un valor fijo: depende de `per_page`. El test lo verifica
   calculándolo (`ceil(total / per_page)`) en vez de hardcodear el número que da con el
   `per_page` por defecto, para que siga siendo válido si el default cambia.
+- El `x-api-key` de ReqRes no es obligatorio para que la API responda: sin
+  ningún header, la petición igual da 200, solo que en un modo "demo
+  compartido" distinguible por `_meta.context == "keyless_success"`. Pero
+  una key con formato de key que no existe en el sistema no cae en ese
+  mismo modo tolerante — la API la reconoce como key, la busca, no la
+  encuentra, y corta con 403. Dos casos que a simple vista son "no hay
+  autenticación válida" en realidad recorren caminos distintos del backend
+  con respuestas distintas, y confundirlos sería validar la mitad de la
+  historia.
 - El filtro `firstname` de Restful Booker exige coincidencia **exacta y sensible a
   mayúsculas**: ni una variante en minúsculas ni un substring del nombre real encuentran
   la reserva, a diferencia de un `LIKE` de SQL. `checkin`/`checkout` como filtro no
