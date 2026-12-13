@@ -4,10 +4,9 @@ from config import BASE_URL
 from FormAuthenticationPage import FormAuthenticationPage
 
 
-def test_login_con_credenciales_correctas_entra_a_la_secure_area(page: Page) -> None:
-    form_authentication_page = FormAuthenticationPage(page)
-    page.goto(f"{BASE_URL}/login")
-
+def test_login_con_credenciales_correctas_entra_a_la_secure_area(
+    form_authentication_page: FormAuthenticationPage, page: Page
+) -> None:
     form_authentication_page.login("tomsmith", "SuperSecretPassword!")
 
     expect(page).to_have_url(f"{BASE_URL}/secure")
@@ -17,10 +16,9 @@ def test_login_con_credenciales_correctas_entra_a_la_secure_area(page: Page) -> 
     expect(form_authentication_page.logout).to_be_visible()
 
 
-def test_login_con_usuario_invalido_muestra_error_y_no_entra(page: Page) -> None:
-    form_authentication_page = FormAuthenticationPage(page)
-    page.goto(f"{BASE_URL}/login")
-
+def test_login_con_usuario_invalido_muestra_error_y_no_entra(
+    form_authentication_page: FormAuthenticationPage, page: Page
+) -> None:
     form_authentication_page.login("usuario_que_no_existe", "SuperSecretPassword!")
 
     expect(page).to_have_url(f"{BASE_URL}/login")
@@ -29,10 +27,9 @@ def test_login_con_usuario_invalido_muestra_error_y_no_entra(page: Page) -> None
     )
 
 
-def test_login_con_password_invalido_muestra_error_y_no_entra(page: Page) -> None:
-    form_authentication_page = FormAuthenticationPage(page)
-    page.goto(f"{BASE_URL}/login")
-
+def test_login_con_password_invalido_muestra_error_y_no_entra(
+    form_authentication_page: FormAuthenticationPage, page: Page
+) -> None:
     form_authentication_page.login("tomsmith", "password_incorrecta")
 
     expect(page).to_have_url(f"{BASE_URL}/login")
@@ -47,11 +44,8 @@ def test_login_con_password_invalido_muestra_error_y_no_entra(page: Page) -> Non
 # genérico de "credenciales incorrectas" ni los dos mensajes juntos.
 
 def test_login_con_usuario_y_password_invalidos_prioriza_el_error_de_usuario(
-    page: Page,
+    form_authentication_page: FormAuthenticationPage,
 ) -> None:
-    form_authentication_page = FormAuthenticationPage(page)
-    page.goto(f"{BASE_URL}/login")
-
     form_authentication_page.login("usuario_que_no_existe", "password_incorrecta")
 
     expect(form_authentication_page.flash).to_contain_text(
@@ -59,9 +53,9 @@ def test_login_con_usuario_y_password_invalidos_prioriza_el_error_de_usuario(
     )
 
 
-def test_logout_termina_la_sesion_y_vuelve_al_login(page: Page) -> None:
-    form_authentication_page = FormAuthenticationPage(page)
-    page.goto(f"{BASE_URL}/login")
+def test_logout_termina_la_sesion_y_vuelve_al_login(
+    form_authentication_page: FormAuthenticationPage, page: Page
+) -> None:
     form_authentication_page.login("tomsmith", "SuperSecretPassword!")
     expect(page).to_have_url(f"{BASE_URL}/secure")
 

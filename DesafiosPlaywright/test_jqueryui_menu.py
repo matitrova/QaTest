@@ -5,22 +5,16 @@ from config import BASE_URL
 from JqueryUiMenuPage import JqueryUiMenuPage
 
 
-def test_los_submenus_estan_cerrados_antes_de_cualquier_hover(page: Page) -> None:
-    menu_page = JqueryUiMenuPage(page)
-    page.goto(f"{BASE_URL}/jqueryui/menu")
-
+def test_los_submenus_estan_cerrados_antes_de_cualquier_hover(menu_page: JqueryUiMenuPage) -> None:
     expect(menu_page.submenu_disabled).to_be_hidden()
     expect(menu_page.submenu_enabled).to_be_hidden()
 
 
-def test_hover_en_disabled_no_abre_su_submenu(page: Page) -> None:
+def test_hover_en_disabled_no_abre_su_submenu(menu_page: JqueryUiMenuPage, page: Page) -> None:
     # "Disabled" tiene aria-disabled="true" y, a diferencia de "Enabled",
     # el widget de jQuery UI lo excluye de la interacción: pasar el mouse
     # por encima no dispara el mismo evento que abre los demás submenús,
     # así que "Should not see this" nunca llega a mostrarse.
-    menu_page = JqueryUiMenuPage(page)
-    page.goto(f"{BASE_URL}/jqueryui/menu")
-
     menu_page.link_disabled.hover()
     page.wait_for_timeout(300)
 
@@ -28,21 +22,15 @@ def test_hover_en_disabled_no_abre_su_submenu(page: Page) -> None:
     expect(menu_page.link_should_not_see).to_be_hidden()
 
 
-def test_hover_en_enabled_abre_su_submenu(page: Page) -> None:
-    menu_page = JqueryUiMenuPage(page)
-    page.goto(f"{BASE_URL}/jqueryui/menu")
-
+def test_hover_en_enabled_abre_su_submenu(menu_page: JqueryUiMenuPage) -> None:
     menu_page.link_enabled.hover()
 
     expect(menu_page.submenu_enabled).to_be_visible(timeout=2000)
 
 
 def test_hover_en_downloads_abre_el_submenu_anidado_sin_cerrar_el_padre(
-    page: Page,
+    menu_page: JqueryUiMenuPage,
 ) -> None:
-    menu_page = JqueryUiMenuPage(page)
-    page.goto(f"{BASE_URL}/jqueryui/menu")
-
     menu_page.link_enabled.hover()
     expect(menu_page.submenu_enabled).to_be_visible(timeout=2000)
 
@@ -54,11 +42,8 @@ def test_hover_en_downloads_abre_el_submenu_anidado_sin_cerrar_el_padre(
 
 
 def test_los_tres_enlaces_de_descarga_apuntan_a_archivos_reales_y_distintos(
-    page: Page,
+    menu_page: JqueryUiMenuPage,
 ) -> None:
-    menu_page = JqueryUiMenuPage(page)
-    page.goto(f"{BASE_URL}/jqueryui/menu")
-
     menu_page.link_enabled.hover()
     menu_page.link_downloads.hover()
     expect(menu_page.submenu_downloads).to_be_visible(timeout=2000)
@@ -86,11 +71,8 @@ def test_los_tres_enlaces_de_descarga_apuntan_a_archivos_reales_y_distintos(
 
 
 def test_click_en_pdf_dispara_una_descarga_real_del_navegador(
-    page: Page, tmp_path
+    menu_page: JqueryUiMenuPage, page: Page, tmp_path
 ) -> None:
-    menu_page = JqueryUiMenuPage(page)
-    page.goto(f"{BASE_URL}/jqueryui/menu")
-
     menu_page.link_enabled.hover()
     menu_page.link_downloads.hover()
     expect(menu_page.submenu_downloads).to_be_visible(timeout=2000)
@@ -107,12 +89,9 @@ def test_click_en_pdf_dispara_una_descarga_real_del_navegador(
     assert page.url == f"{BASE_URL}/jqueryui/menu"
 
 
-def test_back_to_jqueryui_es_un_link_real_que_navega(page: Page) -> None:
+def test_back_to_jqueryui_es_un_link_real_que_navega(menu_page: JqueryUiMenuPage, page: Page) -> None:
     # A diferencia de "Downloads", que solo abre un submenú, este item del
     # mismo nivel es un link real: lleva a /jqueryui de verdad.
-    menu_page = JqueryUiMenuPage(page)
-    page.goto(f"{BASE_URL}/jqueryui/menu")
-
     menu_page.link_enabled.hover()
     expect(menu_page.submenu_enabled).to_be_visible(timeout=2000)
 

@@ -4,9 +4,12 @@ import pytest
 from playwright.sync_api import Page
 
 from config import BASE_URL
+from AddRemoveElementsPage import AddRemoveElementsPage
 from AdvancedIframesPage import AdvancedIframesPage
+from AdvancedShadowDomPage import AdvancedShadowDomPage
 from AutocompletePage import AutocompletePage
 from BrokenImagesPage import BrokenImagesPage
+from CanvasPage import CanvasPage
 from CheckboxesPage import CheckboxesPage
 from ContextMenuPage import ContextMenuPage
 from CustomDropdownPage import CustomDropdownPage
@@ -14,9 +17,18 @@ from DatePickersPage import DatePickersPage
 from DragAndDropPage import DragAndDropPage
 from DropdownPage import DropdownPage
 from DynamicControlsPage import DynamicControlsPage
+from ExitIntentPage import ExitIntentPage
 from FileDownloadPage import FileDownloadPage
+from FloatingMenuPage import FloatingMenuPage
+from FormAuthenticationPage import FormAuthenticationPage
 from FormValidationPage import FormValidationPage
+from HorizontalSliderPage import HorizontalSliderPage
 from HoversPage import HoversPage
+from InfiniteScrollPage import InfiniteScrollPage
+from InputsPage import InputsPage
+from JavascriptAlertsPage import JavascriptAlertsPage
+from JqueryUiMenuPage import JqueryUiMenuPage
+from KeyPressesPage import KeyPressesPage
 from LargeDomPage import LargeDomPage
 from LargeFormPage import LargeFormPage
 from ModernFileDownloadPage import ModernFileDownloadPage
@@ -27,10 +39,13 @@ from PointerEventsPage import PointerEventsPage
 from RadioButtonsPage import RadioButtonsPage
 from ReadonlyInputsPage import ReadonlyInputsPage
 from SecureFileDownloadPage import SecureFileDownloadPage
+from ShadowDomPage import ShadowDomPage
 from SlowApiPage import SlowApiPage
 from SlowResourcesPage import SlowResourcesPage
 from SpaPage import SpaPage
 from StaleElementPage import StaleElementPage
+from SvgPage import SvgPage
+from TinyMcePage import TinyMcePage
 from ToastsPage import ToastsPage
 from VirtualListPage import VirtualListPage
 from WindowsPage import WindowsPage
@@ -48,7 +63,7 @@ def bloquear_analitica_externa(page: Page) -> Iterator[None]:
     yield
 
 
-# Cada uno de estos ~29 tests archivos repetía su propio fixture de tres
+# Cada uno de estos ~44 tests archivos repetía su propio fixture de tres
 # líneas ("goto" + instanciar el Page Object), copiado y pegado página por
 # página -- el mismo patrón que ya se había centralizado en
 # UiTestingPlaygroundTest/conftest.py, pero nunca en esta suite, la más
@@ -57,6 +72,12 @@ def bloquear_analitica_externa(page: Page) -> Iterator[None]:
 # responsive) y el "browser_context_args" propio de secure_file_download,
 # porque moverlos acá los aplicaría a toda la suite en vez de a un solo
 # archivo.
+
+
+@pytest.fixture
+def add_remove_page(page: Page) -> AddRemoveElementsPage:
+    page.goto(f"{BASE_URL}/add_remove_elements/")
+    return AddRemoveElementsPage(page)
 
 
 @pytest.fixture
@@ -70,6 +91,18 @@ def advanced_iframes_page(page: Page) -> AdvancedIframesPage:
 # una suite que corre decenas de veces. El delay real (por default 500ms, el
 # que corre en producción) se prueba aparte, sin este parámetro.
 @pytest.fixture
+def advanced_shadow_dom_page(page: Page) -> AdvancedShadowDomPage:
+    page.goto(f"{BASE_URL}/shadowdom_advanced")
+    return AdvancedShadowDomPage(page)
+
+
+@pytest.fixture
+def alerts_page(page: Page) -> JavascriptAlertsPage:
+    page.goto(f"{BASE_URL}/javascript_alerts")
+    return JavascriptAlertsPage(page)
+
+
+@pytest.fixture
 def autocomplete_page(page: Page) -> AutocompletePage:
     page.goto(f"{BASE_URL}/autocomplete?delay=50")
     return AutocompletePage(page)
@@ -79,6 +112,12 @@ def autocomplete_page(page: Page) -> AutocompletePage:
 def broken_images_page(page: Page) -> BrokenImagesPage:
     page.goto(f"{BASE_URL}/broken_images")
     return BrokenImagesPage(page)
+
+
+@pytest.fixture
+def canvas_page(page: Page) -> CanvasPage:
+    page.goto(f"{BASE_URL}/canvas")
+    return CanvasPage(page)
 
 
 @pytest.fixture
@@ -130,6 +169,24 @@ def dynamic_controls_page(page: Page) -> DynamicControlsPage:
 
 
 @pytest.fixture
+def exit_intent_page(page: Page) -> ExitIntentPage:
+    page.goto(f"{BASE_URL}/exit_intent")
+    return ExitIntentPage(page)
+
+
+@pytest.fixture
+def floating_menu_page(page: Page) -> FloatingMenuPage:
+    page.goto(f"{BASE_URL}/floating_menu")
+    return FloatingMenuPage(page)
+
+
+@pytest.fixture
+def form_authentication_page(page: Page) -> FormAuthenticationPage:
+    page.goto(f"{BASE_URL}/login")
+    return FormAuthenticationPage(page)
+
+
+@pytest.fixture
 def form_page(page: Page) -> FormValidationPage:
     page.goto(f"{BASE_URL}/form_validation")
     return FormValidationPage(page)
@@ -142,6 +199,24 @@ def hovers_page(page: Page) -> HoversPage:
 
 
 @pytest.fixture
+def infinite_scroll_page(page: Page) -> InfiniteScrollPage:
+    page.goto(f"{BASE_URL}/infinite_scroll")
+    return InfiniteScrollPage(page)
+
+
+@pytest.fixture
+def inputs_page(page: Page) -> InputsPage:
+    page.goto(f"{BASE_URL}/inputs")
+    return InputsPage(page)
+
+
+@pytest.fixture
+def key_presses_page(page: Page) -> KeyPressesPage:
+    page.goto(f"{BASE_URL}/key_presses")
+    return KeyPressesPage(page)
+
+
+@pytest.fixture
 def large_dom_page(page: Page) -> LargeDomPage:
     page.goto(f"{BASE_URL}/large")
     return LargeDomPage(page)
@@ -151,6 +226,12 @@ def large_dom_page(page: Page) -> LargeDomPage:
 def large_form_page(page: Page) -> LargeFormPage:
     page.goto(f"{BASE_URL}/large_form")
     return LargeFormPage(page)
+
+
+@pytest.fixture
+def menu_page(page: Page) -> JqueryUiMenuPage:
+    page.goto(f"{BASE_URL}/jqueryui/menu")
+    return JqueryUiMenuPage(page)
 
 
 @pytest.fixture
@@ -202,6 +283,18 @@ def secure_download_page(page: Page) -> SecureFileDownloadPage:
 
 
 @pytest.fixture
+def shadow_dom_page(page: Page) -> ShadowDomPage:
+    page.goto(f"{BASE_URL}/shadowdom")
+    return ShadowDomPage(page)
+
+
+@pytest.fixture
+def slider_page(page: Page) -> HorizontalSliderPage:
+    page.goto(f"{BASE_URL}/horizontal_slider")
+    return HorizontalSliderPage(page)
+
+
+@pytest.fixture
 def slow_api_page(page: Page) -> SlowApiPage:
     page.goto(f"{BASE_URL}/slow_api")
     return SlowApiPage(page)
@@ -223,6 +316,18 @@ def spa_page(page: Page) -> SpaPage:
 def stale_element_page(page: Page) -> StaleElementPage:
     page.goto(f"{BASE_URL}/stale_element")
     return StaleElementPage(page)
+
+
+@pytest.fixture
+def svg_page(page: Page) -> SvgPage:
+    page.goto(f"{BASE_URL}/svg")
+    return SvgPage(page)
+
+
+@pytest.fixture
+def tinymce_page(page: Page) -> TinyMcePage:
+    page.goto(f"{BASE_URL}/tinymce")
+    return TinyMcePage(page)
 
 
 @pytest.fixture

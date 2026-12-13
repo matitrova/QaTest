@@ -1,6 +1,5 @@
 from playwright.sync_api import Page, expect
 
-from config import BASE_URL
 from JavascriptAlertsPage import JavascriptAlertsPage
 
 
@@ -11,40 +10,28 @@ from JavascriptAlertsPage import JavascriptAlertsPage
 # abre el diálogo, y se usa "once" (no "on") para no dejar el handler
 # pegado y afectar al resto de los tests.
 
-def test_alert_simple(page: Page) -> None:
-    alerts_page = JavascriptAlertsPage(page)
-    page.goto(f"{BASE_URL}/javascript_alerts")
-
+def test_alert_simple(alerts_page: JavascriptAlertsPage, page: Page) -> None:
     page.once("dialog", lambda dialog: dialog.accept())
     alerts_page.hacer_clic_en_alert()
 
     expect(alerts_page.result_text).to_have_text("You successfully clicked an alert")
 
 
-def test_confirm_aceptado(page: Page) -> None:
-    alerts_page = JavascriptAlertsPage(page)
-    page.goto(f"{BASE_URL}/javascript_alerts")
-
+def test_confirm_aceptado(alerts_page: JavascriptAlertsPage, page: Page) -> None:
     page.once("dialog", lambda dialog: dialog.accept())
     alerts_page.hacer_clic_en_confirm()
 
     expect(alerts_page.result_text).to_have_text("You clicked: Ok")
 
 
-def test_confirm_cancelado(page: Page) -> None:
-    alerts_page = JavascriptAlertsPage(page)
-    page.goto(f"{BASE_URL}/javascript_alerts")
-
+def test_confirm_cancelado(alerts_page: JavascriptAlertsPage, page: Page) -> None:
     page.once("dialog", lambda dialog: dialog.dismiss())
     alerts_page.hacer_clic_en_confirm()
 
     expect(alerts_page.result_text).to_have_text("You clicked: Cancel")
 
 
-def test_prompt_con_texto(page: Page) -> None:
-    alerts_page = JavascriptAlertsPage(page)
-    page.goto(f"{BASE_URL}/javascript_alerts")
-
+def test_prompt_con_texto(alerts_page: JavascriptAlertsPage, page: Page) -> None:
     texto_ingresado = "Automatizado con Playwright"
     page.once("dialog", lambda dialog: dialog.accept(texto_ingresado))
     alerts_page.hacer_clic_en_prompt()
@@ -52,10 +39,7 @@ def test_prompt_con_texto(page: Page) -> None:
     expect(alerts_page.result_text).to_have_text(f"You entered: {texto_ingresado}")
 
 
-def test_prompt_cancelado(page: Page) -> None:
-    alerts_page = JavascriptAlertsPage(page)
-    page.goto(f"{BASE_URL}/javascript_alerts")
-
+def test_prompt_cancelado(alerts_page: JavascriptAlertsPage, page: Page) -> None:
     page.once("dialog", lambda dialog: dialog.dismiss())
     alerts_page.hacer_clic_en_prompt()
 

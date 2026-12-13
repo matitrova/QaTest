@@ -3386,6 +3386,57 @@ quedarían en el job nuevo (desde cada carpeta, no desde la raíz): limpio en la
 corridas, sin ningún hallazgo nuevo. No se tocó ningún archivo de test ni ningún
 Page Object -- el cambio es sólo el workflow y el `requirements.txt`.
 
+**`DesafiosPlaywright/conftest.py`: se migraron 14 archivos más del patrón "goto +
+instanciar" a mano que había quedado fuera de las dos migraciones anteriores.** Con
+el pool de las cuatro fuentes todavía agotado (se volvió a confirmar contra
+the-internet.herokuapp.com, uitestingplayground.com, SauceDemo y ReqRes/Restful
+Booker, página por página, antes de tocar nada), se repasó el árbol completo de
+`DesafiosPlaywright` buscando los archivos que seguían sin usar `conftest.py`: la
+migración de los 29 fixtures de página de hace varias entradas, y la de
+`broken_images_page` que le siguió, nunca llegaron a `test_add_remove_elements.py`,
+`test_advanced_shadow_dom.py`, `test_canvas.py`, `test_exit_intent.py`,
+`test_floating_menu.py`, `test_form_authentication.py`, `test_horizontal_slider.py`,
+`test_infinite_scroll.py`, `test_inputs.py`, `test_javascript_alerts.py`,
+`test_jqueryui_menu.py`, `test_key_presses.py`, `test_shadow_dom.py`, `test_svg.py` ni
+`test_tinymce.py` -- los 14 seguían con el mismo `page.goto(f"{BASE_URL}/...")` +
+`XPage(page)` copiado en cada una de sus funciones.
+
+Se sumaron 15 fixtures a `conftest.py` (una por Page Object, más el caso de abajo).
+Los tests que además necesitan el objeto `page` real -- por `page.once("dialog",
+...)`, `page.wait_for_timeout()`, `page.expect_navigation()`/`expect_download()`,
+`page.url`, `page.evaluate()` o `page.get_by_text()` -- lo siguen recibiendo como
+segundo parámetro junto con el Page Object, el mismo patrón que ya usan
+`test_windows.py`, `test_responsive.py` y `test_spa.py` desde la migración original.
+Quedaron deliberadamente afuera de esta tanda `test_accessibility_issues.py` (navega
+a `/accessibility_issues` y a `/accessibility_issues?fixed=true` según el test),
+`test_status_codes.py` y `test_subdirectories.py` (cada test parametriza una URL
+distinta), `test_dynamic_content.py` y `test_dynamic_loading.py` (cada test arma su
+propia URL, con querystring o un sufijo numérico distinto), `test_disappearing_elements.py`
+y `test_notification_message.py` (navegan a la misma URL varias veces dentro de un
+mismo test, en un loop, para forzar un estado al azar) y `test_redirector.py` (un
+solo test de los cuatro del archivo usa el Page Object; una fixture ahí no evitaría
+ninguna duplicación real) -- ninguno encaja en el patrón simple de "navegar una vez y
+devolver la página".
+
+La migración destapó una colisión de nombres como la de `form_page` en la entrada
+original: `test_advanced_shadow_dom.py` y `test_shadow_dom.py` usaban, cada uno en su
+propio archivo, la misma variable local `shadow_dom_page` para dos Page Objects
+distintos (`AdvancedShadowDomPage` y `ShadowDomPage`). Se renombró la fixture y todos
+los usos del primero a `advanced_shadow_dom_page` antes de tocar `conftest.py`, para
+no repetir en silencio el mismo bug que ya se había encontrado con `form_page`.
+También se limpiaron los imports de `BASE_URL` y `Page` que quedaron sin uso en los
+archivos que no volvieron a necesitarlos, confirmado con `pyflakes` en vez de a ojo.
+
+Los 96 tests de los 15 archivos migrados se corrieron dos veces seguidas: 96 en verde
+las dos veces (contra el mismo `conftest.py` local con `browser_type_launch_args`
+apuntando a `/opt/pw-browsers/chromium` que ya documentan las entradas de
+`floating_menu` y de `mypy`, borrado antes de este commit). `mypy
+--ignore-missing-imports .` y `pyflakes .` sobre toda la carpeta corrieron limpios
+después del cambio. Quedan los ocho archivos de arriba, más los que ya estaban
+documentados como excluidos a propósito desde la migración original (`geolocation`,
+`locale`, `chat`, `websocket`, `responsive`, `secure_file_download`), para una futura
+entrada de este mismo tipo si alguna vez conviene revisarlos de nuevo.
+
 ## Instalación
 
 ```bash

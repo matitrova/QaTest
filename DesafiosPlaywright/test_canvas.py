@@ -1,13 +1,9 @@
-from playwright.sync_api import Page, expect
+from playwright.sync_api import expect
 
-from config import BASE_URL
 from CanvasPage import CanvasPage
 
 
-def test_al_cargar_el_log_dice_nothing_yet(page: Page) -> None:
-    canvas_page = CanvasPage(page)
-    page.goto(f"{BASE_URL}/canvas")
-
+def test_al_cargar_el_log_dice_nothing_yet(canvas_page: CanvasPage) -> None:
     expect(canvas_page.log).to_have_text("Nothing yet")
 
 
@@ -23,11 +19,8 @@ def test_al_cargar_el_log_dice_nothing_yet(page: Page) -> None:
 # borde, que no aparece si se clickea "a ojo" con el mouse real porque ahí
 # no hay ninguna coordenada pedida de antemano para comparar.
 def test_click_reporta_la_posicion_corrida_un_pixel_por_el_borde(
-    page: Page,
+    canvas_page: CanvasPage,
 ) -> None:
-    canvas_page = CanvasPage(page)
-    page.goto(f"{BASE_URL}/canvas")
-
     canvas_page.click_en(100, 50)
     expect(canvas_page.log).to_have_text("Clicked at 101, 51")
 
@@ -35,10 +28,7 @@ def test_click_reporta_la_posicion_corrida_un_pixel_por_el_borde(
     expect(canvas_page.log).to_have_text("Clicked at 1, 1")
 
 
-def test_escribir_y_enter_muestra_submitted_con_el_texto(page: Page) -> None:
-    canvas_page = CanvasPage(page)
-    page.goto(f"{BASE_URL}/canvas")
-
+def test_escribir_y_enter_muestra_submitted_con_el_texto(canvas_page: CanvasPage) -> None:
     canvas_page.presionar("h")
     canvas_page.presionar("i")
     canvas_page.presionar("Enter")
@@ -52,10 +42,7 @@ def test_escribir_y_enter_muestra_submitted_con_el_texto(page: Page) -> None:
 # estado anterior (en este test, el "Nothing yet" inicial), así que no hay
 # ninguna señal visible en el DOM de que se está tipeando hasta que se
 # confirma con Enter.
-def test_tipear_sin_enter_no_cambia_el_log(page: Page) -> None:
-    canvas_page = CanvasPage(page)
-    page.goto(f"{BASE_URL}/canvas")
-
+def test_tipear_sin_enter_no_cambia_el_log(canvas_page: CanvasPage) -> None:
     canvas_page.presionar("a")
     canvas_page.presionar("b")
     canvas_page.presionar("c")
@@ -64,11 +51,8 @@ def test_tipear_sin_enter_no_cambia_el_log(page: Page) -> None:
 
 
 def test_backspace_borra_el_ultimo_caracter_del_buffer_pendiente(
-    page: Page,
+    canvas_page: CanvasPage,
 ) -> None:
-    canvas_page = CanvasPage(page)
-    page.goto(f"{BASE_URL}/canvas")
-
     canvas_page.presionar("a")
     canvas_page.presionar("b")
     canvas_page.presionar("c")
@@ -86,11 +70,8 @@ def test_backspace_borra_el_ultimo_caracter_del_buffer_pendiente(
 # filtro igual que una letra: es un espacio literal dentro del texto
 # tipeado, no una tecla de control.
 def test_teclas_de_nombre_largo_se_ignoran_pero_el_espacio_es_texto(
-    page: Page,
+    canvas_page: CanvasPage,
 ) -> None:
-    canvas_page = CanvasPage(page)
-    page.goto(f"{BASE_URL}/canvas")
-
     canvas_page.presionar("a")
     canvas_page.presionar("Shift")
     canvas_page.presionar("ArrowLeft")
@@ -106,11 +87,8 @@ def test_teclas_de_nombre_largo_se_ignoran_pero_el_espacio_es_texto(
 # mensaje de "Clicked at...". El texto pendiente sigue ahí, invisible,
 # listo para salir completo apenas se presiona Enter.
 def test_un_click_en_medio_de_tipear_no_pierde_el_buffer_pendiente(
-    page: Page,
+    canvas_page: CanvasPage,
 ) -> None:
-    canvas_page = CanvasPage(page)
-    page.goto(f"{BASE_URL}/canvas")
-
     canvas_page.presionar("h")
     canvas_page.presionar("i")
     canvas_page.click_en(10, 10)
@@ -120,10 +98,7 @@ def test_un_click_en_medio_de_tipear_no_pierde_el_buffer_pendiente(
     expect(canvas_page.log).to_have_text("Submitted: hi")
 
 
-def test_enter_con_el_buffer_vacio_envia_un_submitted_vacio(page: Page) -> None:
-    canvas_page = CanvasPage(page)
-    page.goto(f"{BASE_URL}/canvas")
-
+def test_enter_con_el_buffer_vacio_envia_un_submitted_vacio(canvas_page: CanvasPage) -> None:
     canvas_page.presionar("Enter")
 
     expect(canvas_page.log).to_have_text("Submitted: ")

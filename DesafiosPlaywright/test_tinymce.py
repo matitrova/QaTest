@@ -1,14 +1,10 @@
 import pytest
-from playwright.sync_api import Page, expect
+from playwright.sync_api import expect
 
-from config import BASE_URL
 from TinyMcePage import TinyMcePage
 
 
-def test_contenido_inicial_del_editor(page: Page) -> None:
-    tinymce_page = TinyMcePage(page)
-    page.goto(f"{BASE_URL}/tinymce")
-
+def test_contenido_inicial_del_editor(tinymce_page: TinyMcePage) -> None:
     expect(tinymce_page.cuerpo).to_have_text("Your content goes here.")
 
 
@@ -16,18 +12,12 @@ def test_contenido_inicial_del_editor(page: Page) -> None:
 # los únicos dos botones de la barra que nacen con `aria-disabled="true"`,
 # a diferencia de Bold, Italic o los de alineación, que están habilitados
 # desde la primera carga aunque todavía no haya nada seleccionado.
-def test_undo_y_redo_arrancan_deshabilitados(page: Page) -> None:
-    tinymce_page = TinyMcePage(page)
-    page.goto(f"{BASE_URL}/tinymce")
-
+def test_undo_y_redo_arrancan_deshabilitados(tinymce_page: TinyMcePage) -> None:
     assert tinymce_page.esta_deshabilitado("Undo") is True
     assert tinymce_page.esta_deshabilitado("Redo") is True
 
 
-def test_escribir_reemplaza_el_contenido_inicial(page: Page) -> None:
-    tinymce_page = TinyMcePage(page)
-    page.goto(f"{BASE_URL}/tinymce")
-
+def test_escribir_reemplaza_el_contenido_inicial(tinymce_page: TinyMcePage) -> None:
     tinymce_page.reemplazar_contenido("hola mundo")
 
     expect(tinymce_page.cuerpo).to_have_text("hola mundo")
@@ -37,10 +27,7 @@ def test_escribir_reemplaza_el_contenido_inicial(page: Page) -> None:
 # exactamente al contenido con el que cargó la página -- no a una cadena
 # vacía --, y esa misma reversión deja a Redo habilitado para poder volver
 # a aplicar el cambio que se acaba de deshacer.
-def test_undo_restaura_el_contenido_anterior_y_habilita_redo(page: Page) -> None:
-    tinymce_page = TinyMcePage(page)
-    page.goto(f"{BASE_URL}/tinymce")
-
+def test_undo_restaura_el_contenido_anterior_y_habilita_redo(tinymce_page: TinyMcePage) -> None:
     tinymce_page.reemplazar_contenido("hola mundo")
     tinymce_page.boton("Undo").click()
 
@@ -48,10 +35,7 @@ def test_undo_restaura_el_contenido_anterior_y_habilita_redo(page: Page) -> None
     assert tinymce_page.esta_deshabilitado("Redo") is False
 
 
-def test_redo_reaplica_el_cambio_deshecho(page: Page) -> None:
-    tinymce_page = TinyMcePage(page)
-    page.goto(f"{BASE_URL}/tinymce")
-
+def test_redo_reaplica_el_cambio_deshecho(tinymce_page: TinyMcePage) -> None:
     tinymce_page.reemplazar_contenido("hola mundo")
     tinymce_page.boton("Undo").click()
     tinymce_page.boton("Redo").click()
@@ -64,10 +48,7 @@ def test_redo_reaplica_el_cambio_deshecho(page: Page) -> None:
 # iframe, así que hay que verificar `inner_html()` -- comparar solo el
 # texto visible (`inner_text()`) no distinguiría este caso del texto sin
 # formato, porque el texto en sí no cambia.
-def test_negrita_envuelve_la_seleccion_en_strong(page: Page) -> None:
-    tinymce_page = TinyMcePage(page)
-    page.goto(f"{BASE_URL}/tinymce")
-
+def test_negrita_envuelve_la_seleccion_en_strong(tinymce_page: TinyMcePage) -> None:
     tinymce_page.seleccionar_todo()
     tinymce_page.boton("Bold").click()
 
@@ -79,10 +60,7 @@ def test_negrita_envuelve_la_seleccion_en_strong(page: Page) -> None:
 # selección vuelve al HTML original y el atributo de accesibilidad
 # `aria-pressed` -- no una clase CSS -- es la única señal de que volvió a
 # "apagado".
-def test_negrita_aplicada_dos_veces_vuelve_al_texto_plano(page: Page) -> None:
-    tinymce_page = TinyMcePage(page)
-    page.goto(f"{BASE_URL}/tinymce")
-
+def test_negrita_aplicada_dos_veces_vuelve_al_texto_plano(tinymce_page: TinyMcePage) -> None:
     tinymce_page.seleccionar_todo()
     tinymce_page.boton("Bold").click()
     tinymce_page.boton("Bold").click()
@@ -91,10 +69,7 @@ def test_negrita_aplicada_dos_veces_vuelve_al_texto_plano(page: Page) -> None:
     assert tinymce_page.esta_presionado("Bold") is False
 
 
-def test_cursiva_envuelve_la_seleccion_en_em(page: Page) -> None:
-    tinymce_page = TinyMcePage(page)
-    page.goto(f"{BASE_URL}/tinymce")
-
+def test_cursiva_envuelve_la_seleccion_en_em(tinymce_page: TinyMcePage) -> None:
     tinymce_page.seleccionar_todo()
     tinymce_page.boton("Italic").click()
 
@@ -114,11 +89,8 @@ def test_cursiva_envuelve_la_seleccion_en_em(page: Page) -> None:
     ],
 )
 def test_alinear_agrega_el_text_align_correspondiente_al_parrafo(
-    page: Page, aria_label: str, valor_esperado: str
+    tinymce_page: TinyMcePage, aria_label: str, valor_esperado: str
 ) -> None:
-    tinymce_page = TinyMcePage(page)
-    page.goto(f"{BASE_URL}/tinymce")
-
     tinymce_page.seleccionar_todo()
     tinymce_page.boton(aria_label).click()
 
@@ -130,17 +102,11 @@ def test_alinear_agrega_el_text_align_correspondiente_al_parrafo(
 # ninguna sangría previa está deshabilitado -- no es un botón que "no
 # haga nada" en silencio, Playwright lo confirma por su propio
 # `aria-disabled` antes de intentar clickearlo.
-def test_disminuir_sangria_sin_sangria_previa_queda_deshabilitado(page: Page) -> None:
-    tinymce_page = TinyMcePage(page)
-    page.goto(f"{BASE_URL}/tinymce")
-
+def test_disminuir_sangria_sin_sangria_previa_queda_deshabilitado(tinymce_page: TinyMcePage) -> None:
     assert tinymce_page.esta_deshabilitado("Decrease indent") is True
 
 
-def test_aumentar_y_disminuir_sangria_agregan_y_quitan_el_padding(page: Page) -> None:
-    tinymce_page = TinyMcePage(page)
-    page.goto(f"{BASE_URL}/tinymce")
-
+def test_aumentar_y_disminuir_sangria_agregan_y_quitan_el_padding(tinymce_page: TinyMcePage) -> None:
     tinymce_page.seleccionar_todo()
     tinymce_page.boton("Increase indent").click()
 
