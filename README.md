@@ -3,7 +3,7 @@
 [![Tests](https://github.com/matitrova/QaTest/actions/workflows/tests.yml/badge.svg)](https://github.com/matitrova/QaTest/actions/workflows/tests.yml)
 
 Automatización de pruebas con **Python, Pytest y Playwright**, sobre interfaces web y
-APIs REST. **779 casos de prueba** organizados con el patrón **Page Object Model**, que
+APIs REST. **782 casos de prueba** organizados con el patrón **Page Object Model**, que
 corren en integración continua con **GitHub Actions** en cada push.
 
 Incluye automatización sobre **ISPBoss**, un sistema real de gestión y facturación para
@@ -17,7 +17,7 @@ proveedores de internet en el que trabajé cuatro años como responsable de cali
 | [`DesafiosPlaywright`](DesafiosPlaywright) | the-internet.herokuapp.com | 471 | UI |
 | [`UiTestingPlaygroundTest`](UiTestingPlaygroundTest) | uitestingplayground.com | 155 | UI |
 | [`TestX`](TestX) | SauceDemo (e-commerce) | 41 | UI |
-| [`ReqResTest`](ReqResTest) | API de ReqRes | 33 | API |
+| [`ReqResTest`](ReqResTest) | API de ReqRes | 36 | API |
 | [`RestfulBookerTest`](RestfulBookerTest) | API de Restful Booker, con autenticación | 29 | API |
 | [`ApiTest`](ApiTest) | API de JSONPlaceholder | 15 | API |
 | [`postman/`](postman) | API de Restful Booker, en Postman + Newman | 22 | API |
@@ -2286,6 +2286,12 @@ fixture y se envía en la cookie de las operaciones que lo requieren.
   compartido), pero una key con formato válido que no existe sí se rechaza
   con 403 y un cuerpo de error propio (`"error": "invalid_api_key"`), tanto
   en un `GET` como en un `POST` de creación
+- Respuesta demorada de ReqRes (`?delay=N`): el cuerpo es idéntico al de la misma
+  petición sin delay (el parámetro solo retrasa la respuesta, no cambia los datos),
+  el tiempo real medido con `time.perf_counter()` respeta el piso de segundos pedido,
+  y un `timeout` de cliente más corto que el delay del servidor corta la espera con
+  `requests.exceptions.Timeout` en vez de esperar a que la respuesta demorada llegue
+  igual
 - Recurso `/api/unknown` (colores) de ReqRes: comparado en la misma corrida contra
   `/api/users` para confirmar que comparte exactamente la misma forma de paginación
   (`total: 12`, `per_page: 6`, `total_pages: 2`) aunque sea un recurso sin relación
