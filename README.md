@@ -2303,6 +2303,10 @@ fixture y se envía en la cookie de las operaciones que lo requieren.
   prometen (tipos, campos obligatorios, formato de `email` y de `avatar`), más dos tests
   que confirman que el propio esquema rechaza un documento inválido, para no confiar en
   un esquema que por error aceptara cualquier cosa
+- Health-check `GET /ping` de Restful Booker: confirma que responde 201 ("Created")
+  en vez del 200 que esperaría un monitoreo típico, que query params y una barra
+  final de más no cambian nada, y que `POST`/`DELETE` sobre esa misma ruta caen en
+  un 404 genérico sin header `Allow`, no en un 405 propio de método no soportado
 - Contrato de schema de Restful Booker (`jsonschema`): valida que la reserva creada por
   `POST /booking`, la reserva individual de `GET /booking/<id>` y cada item de la lista
   de `GET /booking` cumplan la forma del JSON que prometen, incluyendo que
@@ -2459,6 +2463,22 @@ fixture y se envía en la cookie de las operaciones que lo requieren.
   404 que `/api/users/23`, y que la página 2 no repite colores de la página 1.
   Verificado corriendo `test_colors.py` solo y la suite completa de ReqRes
   (30 tests) dos veces seguidas antes de commitear.
+- Las cuatro fuentes del pool siguen agotadas, pero Restful Booker tiene un
+  endpoint propio que ninguna suite tocaba: `GET /ping`, el health-check que
+  describe su propio swagger. Se agregó `RestfulBookerTest/test_ping.py` con
+  3 tests y se encontró algo genuino, no un relleno: el health-check no
+  devuelve 200, devuelve **201** ("Created"), el mismo código que usa
+  `POST /booking` para confirmar que creó una reserva -- un monitoreo externo
+  que solo acepte 200 como "está vivo" marcaría esta API como caída todo el
+  tiempo. Un segundo test confirma que ni una barra final ni query params
+  sueltos cambian esa respuesta. Un tercero prueba `POST` y `DELETE` contra
+  la misma ruta: no caen en un 405 (que indicaría que Express reconoce el
+  path pero rechaza el verbo, y listaría los métodos válidos en un header
+  `Allow`), caen en el mismo 404 genérico de cualquier URL inexistente, sin
+  ese header -- la ruta simplemente no existe para esos métodos. Verificado
+  corriendo `test_ping.py` solo tres veces seguidas y la suite completa de
+  Restful Booker (32 tests) dos veces seguidas antes de commitear, con
+  `mypy` y `pyflakes` limpios sobre la carpeta.
 
 ```bash
 cd ReqResTest && python3 -m pytest -v
