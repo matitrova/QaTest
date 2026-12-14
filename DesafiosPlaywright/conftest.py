@@ -33,6 +33,7 @@ from LargeDomPage import LargeDomPage
 from LargeFormPage import LargeFormPage
 from ModernFileDownloadPage import ModernFileDownloadPage
 from MultipleDropdownPage import MultipleDropdownPage
+from NativeDialogPage import NativeDialogPage
 from NestedFramesPage import NestedFramesPage
 from NetworkConsolePage import NetworkConsolePage
 from PointerEventsPage import PointerEventsPage
@@ -142,6 +143,12 @@ def custom_dropdown_page(page: Page) -> CustomDropdownPage:
 def date_pickers_page(page: Page) -> DatePickersPage:
     page.goto(f"{BASE_URL}/date_pickers")
     return DatePickersPage(page)
+
+
+@pytest.fixture
+def dialog_page(page: Page) -> NativeDialogPage:
+    page.goto(f"{BASE_URL}/dialog")
+    return NativeDialogPage(page)
 
 
 @pytest.fixture

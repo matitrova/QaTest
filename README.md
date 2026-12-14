@@ -3457,6 +3457,38 @@ documentados como excluidos a propósito desde la migración original (`geolocat
 `locale`, `chat`, `websocket`, `responsive`, `secure_file_download`), para una futura
 entrada de este mismo tipo si alguna vez conviene revisarlos de nuevo.
 
+**`DesafiosPlaywright/conftest.py`: una fixture más que se había quedado afuera de
+todas las migraciones anteriores, `test_dialog.py`.** Con el pool de las cuatro
+fuentes agotado otra vez (vuelto a confirmar página por página contra
+the-internet.herokuapp.com -- que además resultó ser el mismo sitio que
+`bonigarcia.dev/selenium-webdriver-java/` listaba como "Frames": un simple menú con
+dos links a `/nested_frames` y `/iframe`, ambos ya cubiertos, no un caso nuevo -- y
+contra uitestingplayground.com, SauceDemo y ReqRes/Restful Booker), se repasó de
+nuevo el árbol de `DesafiosPlaywright` buscando archivos sin fixture propia.
+`test_dialog.py` no estaba en ninguna de las dos listas de exclusión documentadas
+arriba (ni "navega distinto por test" ni "hace algo más que navegar"): sus 9 tests
+repetían, sin ninguna excepción, el mismo `page.goto(f"{BASE_URL}/dialog")` +
+`NativeDialogPage(page)` -- un caso más limpio incluso que
+`test_accessibility_issues.py`, que si tiene dos tests con una URL distinta.
+
+Se sumó la fixture `dialog_page` a `conftest.py` y se migraron los 9 tests. Los dos
+que además necesitan `page` real para `page.keyboard.press("Escape")` lo siguen
+pidiendo, pero a través de `dialog_page.page` en vez de un segundo parámetro de
+fixture -- el mismo patrón que ya usa `test_css_selectors.py` en
+`UiTestingPlaygroundTest`, y uno menos para que pytest resuelva por test. Los 9
+tests se corrieron tres veces seguidas en verde (contra el mismo `conftest.py` local
+de siempre, borrado antes de este commit), y después la carpeta completa: 467 en
+verde de 471, con las 4 fallas de siempre y ya documentadas en este mismo README
+(`digest_auth` con un 401 que a veces no llega por la red del sandbox, y el permiso
+de `clipboard-read` que Chromium cambió) -- ninguna nueva, ninguna en
+`test_dialog.py`. `mypy --ignore-missing-imports .` y `pyflakes .` sobre toda la
+carpeta, limpios.
+
+Quedan sin esta fixture, confirmado con el mismo repaso: `test_cookie_consent.py`,
+`test_typos.py`, `test_tables.py` y `test_challenging_dom.py`, entre otros -- la
+migración se frena acá a propósito, un archivo por entrada, para poder correr y leer
+cada tanda sin apurar el chequeo.
+
 ## Instalación
 
 ```bash
