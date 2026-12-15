@@ -3489,6 +3489,35 @@ Quedan sin esta fixture, confirmado con el mismo repaso: `test_cookie_consent.py
 migración se frena acá a propósito, un archivo por entrada, para poder correr y leer
 cada tanda sin apurar el chequeo.
 
+**`DesafiosPlaywright/conftest.py`: la fixture de `test_cookie_consent.py` que
+seguía en la lista de pendientes de la entrada anterior.** Con el pool de las
+cuatro fuentes todavía agotado (se volvió a confirmar contra
+the-internet.herokuapp.com, uitestingplayground.com, SauceDemo y ReqRes/Restful
+Booker antes de tocar nada), tocaba el siguiente archivo de la cola documentada
+arriba. Los 8 tests de `test_cookie_consent.py` repetían, sin ninguna excepción,
+el mismo `page.goto(f"{BASE_URL}/cookie_consent")` + `CookieConsentPage(page)` --
+ninguno navega a una URL distinta ni hace algo más que eso antes de operar sobre
+la página, así que encaja en el patrón simple igual que `dialog_page` en la
+entrada anterior.
+
+Se sumó la fixture `cookie_consent_page` a `conftest.py`, en su lugar alfabético
+entre `context_menu_page` y `custom_dropdown_page`, y los 8 tests pasaron a
+recibirla como parámetro en vez de repetir las dos líneas. Ningún locator ni
+ninguna aserción cambió. Los 8 tests se corrieron tres veces seguidas en verde
+(contra el mismo `conftest.py` local con `browser_type_launch_args` apuntando a
+`/opt/pw-browsers/chromium`, documentado en las entradas de `floating_menu` y
+`mypy`, borrado antes de este commit), y después la carpeta completa: 462 en
+verde de 471, con fallas solo en archivos que este cambio no tocó
+(`test_digest_auth.py`, ya documentado arriba como intermitente contra la red de
+este sandbox, y `test_chat.py`/`test_browser_permissions.py` con la misma clase
+de inestabilidad de WebSocket y de permisos del navegador en esta corrida
+puntual) -- ninguna falla nueva, ninguna en `test_cookie_consent.py`. `mypy
+--ignore-missing-imports .` y `pyflakes .` sobre toda la carpeta, limpios.
+
+Quedan sin esta fixture, confirmado con el mismo repaso: `test_typos.py`,
+`test_tables.py` y `test_challenging_dom.py`, entre otros -- la migración sigue
+frenándose a propósito, un archivo por entrada.
+
 ## Instalación
 
 ```bash

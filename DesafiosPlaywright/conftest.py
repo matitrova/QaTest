@@ -12,6 +12,7 @@ from BrokenImagesPage import BrokenImagesPage
 from CanvasPage import CanvasPage
 from CheckboxesPage import CheckboxesPage
 from ContextMenuPage import ContextMenuPage
+from CookieConsentPage import CookieConsentPage
 from CustomDropdownPage import CustomDropdownPage
 from DatePickersPage import DatePickersPage
 from DragAndDropPage import DragAndDropPage
@@ -131,6 +132,12 @@ def checkboxes_page(page: Page) -> CheckboxesPage:
 def context_menu_page(page: Page) -> ContextMenuPage:
     page.goto(f"{BASE_URL}/context_menu")
     return ContextMenuPage(page)
+
+
+@pytest.fixture
+def cookie_consent_page(page: Page) -> CookieConsentPage:
+    page.goto(f"{BASE_URL}/cookie_consent")
+    return CookieConsentPage(page)
 
 
 @pytest.fixture
