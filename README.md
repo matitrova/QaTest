@@ -3518,6 +3518,57 @@ Quedan sin esta fixture, confirmado con el mismo repaso: `test_typos.py`,
 `test_tables.py` y `test_challenging_dom.py`, entre otros -- la migración sigue
 frenándose a propósito, un archivo por entrada.
 
+**`DesafiosPlaywright/conftest.py`: la fixture de `test_challenging_dom.py`,
+siguiente en la cola documentada arriba -- y un hallazgo real sobre por qué
+`test_typos.py` no entra en esta migración.** Con el pool de las cuatro fuentes
+agotado otra vez (confirmado contra `the-internet.herokuapp.com`: el índice
+`/frames` sigue devolviendo 200 pero solo linkea a su propio CSS y a sitios
+externos, nada nuevo; `uitestingplayground.com` sigue sin responder, la misma
+conexión caída que ya documentan varias entradas anteriores; y SauceDemo y
+ReqRes/Restful Booker sin cambios), tocaba revisar los tres archivos que había
+dejado anotados la entrada de `cookie_consent_page`.
+
+`test_typos.py` resultó no encajar: de sus 6 tests, 3 navegan una sola vez
+(`page.goto` + instanciar, el patrón simple), pero los otros 3
+(`test_el_typo_aparece_al_azar_en_recargas`, `test_la_variante_sin_typo_tambien_
+aparece_al_azar`, `test_no_aparecen_variantes_desconocidas_en_varias_recargas`)
+navegan en un loop dentro del mismo test para forzar las dos variantes al
+azar -- el mismo patrón ya excluido a propósito en `test_disappearing_elements.py`
+y `test_notification_message.py`. Migrar solo la mitad del archivo a una fixture
+que navega una vez dejaría la otra mitad igual de duplicada y dividiría el
+archivo en dos estilos distintos sin necesidad real, así que se lo deja afuera
+por completo, igual que a sus dos parientes.
+
+`test_challenging_dom.py` sí encaja limpio: sus 7 tests (12 casos con el
+`parametrize` de columnas) repetían, sin ninguna excepción, el mismo
+`page.goto(f"{BASE_URL}/challenging_dom")` + `ChallengingDomPage(page)`. Se sumó
+la fixture `challenging_dom_page` a `conftest.py`, en su lugar alfabético entre
+`canvas_page` y `checkboxes_page`, y se migraron los 7 tests. Los dos que además
+necesitan el objeto `page` real -- `page.reload()` en
+`test_los_ids_de_los_botones_cambian_al_recargar` y `expect(page).to_have_url(...)`
+en `test_click_en_un_boton_no_navega_a_otra_pagina` -- lo siguen pidiendo como
+segundo parámetro, el mismo patrón que ya usan `test_windows.py` y
+`test_responsive.py` desde la migración original. Se sacó el import de `Page`
+que quedó sin uso donde ningún test del archivo lo necesitaba ya, confirmado
+con `pyflakes` en vez de a ojo.
+
+Los 12 casos de `test_challenging_dom.py` se corrieron tres veces seguidas en
+verde (contra el mismo `conftest.py` local con `browser_type_launch_args`
+apuntando a `/opt/pw-browsers/chromium`, documentado en las entradas de
+`floating_menu` y `mypy`, borrado antes de este commit), y después la carpeta
+completa: 468 en verde de 471, con las mismas 3 fallas de siempre y ya
+documentadas en este mismo README (`digest_auth` x2 contra el sustituto de
+Chromium de este sandbox, y el permiso de `clipboard-read` que Chromium
+cambió) -- ninguna nueva, ninguna en `test_challenging_dom.py`. `mypy
+--ignore-missing-imports .` y `pyflakes .` sobre toda la carpeta, limpios.
+
+Quedan sin esta fixture, confirmado con el mismo repaso: `test_tables.py`
+(cada test navega con `wait_until="networkidle"` en vez del default, y la
+mayoría también espera a que `tablesorter` esté listo antes de operar --
+candidato real para una fixture propia, pero con un matiz que amerita su
+propia entrada) y `test_typos.py`, ahora excluido a propósito junto con
+`test_disappearing_elements.py` y `test_notification_message.py`.
+
 ## Instalación
 
 ```bash

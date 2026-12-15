@@ -10,6 +10,7 @@ from AdvancedShadowDomPage import AdvancedShadowDomPage
 from AutocompletePage import AutocompletePage
 from BrokenImagesPage import BrokenImagesPage
 from CanvasPage import CanvasPage
+from ChallengingDomPage import ChallengingDomPage
 from CheckboxesPage import CheckboxesPage
 from ContextMenuPage import ContextMenuPage
 from CookieConsentPage import CookieConsentPage
@@ -120,6 +121,12 @@ def broken_images_page(page: Page) -> BrokenImagesPage:
 def canvas_page(page: Page) -> CanvasPage:
     page.goto(f"{BASE_URL}/canvas")
     return CanvasPage(page)
+
+
+@pytest.fixture
+def challenging_dom_page(page: Page) -> ChallengingDomPage:
+    page.goto(f"{BASE_URL}/challenging_dom")
+    return ChallengingDomPage(page)
 
 
 @pytest.fixture
