@@ -61,6 +61,17 @@ SCHEMA_POST = {
     },
 }
 
+SCHEMA_TODO = {
+    "type": "object",
+    "required": ["userId", "id", "title", "completed"],
+    "properties": {
+        "userId": {"type": "integer"},
+        "id": {"type": "integer"},
+        "title": {"type": "string", "minLength": 1},
+        "completed": {"type": "boolean"},
+    },
+}
+
 
 def test_usuario_individual_cumple_el_contrato(session: requests.Session) -> None:
     respuesta = session.get(f"{BASE_URL}/users/2")
@@ -72,6 +83,27 @@ def test_post_individual_cumple_el_contrato(session: requests.Session) -> None:
     respuesta = session.get(f"{BASE_URL}/posts/1")
     assert respuesta.status_code == 200
     jsonschema.validate(respuesta.json(), SCHEMA_POST)
+
+
+def test_tarea_individual_cumple_el_contrato(session: requests.Session) -> None:
+    respuesta = session.get(f"{BASE_URL}/todos/1")
+    assert respuesta.status_code == 200
+    jsonschema.validate(respuesta.json(), SCHEMA_TODO)
+
+
+def test_el_esquema_de_tarea_rechaza_completed_como_string() -> None:
+    # Mismo motivo que los dos tests de abajo para usuario: confirma que
+    # SCHEMA_TODO exige "completed" booleano de verdad, no cualquier valor
+    # truthy -- el propio endpoint real, como muestra test_todos.py, ya
+    # distingue "true" (string) de true (booleano) de forma inconsistente.
+    tarea_con_completed_invalido = {
+        "userId": 1,
+        "id": 1,
+        "title": "delectus aut autem",
+        "completed": "true",
+    }
+    with pytest.raises(jsonschema.exceptions.ValidationError):
+        jsonschema.validate(tarea_con_completed_invalido, SCHEMA_TODO)
 
 
 def test_usuario_inexistente_responde_404_con_cuerpo_vacio(session: requests.Session) -> None:

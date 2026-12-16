@@ -3,7 +3,7 @@
 [![Tests](https://github.com/matitrova/QaTest/actions/workflows/tests.yml/badge.svg)](https://github.com/matitrova/QaTest/actions/workflows/tests.yml)
 
 Automatización de pruebas con **Python, Pytest y Playwright**, sobre interfaces web y
-APIs REST. **782 casos de prueba** organizados con el patrón **Page Object Model**, que
+APIs REST. **797 casos de prueba** organizados con el patrón **Page Object Model**, que
 corren en integración continua con **GitHub Actions** en cada push.
 
 Incluye automatización sobre **ISPBoss**, un sistema real de gestión y facturación para
@@ -19,7 +19,7 @@ proveedores de internet en el que trabajé cuatro años como responsable de cali
 | [`TestX`](TestX) | SauceDemo (e-commerce) | 41 | UI |
 | [`ReqResTest`](ReqResTest) | API de ReqRes | 36 | API |
 | [`RestfulBookerTest`](RestfulBookerTest) | API de Restful Booker, con autenticación | 29 | API |
-| [`ApiTest`](ApiTest) | API de JSONPlaceholder | 15 | API |
+| [`ApiTest`](ApiTest) | API de JSONPlaceholder | 30 | API |
 | [`postman/`](postman) | API de Restful Booker, en Postman + Newman | 22 | API |
 | [`practica/`](practica) | Ejercicios de Python y repaso de Playwright | 10 | Práctica |
 
@@ -2325,6 +2325,12 @@ fixture y se envía en la cookie de las operaciones que lo requieren.
   de creación devuelva siempre el mismo `id` fijo sin importar el contenido
   enviado, más dos tests que confirman que el esquema rechaza un documento
   inválido, mismo patrón que ya usan ReqRes y Restful Booker
+- Recurso `/todos` de JSONPlaceholder (único de los seis del sitio que quedaba sin
+  probar): una tarea individual y su contrato de schema, un id inexistente con el
+  mismo 404 de cuerpo vacío que `/users` y `/posts`, el filtro por `userId` (incluido
+  un usuario que no existe, 200 con lista vacía), el filtro por `completed=true`
+  combinado o no con `userId`, un `PATCH` que marca una tarea como terminada, y un
+  `DELETE` que no persiste nada
 
 **Desafíos técnicos resueltos:**
 - El `id` de un usuario es un entero en el `GET` (`"id": 2`) pero un **string** en la
@@ -2479,6 +2485,24 @@ fixture y se envía en la cookie de las operaciones que lo requieren.
   corriendo `test_ping.py` solo tres veces seguidas y la suite completa de
   Restful Booker (32 tests) dos veces seguidas antes de commitear, con
   `mypy` y `pyflakes` limpios sobre la carpeta.
+- Las cuatro fuentes del pool de casos nuevos siguen agotadas, pero
+  JSONPlaceholder tiene un sexto recurso (`/todos`) que `ApiTest` nunca había
+  tocado -- toda la suite hablaba de `/users` y `/posts`. Se agregó
+  `ApiTest/test_todos.py` con 13 tests y, en `test_contrato_schema.py`, el
+  esquema `SCHEMA_TODO` con sus dos tests de contrato (uno por el feliz, uno
+  que confirma que el propio esquema rechaza `completed` como string). El
+  hallazgo real: el filtro `GET /todos?completed=...` no interpreta ese
+  parámetro como un booleano, lo compara letra por letra contra el string
+  `"true"`/`"false"` tal como lo serializa el backend -- `completed=TRUE`,
+  `completed=True` y `completed=1` no dan 400 ni matchean nada, devuelven
+  **200 con una lista vacía**, así que un typo en el valor del filtro pasa
+  desapercibido salvo que se revise el resultado y no solo el status code.
+  Se verificó cada número exacto contra la API en vivo antes de escribirlo
+  en el test (20 tareas para `userId=1`, 90 completadas de 200 en total, 9
+  pendientes del usuario 1) en vez de asumirlos. Verificado corriendo
+  `test_todos.py` solo y la suite completa de `ApiTest` (30 tests) dos veces
+  seguidas antes de commitear, con `mypy` y `pyflakes` limpios sobre la
+  carpeta.
 
 ```bash
 cd ReqResTest && python3 -m pytest -v
