@@ -3,7 +3,7 @@
 [![Tests](https://github.com/matitrova/QaTest/actions/workflows/tests.yml/badge.svg)](https://github.com/matitrova/QaTest/actions/workflows/tests.yml)
 
 Automatización de pruebas con **Python, Pytest y Playwright**, sobre interfaces web y
-APIs REST. **797 casos de prueba** organizados con el patrón **Page Object Model**, que
+APIs REST. **813 casos de prueba** organizados con el patrón **Page Object Model**, que
 corren en integración continua con **GitHub Actions** en cada push.
 
 Incluye automatización sobre **ISPBoss**, un sistema real de gestión y facturación para
@@ -19,7 +19,7 @@ proveedores de internet en el que trabajé cuatro años como responsable de cali
 | [`TestX`](TestX) | SauceDemo (e-commerce) | 41 | UI |
 | [`ReqResTest`](ReqResTest) | API de ReqRes | 36 | API |
 | [`RestfulBookerTest`](RestfulBookerTest) | API de Restful Booker, con autenticación | 29 | API |
-| [`ApiTest`](ApiTest) | API de JSONPlaceholder | 30 | API |
+| [`ApiTest`](ApiTest) | API de JSONPlaceholder | 46 | API |
 | [`postman/`](postman) | API de Restful Booker, en Postman + Newman | 22 | API |
 | [`practica/`](practica) | Ejercicios de Python y repaso de Playwright | 10 | Práctica |
 
@@ -2325,12 +2325,19 @@ fixture y se envía en la cookie de las operaciones que lo requieren.
   de creación devuelva siempre el mismo `id` fijo sin importar el contenido
   enviado, más dos tests que confirman que el esquema rechaza un documento
   inválido, mismo patrón que ya usan ReqRes y Restful Booker
-- Recurso `/todos` de JSONPlaceholder (único de los seis del sitio que quedaba sin
-  probar): una tarea individual y su contrato de schema, un id inexistente con el
-  mismo 404 de cuerpo vacío que `/users` y `/posts`, el filtro por `userId` (incluido
-  un usuario que no existe, 200 con lista vacía), el filtro por `completed=true`
-  combinado o no con `userId`, un `PATCH` que marca una tarea como terminada, y un
-  `DELETE` que no persiste nada
+- Recurso `/todos` de JSONPlaceholder: una tarea individual y su contrato de schema,
+  un id inexistente con el mismo 404 de cuerpo vacío que `/users` y `/posts`, el
+  filtro por `userId` (incluido un usuario que no existe, 200 con lista vacía), el
+  filtro por `completed=true` combinado o no con `userId`, un `PATCH` que marca una
+  tarea como terminada, y un `DELETE` que no persiste nada
+- Recurso `/comments` de JSONPlaceholder y su contrato de schema: un comentario
+  individual, un id inexistente (404 con cuerpo vacío), el filtro por `postId` y por
+  `email` (exacto y combinado, con el mismo caso de mayúsculas que ignora el
+  filtro de `/todos`), la ruta anidada `GET /posts/<id>/comments` comparada en vivo
+  contra el filtro por querystring del mismo recurso, un post inexistente por esa
+  ruta anidada (200 con lista vacía, a diferencia del 404 de pedir el post directo),
+  y el mismo patrón de `POST`/`PATCH`/`DELETE` sin persistencia que ya tienen
+  `/posts` y `/todos`
 
 **Desafíos técnicos resueltos:**
 - El `id` de un usuario es un entero en el `GET` (`"id": 2`) pero un **string** en la
@@ -2503,6 +2510,23 @@ fixture y se envía en la cookie de las operaciones que lo requieren.
   `test_todos.py` solo y la suite completa de `ApiTest` (30 tests) dos veces
   seguidas antes de commitear, con `mypy` y `pyflakes` limpios sobre la
   carpeta.
+- La entrada anterior decía que `/todos` era "el sexto recurso" de
+  JSONPlaceholder, como si fuera el único que quedaba sin probar -- no era
+  cierto: una revisión de `ApiTest/*.py` mostró que solo `/posts`, `/users`
+  y `/todos` tenían algún test; `/comments`, `/albums` y `/photos` nunca se
+  habían tocado. Se agregó `ApiTest/test_comments.py` con 14 tests sobre
+  `/comments` (el recurso de comentarios de un post) y, en
+  `test_contrato_schema.py`, `SCHEMA_COMMENT` con sus dos tests de contrato.
+  Cada comportamiento se confirmó contra la API en vivo antes de escribirlo:
+  el filtro `GET /comments?email=...` compara letra por letra igual que
+  `completed` en `/todos` (un email real con otra capitalización da 200 con
+  lista vacía, no 400), `GET /posts/1/comments` devuelve exactamente el
+  mismo cuerpo que `GET /comments?postId=1` -- dos rutas para el mismo
+  recurso, con el mismo filtro aplicado -- y un post inexistente (`/posts/9999/comments`)
+  da 200 con lista vacía por la ruta anidada, no el 404 que da pedir
+  `/posts/9999` directo. Verificado corriendo `test_comments.py` solo y la
+  suite completa de `ApiTest` (46 tests) dos veces seguidas antes de
+  commitear, con `mypy` y `pyflakes` limpios sobre la carpeta.
 
 ```bash
 cd ReqResTest && python3 -m pytest -v

@@ -72,6 +72,18 @@ SCHEMA_TODO = {
     },
 }
 
+SCHEMA_COMMENT = {
+    "type": "object",
+    "required": ["postId", "id", "name", "email", "body"],
+    "properties": {
+        "postId": {"type": "integer"},
+        "id": {"type": "integer"},
+        "name": {"type": "string", "minLength": 1},
+        "email": {"type": "string", "pattern": r"^[^@\s]+@[^@\s]+\.[^@\s]+$"},
+        "body": {"type": "string", "minLength": 1},
+    },
+}
+
 
 def test_usuario_individual_cumple_el_contrato(session: requests.Session) -> None:
     respuesta = session.get(f"{BASE_URL}/users/2")
@@ -89,6 +101,24 @@ def test_tarea_individual_cumple_el_contrato(session: requests.Session) -> None:
     respuesta = session.get(f"{BASE_URL}/todos/1")
     assert respuesta.status_code == 200
     jsonschema.validate(respuesta.json(), SCHEMA_TODO)
+
+
+def test_comentario_individual_cumple_el_contrato(session: requests.Session) -> None:
+    respuesta = session.get(f"{BASE_URL}/comments/1")
+    assert respuesta.status_code == 200
+    jsonschema.validate(respuesta.json(), SCHEMA_COMMENT)
+
+
+def test_el_esquema_de_comentario_rechaza_un_email_invalido() -> None:
+    comentario_con_email_invalido = {
+        "postId": 1,
+        "id": 1,
+        "name": "id labore ex et quam laborum",
+        "email": "esto-no-es-un-email",
+        "body": "laudantium enim quasi est quidem magnam voluptate",
+    }
+    with pytest.raises(jsonschema.exceptions.ValidationError):
+        jsonschema.validate(comentario_con_email_invalido, SCHEMA_COMMENT)
 
 
 def test_el_esquema_de_tarea_rechaza_completed_como_string() -> None:
