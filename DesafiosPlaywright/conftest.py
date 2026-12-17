@@ -48,6 +48,7 @@ from SlowResourcesPage import SlowResourcesPage
 from SpaPage import SpaPage
 from StaleElementPage import StaleElementPage
 from SvgPage import SvgPage
+from TablesPage import TablesPage
 from TinyMcePage import TinyMcePage
 from ToastsPage import ToastsPage
 from VirtualListPage import VirtualListPage
@@ -343,6 +344,17 @@ def stale_element_page(page: Page) -> StaleElementPage:
 def svg_page(page: Page) -> SvgPage:
     page.goto(f"{BASE_URL}/svg")
     return SvgPage(page)
+
+
+@pytest.fixture
+def tables_page(page: Page) -> TablesPage:
+    # "networkidle" en vez del default: tablesorter se engancha sobre el
+    # <table> después del load, y con la red lenta un click podía llegar
+    # antes de que el plugin terminara de inicializarse. No alcanza por sí
+    # solo (los tests que ordenan algo igual llaman a
+    # esperar_que_tablesorter_este_listo()), pero reduce la espera real.
+    page.goto(f"{BASE_URL}/tables", wait_until="networkidle")
+    return TablesPage(page)
 
 
 @pytest.fixture

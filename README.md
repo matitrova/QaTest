@@ -3617,6 +3617,32 @@ candidato real para una fixture propia, pero con un matiz que amerita su
 propia entrada) y `test_typos.py`, ahora excluido a propósito junto con
 `test_disappearing_elements.py` y `test_notification_message.py`.
 
+**`DesafiosPlaywright/conftest.py`: la fixture de `test_tables.py`, el candidato
+que había quedado anotado en la entrada anterior con un matiz propio.** Sus 5
+tests repetían el mismo `page.goto(f"{BASE_URL}/tables", wait_until="networkidle")`
++ `TablesPage(page)`, pero a diferencia de los archivos ya migrados no todos
+necesitan lo mismo después de navegar: la Tabla 1 no tiene `tablesorter`
+enganchado, así que el primer test puede leer sus celdas apenas carga, mientras
+que los otros cuatro ordenan una columna de la Tabla 2 y necesitan confirmar
+antes, con `esperar_que_tablesorter_este_listo()`, que el plugin ya terminó de
+engancharse -- ni el evento `load` ni `networkidle` lo garantizan por sí solos.
+Se sumó la fixture `tables_page` a `conftest.py`, en su lugar alfabético entre
+`svg_page` y `tinymce_page`, con el `wait_until="networkidle"` del `goto()`
+documentado ahí mismo; el matiz en sí -- qué tests necesitan además el chequeo
+de `tablesorter` -- se dejó explícito en cada test en vez de escondido dentro de
+la fixture, para no forzar esa espera sobre el único test que no la necesita.
+
+Los 5 tests se corrieron tres veces seguidas en verde (contra el mismo
+`conftest.py` local con `browser_type_launch_args` apuntando a
+`/opt/pw-browsers/chromium`, documentado en las entradas de `floating_menu` y
+`mypy`, borrado antes de este commit), y después la carpeta completa (471
+tests): 468 en verde, con las mismas 3 fallas de siempre y ya documentadas en
+este mismo README (`digest_auth` x2 contra el sustituto de Chromium de este
+sandbox, y el permiso de `clipboard-read` que Chromium cambió) -- ninguna
+nueva, ninguna en `test_tables.py`. `mypy --ignore-missing-imports .` y
+`pyflakes .` sobre toda la carpeta, limpios. Queda `test_typos.py` como único
+resto documentado de esta migración, ya excluido a propósito.
+
 ## Instalación
 
 ```bash
