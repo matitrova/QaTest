@@ -3653,6 +3653,32 @@ nueva, ninguna en `test_tables.py`. `mypy --ignore-missing-imports .` y
 `pyflakes .` sobre toda la carpeta, limpios. Queda `test_typos.py` como único
 resto documentado de esta migración, ya excluido a propósito.
 
+**`DesafiosPlaywright/conftest.py`: la fixture de `test_frames.py`, el archivo
+que agregó la entrada anterior sobre la página de navegación `/frames`.** Con
+el pool de las cuatro fuentes agotado otra vez (confirmado de nuevo contra
+the-internet.herokuapp.com, uitestingplayground.com, SauceDemo y ReqRes/Restful
+Booker antes de tocar nada), este archivo había quedado nuevo sin pasar por la
+migración que viene centralizando el patrón "goto + instanciar" en el resto de
+la carpeta. Sus 3 tests repetían, sin ninguna excepción, el mismo
+`page.goto(f"{BASE_URL}/frames")` + `FramesPage(page)` -- el mismo patrón simple
+que ya tienen `dialog_page`, `cookie_consent_page`, `challenging_dom_page` y
+`tables_page` en las últimas entradas de esta serie.
+
+Se sumó la fixture `frames_page` a `conftest.py`, en su lugar alfabético entre
+`form_page` y `hovers_page`, y se migraron los 3 tests. Los dos que además
+necesitan el objeto `page` real -- `page.expect_navigation()` y
+`expect(page).to_have_url(...)` -- lo siguen pidiendo como segundo parámetro,
+el mismo patrón que ya usan `test_windows.py` y `test_responsive.py` desde la
+migración original. Los 3 tests se corrieron tres veces seguidas en verde
+(contra el mismo `conftest.py` local con `browser_type_launch_args` apuntando
+a `/opt/pw-browsers/chromium`, documentado en las entradas de `floating_menu` y
+`mypy`, borrado antes de este commit), y después la carpeta completa (474
+tests): 471 en verde, con las mismas 3 fallas de siempre y ya documentadas en
+este mismo README (`digest_auth` x2 contra el sustituto de Chromium de este
+sandbox, y el permiso de `clipboard-read` que Chromium cambió) -- ninguna
+nueva, ninguna en `test_frames.py`. `mypy --ignore-missing-imports .` y
+`pyflakes .` sobre toda la carpeta, limpios.
+
 ## Instalación
 
 ```bash

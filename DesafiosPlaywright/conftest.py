@@ -24,6 +24,7 @@ from FileDownloadPage import FileDownloadPage
 from FloatingMenuPage import FloatingMenuPage
 from FormAuthenticationPage import FormAuthenticationPage
 from FormValidationPage import FormValidationPage
+from FramesPage import FramesPage
 from HorizontalSliderPage import HorizontalSliderPage
 from HoversPage import HoversPage
 from InfiniteScrollPage import InfiniteScrollPage
@@ -212,6 +213,12 @@ def form_authentication_page(page: Page) -> FormAuthenticationPage:
 def form_page(page: Page) -> FormValidationPage:
     page.goto(f"{BASE_URL}/form_validation")
     return FormValidationPage(page)
+
+
+@pytest.fixture
+def frames_page(page: Page) -> FramesPage:
+    page.goto(f"{BASE_URL}/frames")
+    return FramesPage(page)
 
 
 @pytest.fixture
