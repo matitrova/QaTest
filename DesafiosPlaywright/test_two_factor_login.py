@@ -7,11 +7,8 @@ from TwoFactorLoginPage import TwoFactorLoginPage
 
 
 def test_login_con_credenciales_invalidas_muestra_error_y_no_avanza(
-    page: Page,
+    two_factor_page: TwoFactorLoginPage, page: Page
 ) -> None:
-    two_factor_page = TwoFactorLoginPage(page)
-    page.goto(f"{BASE_URL}/two_factor")
-
     two_factor_page.login("usuario_que_no_existe", "cualquier_cosa")
 
     expect(page).to_have_url(f"{BASE_URL}/two_factor")
@@ -21,11 +18,8 @@ def test_login_con_credenciales_invalidas_muestra_error_y_no_avanza(
 
 
 def test_login_correcto_pasa_a_la_pagina_del_codigo_con_un_otp_de_seis_digitos(
-    page: Page,
+    two_factor_page: TwoFactorLoginPage, page: Page
 ) -> None:
-    two_factor_page = TwoFactorLoginPage(page)
-    page.goto(f"{BASE_URL}/two_factor")
-
     two_factor_page.login("tomsmith", "SuperSecretPassword!")
 
     expect(page).to_have_url(f"{BASE_URL}/two_factor/code")
@@ -38,9 +32,9 @@ def test_login_correcto_pasa_a_la_pagina_del_codigo_con_un_otp_de_seis_digitos(
 # tampoco hace falta: the-internet lo expone a propósito en el propio HTML
 # para que se pueda probar el flujo completo sin un segundo canal.
 
-def test_codigo_correcto_entra_a_la_secure_area(page: Page) -> None:
-    two_factor_page = TwoFactorLoginPage(page)
-    page.goto(f"{BASE_URL}/two_factor")
+def test_codigo_correcto_entra_a_la_secure_area(
+    two_factor_page: TwoFactorLoginPage, page: Page
+) -> None:
     two_factor_page.login("tomsmith", "SuperSecretPassword!")
     otp = two_factor_page.leer_otp()
 
@@ -58,10 +52,8 @@ def test_codigo_correcto_entra_a_la_secure_area(page: Page) -> None:
 # después. No es "un intento y se quema", es "hasta que aciertes o expire".
 
 def test_codigo_incorrecto_muestra_error_y_el_otp_real_sigue_sirviendo(
-    page: Page,
+    two_factor_page: TwoFactorLoginPage, page: Page
 ) -> None:
-    two_factor_page = TwoFactorLoginPage(page)
-    page.goto(f"{BASE_URL}/two_factor")
     two_factor_page.login("tomsmith", "SuperSecretPassword!")
     otp = two_factor_page.leer_otp()
 
@@ -75,9 +67,9 @@ def test_codigo_incorrecto_muestra_error_y_el_otp_real_sigue_sirviendo(
     expect(page).to_have_url(f"{BASE_URL}/two_factor/secure")
 
 
-def test_logout_termina_la_sesion_y_vuelve_al_login(page: Page) -> None:
-    two_factor_page = TwoFactorLoginPage(page)
-    page.goto(f"{BASE_URL}/two_factor")
+def test_logout_termina_la_sesion_y_vuelve_al_login(
+    two_factor_page: TwoFactorLoginPage, page: Page
+) -> None:
     two_factor_page.login("tomsmith", "SuperSecretPassword!")
     two_factor_page.verificar_codigo(two_factor_page.leer_otp())
     expect(page).to_have_url(f"{BASE_URL}/two_factor/secure")

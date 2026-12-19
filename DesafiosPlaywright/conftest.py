@@ -53,6 +53,7 @@ from SvgPage import SvgPage
 from TablesPage import TablesPage
 from TinyMcePage import TinyMcePage
 from ToastsPage import ToastsPage
+from TwoFactorLoginPage import TwoFactorLoginPage
 from VirtualListPage import VirtualListPage
 from WindowsPage import WindowsPage
 
@@ -381,6 +382,12 @@ def tinymce_page(page: Page) -> TinyMcePage:
 def toasts_page(page: Page) -> ToastsPage:
     page.goto(f"{BASE_URL}/toasts")
     return ToastsPage(page)
+
+
+@pytest.fixture
+def two_factor_page(page: Page) -> TwoFactorLoginPage:
+    page.goto(f"{BASE_URL}/two_factor")
+    return TwoFactorLoginPage(page)
 
 
 @pytest.fixture

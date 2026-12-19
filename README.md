@@ -3717,6 +3717,69 @@ tampoco estaban en la cola original (`test_basic_auth.py`, `test_digest_auth.py`
 mismo patrón de un solo `goto` fijo repetido; quedan para revisar uno por uno
 en las próximas entradas de este tipo.
 
+**`DesafiosPlaywright/conftest.py`: la fixture de `test_two_factor_login.py`,
+el primero de la lista de candidatos sin revisar que dejó la entrada
+anterior.** Con el pool de las cuatro fuentes agotado otra vez (confirmado
+contra the-internet.herokuapp.com, uitestingplayground.com, SauceDemo y
+ReqRes/Restful Booker antes de tocar nada), tocaba revisar uno por uno los
+candidatos que había dejado anotados la entrada de `test_ab_testing.py`:
+`test_basic_auth.py`, `test_digest_auth.py`, `test_browser_permissions.py`,
+`test_entry_ad.py`, `test_redirector.py`, `test_network_console.py` y
+`test_two_factor_login.py`.
+
+`test_network_console.py` resultó ya resuelto: sus tests ya piden
+`network_console_page` como fixture (4 de 5; el quinto, el de la violación de
+CSP, necesita instanciar el Page Object a mano con el `page` nativo antes de
+armar el listener de `console` que el resto no usa), así que no había nada
+que migrar ahí. `test_basic_auth.py` y `test_redirector.py` no encajan: en
+los dos, la mayoría de los tests pega directo con `requests` (para no colgar
+el navegador esperando un diálogo nativo que nunca va a responder, en el
+primer caso, o porque la aserción es sobre un header HTTP y no sobre nada
+visible en pantalla, en el segundo) y solo uno de cada archivo instancia el
+Page Object -- migrar ese test suelto a una fixture que el resto del archivo
+no usaría hubiera dividido cada archivo en dos estilos sin necesidad real,
+el mismo criterio que ya excluyó a `test_typos.py` en una entrada anterior.
+`test_digest_auth.py` y `test_browser_permissions.py` quedan sin tocar por
+otro motivo: son justo los dos archivos con fallas conocidas y ya
+documentadas en este mismo README (`digest_auth` depende de la revisión
+exacta de Chromium que trae este sandbox, y `browser_permissions` del
+cambio de Chromium en el permiso `clipboard-read`), así que mezclar ese
+refactor con esos dos no hubiera dejado una corrida limpia para confirmar
+que el cambio en sí no rompió nada.
+
+`test_two_factor_login.py` sí encajó limpio: 5 de sus 7 tests repetían, sin
+ninguna excepción, el mismo `page.goto(f"{BASE_URL}/two_factor")` +
+`TwoFactorLoginPage(page)` antes de operar. Los otros 2
+(`test_acceso_directo_a_secure_sin_sesion_redirige_a_two_factor` y
+su gemelo de `/code`) navegan directo a una URL distinta y nunca instancian
+el Page Object, así que se dejaron como estaban -- el mismo criterio que ya
+usaron `test_ab_testing.py` y `test_challenging_dom.py` con sus propios
+tests fuera de patrón. Se sumó la fixture `two_factor_page` a `conftest.py`,
+en su lugar alfabético entre `toasts_page` y `virtual_list_page`, y se
+migraron los 5 tests que encajaban; los 5 siguen pidiendo `page` como
+segundo parámetro porque todos hacen `expect(page).to_have_url(...)` sobre
+el objeto real, el mismo patrón que ya usan `windows_page` y `frames_page`.
+
+Los 7 tests de `test_two_factor_login.py` se corrieron tres veces seguidas
+en verde (contra el mismo `conftest.py` local con `browser_type_launch_args`
+apuntando a `/opt/pw-browsers/chromium`, documentado en las entradas de
+`floating_menu` y `mypy`, borrado antes de este commit), y después la
+carpeta completa (474 tests): 470 en verde, con 4 fallas -- las mismas 3 de
+siempre y ya documentadas en este README (`digest_auth` x2 contra el
+sustituto de Chromium de este sandbox, y el permiso de `clipboard-read` que
+Chromium cambió) más una nueva y aislada, `test_entry_ad.py::test_reiniciar_
+nunca_reactiva_el_anuncio`, que corrida sola (y el archivo completo) pasó
+limpio tres veces seguidas -- el mismo patrón que ya documentó la entrada de
+`digest_auth` sobre `entry_ad`: flakiness real del sitio bajo la carga de
+correr las 474 pruebas seguidas, no una regresión de este cambio. Ninguna
+falla nueva en `test_two_factor_login.py`. `mypy --ignore-missing-imports .`
+y `pyflakes .` sobre toda la carpeta, limpios.
+
+Quedan sin esta fixture, confirmado con el mismo repaso: `test_basic_auth.py`
+y `test_redirector.py` (ya excluidos a propósito, no encajan) y
+`test_digest_auth.py`/`test_browser_permissions.py` (pendientes de tocar
+junto con la investigación de sus fallas conocidas, no por este patrón).
+
 ## Instalación
 
 ```bash
