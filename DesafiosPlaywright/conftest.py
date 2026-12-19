@@ -4,6 +4,7 @@ import pytest
 from playwright.sync_api import Page
 
 from config import BASE_URL
+from ABTestingPage import ABTestingPage
 from AddRemoveElementsPage import AddRemoveElementsPage
 from AdvancedIframesPage import AdvancedIframesPage
 from AdvancedShadowDomPage import AdvancedShadowDomPage
@@ -77,6 +78,12 @@ def bloquear_analitica_externa(page: Page) -> Iterator[None]:
 # responsive) y el "browser_context_args" propio de secure_file_download,
 # porque moverlos acá los aplicaría a toda la suite en vez de a un solo
 # archivo.
+
+
+@pytest.fixture
+def ab_testing_page(page: Page) -> ABTestingPage:
+    page.goto(f"{BASE_URL}/abtest")
+    return ABTestingPage(page)
 
 
 @pytest.fixture

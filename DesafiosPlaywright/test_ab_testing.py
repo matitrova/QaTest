@@ -24,12 +24,9 @@ DESCRIPCION_ESPERADA = (
 # (como una request con curl) nunca ve la variación -- solo un browser real
 # la dispara, que es justo lo que corre Playwright.
 
-def test_titulo_es_una_de_las_dos_variantes_conocidas(page: Page) -> None:
-    ab_page = ABTestingPage(page)
-    page.goto(f"{BASE_URL}/abtest")
-
-    expect(ab_page.titulo).not_to_have_text("")
-    assert ab_page.titulo.inner_text() in VARIANTES_CONOCIDAS
+def test_titulo_es_una_de_las_dos_variantes_conocidas(ab_testing_page: ABTestingPage) -> None:
+    expect(ab_testing_page.titulo).not_to_have_text("")
+    assert ab_testing_page.titulo.inner_text() in VARIANTES_CONOCIDAS
 
 
 # Con contextos nuevos e independientes (sin cookies compartidas entre sí, así
@@ -53,11 +50,8 @@ def test_el_split_muestra_las_dos_variantes_en_visitas_independientes(browser: B
     assert variantes_vistas == VARIANTES_CONOCIDAS
 
 
-def test_descripcion_explica_que_es_ab_testing(page: Page) -> None:
-    ab_page = ABTestingPage(page)
-    page.goto(f"{BASE_URL}/abtest")
-
-    texto = " ".join(ab_page.descripcion.inner_text().split())
+def test_descripcion_explica_que_es_ab_testing(ab_testing_page: ABTestingPage) -> None:
+    texto = " ".join(ab_testing_page.descripcion.inner_text().split())
     assert texto == DESCRIPCION_ESPERADA
 
 

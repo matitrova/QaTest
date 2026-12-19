@@ -3679,6 +3679,44 @@ sandbox, y el permiso de `clipboard-read` que Chromium cambió) -- ninguna
 nueva, ninguna en `test_frames.py`. `mypy --ignore-missing-imports .` y
 `pyflakes .` sobre toda la carpeta, limpios.
 
+**`DesafiosPlaywright/conftest.py`: la fixture de `test_ab_testing.py`, un
+archivo que había quedado fuera de la cola documentada porque nunca se lo
+revisó, no porque no encajara.** Con el pool de las cuatro fuentes agotado
+otra vez (confirmado contra the-internet.herokuapp.com, uitestingplayground.com,
+SauceDemo y ReqRes/Restful Booker antes de tocar nada) y la migración de
+`test_typos.py`, `test_disappearing_elements.py` y `test_notification_message.py`
+ya cerrada a propósito como "no encaja", esta entrada repasó archivo por
+archivo los que seguían instanciando un Page Object a mano en vez de pedir una
+fixture, en vez de asumir que la cola corta documentada arriba era la lista
+completa. `test_ab_testing.py` no estaba en esa cola, pero 3 de sus 4 tests
+repetían, sin ninguna excepción, el mismo `page.goto(f"{BASE_URL}/abtest")` +
+`ABTestingPage(page)` -- el mismo patrón simple ya migrado en `frames_page` y
+el resto de esta serie. El cuarto test
+(`test_el_experimento_deja_cookies_propias_de_optimizely`) no instancia el
+Page Object en absoluto (solo lee cookies del contexto), así que se dejó
+como estaba; y el de split real (`test_el_split_muestra_las_dos_variantes_...`)
+abre sus propios contextos nuevos en un loop, el mismo motivo por el que
+`geolocation`, `chat`, `websocket` y `responsive` quedaron afuera desde la
+migración original -- tampoco se tocó.
+
+Se sumó la fixture `ab_testing_page` a `conftest.py`, en su lugar alfabético
+antes de `add_remove_page` (el primero de todo el archivo), y se migraron los
+3 tests que encajaban. Los 4 tests de `test_ab_testing.py` se corrieron tres
+veces seguidas en verde (contra el mismo `conftest.py` local con
+`browser_type_launch_args` apuntando a `/opt/pw-browsers/chromium`, documentado
+en las entradas de `floating_menu` y `mypy`, borrado antes de este commit), y
+después la carpeta completa (474 tests): 471 en verde, con las mismas 3
+fallas de siempre y ya documentadas en este mismo README (`digest_auth` x2
+contra el sustituto de Chromium de este sandbox, y el permiso de
+`clipboard-read` que Chromium cambió) -- ninguna nueva, ninguna en
+`test_ab_testing.py`. `mypy --ignore-missing-imports .` y `pyflakes .` sobre
+toda la carpeta, limpios. El repaso completo encontró otros candidatos que
+tampoco estaban en la cola original (`test_basic_auth.py`, `test_digest_auth.py`,
+`test_browser_permissions.py`, `test_entry_ad.py`, `test_redirector.py`,
+`test_network_console.py`, `test_two_factor_login.py`, entre otros) con el
+mismo patrón de un solo `goto` fijo repetido; quedan para revisar uno por uno
+en las próximas entradas de este tipo.
+
 ## Instalación
 
 ```bash
