@@ -3808,6 +3808,43 @@ tres veces seguidas en verde, y después la carpeta completa de
 `mypy --ignore-missing-imports .` y `pyflakes .` sobre toda la carpeta,
 limpios.
 
+**`UiTestingPlaygroundTest/test_dynamic_table.py`: el único test del archivo
+que todavía instanciaba `DynamicTablePage` a mano, cuando la fixture
+`dynamic_table_page` ya existía en `conftest.py` y los otros dos tests del
+mismo archivo ya la usaban.** Pool de las cuatro fuentes agotado otra vez
+(mismo repaso contra the-internet.herokuapp.com, uitestingplayground.com,
+SauceDemo y ReqRes/Restful Booker), y con la cola de `DesafiosPlaywright`
+reducida a los dos archivos ya excluidos a propósito (`test_basic_auth.py`,
+`test_redirector.py`) y los dos pendientes de su propia investigación de
+fallas (`test_digest_auth.py`, `test_browser_permissions.py`), esta entrada
+repasó el resto de las suites de UI en vez de forzar esos dos. El repaso de
+`UiTestingPlaygroundTest` encontró tres archivos con instanciación manual
+(`test_client_delay.py`, `test_dynamic_table.py`, `test_shadow_dom.py`), pero
+solo `test_dynamic_table.py` encajaba: sus otros dos tests
+(`test_el_orden_de_las_columnas_cambia_entre_recargas` y
+`test_la_fila_de_chrome_cambia_de_posicion_entre_recargas`) ya reciben
+`dynamic_table_page` como fixture, mientras que `test_cpu_de_chrome_coincide_con_el_label`
+seguía con el mismo `DynamicTablePage(page)` + `page.goto(...)` suelto, una
+inconsistencia dentro del propio archivo en vez de una exclusión real. Los
+otros dos candidatos no encajan: `test_client_delay.py` necesita registrar
+el listener `page.on("request", ...)` antes de navegar, y la última prueba
+de `test_shadow_dom.py` necesita lo mismo con `page.on("pageerror", ...)` --
+el mismo motivo, ya documentado varias entradas atrás, por el que
+`test_network_console.py` dejó uno de sus cinco tests afuera.
+
+Se cambió `test_cpu_de_chrome_coincide_con_el_label` para que reciba
+`dynamic_table_page` como parámetro en vez de instanciar el Page Object a
+mano; el `page.goto(f"{BASE_URL}/dynamictable")` dentro del loop de 5
+recargas se dejó igual, porque ahí es donde la página necesita recargarse
+de verdad (el de la fixture solo cubre la primera carga). Los 3 tests del
+archivo se corrieron tres veces seguidas en verde (contra el mismo
+`conftest.py` local con `browser_type_launch_args` apuntando a
+`/opt/pw-browsers/chromium`, documentado en las entradas de `floating_menu`
+y `mypy`, borrado antes de este commit), y después la carpeta completa de
+`UiTestingPlaygroundTest` (155 tests): también en verde, sin ninguna falla.
+`mypy --ignore-missing-imports .` y `pyflakes .` sobre toda la carpeta,
+limpios.
+
 ## Instalación
 
 ```bash

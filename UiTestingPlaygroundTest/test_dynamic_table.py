@@ -4,9 +4,9 @@ from config import BASE_URL
 from DynamicTablePage import DynamicTablePage
 
 
-def test_cpu_de_chrome_coincide_con_el_label(page: Page) -> None:
-    dynamic_table_page = DynamicTablePage(page)
-
+def test_cpu_de_chrome_coincide_con_el_label(
+    page: Page, dynamic_table_page: DynamicTablePage
+) -> None:
     # Los valores son al azar en cada visita, así que el único chequeo
     # posible es que las dos fuentes coincidan entre sí -- no hay un valor
     # fijo esperado. Se repite en varias recargas para no validar una sola
