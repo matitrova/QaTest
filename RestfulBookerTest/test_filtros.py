@@ -21,13 +21,6 @@ def crear_reserva(firstname: str, lastname: str, checkin: str, checkout: str) ->
     return respuesta.json()["bookingid"]
 
 
-def eliminar_reserva(booking_id: int, token: str) -> None:
-    requests.delete(
-        f"{BASE_URL}/booking/{booking_id}",
-        headers={"Cookie": f"token={token}"},
-    )
-
-
 def ids_filtrados(**params: str) -> set[int]:
     respuesta = requests.get(f"{BASE_URL}/booking", params=params)
     assert respuesta.status_code == 200
@@ -36,47 +29,41 @@ def ids_filtrados(**params: str) -> set[int]:
     return {reserva["bookingid"] for reserva in datos}
 
 
-def test_filtrar_por_firstname_trae_todas_las_reservas_con_ese_nombre(token: str) -> None:
+def test_filtrar_por_firstname_trae_todas_las_reservas_con_ese_nombre(reservas_creadas: list[int]) -> None:
     # Un mismo firstname con apellidos distintos: filtrar solo por firstname
     # tiene que traer las dos, no solo la primera que encuentre.
     nombre = f"Zzqatest{uuid.uuid4().hex[:8]}"
     id_uno = crear_reserva(nombre, "Uno", "2030-01-01", "2030-01-05")
     id_dos = crear_reserva(nombre, "Dos", "2030-02-01", "2030-02-05")
+    reservas_creadas.append(id_uno)
+    reservas_creadas.append(id_dos)
 
-    try:
-        encontrados = ids_filtrados(firstname=nombre)
-        assert {id_uno, id_dos} <= encontrados
-    finally:
-        eliminar_reserva(id_uno, token)
-        eliminar_reserva(id_dos, token)
+    encontrados = ids_filtrados(firstname=nombre)
+    assert {id_uno, id_dos} <= encontrados
 
 
-def test_filtrar_por_firstname_y_lastname_juntos_acota_a_una_sola(token: str) -> None:
+def test_filtrar_por_firstname_y_lastname_juntos_acota_a_una_sola(reservas_creadas: list[int]) -> None:
     nombre = f"Zzqatest{uuid.uuid4().hex[:8]}"
     id_uno = crear_reserva(nombre, "Uno", "2030-03-01", "2030-03-05")
     id_dos = crear_reserva(nombre, "Dos", "2030-04-01", "2030-04-05")
+    reservas_creadas.append(id_uno)
+    reservas_creadas.append(id_dos)
 
-    try:
-        encontrados = ids_filtrados(firstname=nombre, lastname="Dos")
-        assert encontrados == {id_dos}
-    finally:
-        eliminar_reserva(id_uno, token)
-        eliminar_reserva(id_dos, token)
+    encontrados = ids_filtrados(firstname=nombre, lastname="Dos")
+    assert encontrados == {id_dos}
 
 
-def test_firstname_no_es_case_insensitive_ni_busca_por_substring(token: str) -> None:
+def test_firstname_no_es_case_insensitive_ni_busca_por_substring(reservas_creadas: list[int]) -> None:
     # El filtro exige coincidencia exacta, sensible a mayúsculas: ni una
     # variante en minúsculas ni un substring del nombre real encuentran la
     # reserva. Quien asuma un LIKE de SQL se lleva una sorpresa.
     nombre = f"Zzqatest{uuid.uuid4().hex[:8]}"
     id_reserva = crear_reserva(nombre, "Exacto", "2030-05-01", "2030-05-05")
+    reservas_creadas.append(id_reserva)
 
-    try:
-        assert ids_filtrados(firstname=nombre.lower()) == set()
-        assert ids_filtrados(firstname=nombre[:-3]) == set()
-        assert id_reserva in ids_filtrados(firstname=nombre)
-    finally:
-        eliminar_reserva(id_reserva, token)
+    assert ids_filtrados(firstname=nombre.lower()) == set()
+    assert ids_filtrados(firstname=nombre[:-3]) == set()
+    assert id_reserva in ids_filtrados(firstname=nombre)
 
 
 def test_filtrar_sin_coincidencias_devuelve_200_con_lista_vacia() -> None:
@@ -89,17 +76,15 @@ def test_filtrar_sin_coincidencias_devuelve_200_con_lista_vacia() -> None:
     assert respuesta.json() == []
 
 
-def test_filtrar_por_rango_de_fechas_incluye_solo_lo_que_cae_adentro(token: str) -> None:
+def test_filtrar_por_rango_de_fechas_incluye_solo_lo_que_cae_adentro(reservas_creadas: list[int]) -> None:
     # checkin/checkout como filtro no buscan una fecha exacta: delimitan un
     # rango, y la reserva entra si sus fechas caen dentro de ese rango.
     nombre = f"Zzqatest{uuid.uuid4().hex[:8]}"
     id_reserva = crear_reserva(nombre, "Fechas", "2030-06-10", "2030-06-15")
+    reservas_creadas.append(id_reserva)
 
-    try:
-        adentro = ids_filtrados(checkin="2030-06-01", checkout="2030-06-30")
-        afuera = ids_filtrados(checkin="2031-01-01", checkout="2031-01-31")
+    adentro = ids_filtrados(checkin="2030-06-01", checkout="2030-06-30")
+    afuera = ids_filtrados(checkin="2031-01-01", checkout="2031-01-31")
 
-        assert id_reserva in adentro
-        assert id_reserva not in afuera
-    finally:
-        eliminar_reserva(id_reserva, token)
+    assert id_reserva in adentro
+    assert id_reserva not in afuera

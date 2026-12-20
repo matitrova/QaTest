@@ -3780,6 +3780,34 @@ y `test_redirector.py` (ya excluidos a propósito, no encajan) y
 `test_digest_auth.py`/`test_browser_permissions.py` (pendientes de tocar
 junto con la investigación de sus fallas conocidas, no por este patrón).
 
+**`RestfulBookerTest/test_filtros.py`: la última duplicación real de limpieza
+de reservas que quedaba fuera del fixture `reservas_creadas`.** Pool de las
+cuatro fuentes agotado otra vez (mismo repaso contra the-internet.herokuapp.com,
+uitestingplayground.com, SauceDemo y ReqRes/Restful Booker), así que esta
+entrada mira otra suite en vez de seguir con los candidatos de
+`DesafiosPlaywright` que dejó anotados la entrada de `test_two_factor_login.py`.
+`test_filtros.py` era, de las tres suites de API, la única que todavía
+borraba sus reservas a mano: tenía su propia función `eliminar_reserva(booking_id, token)`
+y repetía el mismo bloque `try/finally` en 4 de sus 5 tests, un patrón
+anterior al fixture `reservas_creadas` que ya centraliza exactamente esta
+limpieza en `test_bookings.py` y `test_contrato_schema.py` del mismo
+`conftest.py`. No es la misma decisión que ya tomó la entrada de
+`test_bookings.py` sobre `crear_reserva()` -- esa función arma el cuerpo del
+`POST` y cada archivo la necesita con una forma distinta a propósito, así que
+sigue local a cada uno -- acá se trata del `DELETE` de teardown, que es
+idéntico en los tres archivos y ya tenía un único lugar centralizado sin usar.
+Se sacó `eliminar_reserva` por completo, se cambió el parámetro `token: str`
+de los 4 tests por `reservas_creadas: list[int]` (que ya depende de `token`
+puertas adentro) y cada uno ahora hace `reservas_creadas.append(booking_id)`
+después de crear, sin ningún `try/finally` propio -- el mismo patrón exacto
+que ya usan `test_crear_reserva` y `test_reserva_creada_cumple_el_contrato`.
+El único test que no cambió es `test_filtrar_sin_coincidencias_devuelve_200_con_lista_vacia`,
+que nunca creó ninguna reserva. Los 5 tests de `test_filtros.py` se corrieron
+tres veces seguidas en verde, y después la carpeta completa de
+`RestfulBookerTest` (32 tests): también en verde, sin ninguna falla.
+`mypy --ignore-missing-imports .` y `pyflakes .` sobre toda la carpeta,
+limpios.
+
 ## Instalación
 
 ```bash
