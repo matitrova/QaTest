@@ -3,7 +3,7 @@
 [![Tests](https://github.com/matitrova/QaTest/actions/workflows/tests.yml/badge.svg)](https://github.com/matitrova/QaTest/actions/workflows/tests.yml)
 
 Automatización de pruebas con **Python, Pytest y Playwright**, sobre interfaces web y
-APIs REST. **813 casos de prueba** organizados con el patrón **Page Object Model**, que
+APIs REST. **825 casos de prueba** organizados con el patrón **Page Object Model**, que
 corren en integración continua con **GitHub Actions** en cada push.
 
 Incluye automatización sobre **ISPBoss**, un sistema real de gestión y facturación para
@@ -19,7 +19,7 @@ proveedores de internet en el que trabajé cuatro años como responsable de cali
 | [`TestX`](TestX) | SauceDemo (e-commerce) | 41 | UI |
 | [`ReqResTest`](ReqResTest) | API de ReqRes | 36 | API |
 | [`RestfulBookerTest`](RestfulBookerTest) | API de Restful Booker, con autenticación | 29 | API |
-| [`ApiTest`](ApiTest) | API de JSONPlaceholder | 46 | API |
+| [`ApiTest`](ApiTest) | API de JSONPlaceholder | 58 | API |
 | [`postman/`](postman) | API de Restful Booker, en Postman + Newman | 22 | API |
 | [`practica/`](practica) | Ejercicios de Python y repaso de Playwright | 10 | Práctica |
 
@@ -2348,6 +2348,16 @@ fixture y se envía en la cookie de las operaciones que lo requieren.
   ruta anidada (200 con lista vacía, a diferencia del 404 de pedir el post directo),
   y el mismo patrón de `POST`/`PATCH`/`DELETE` sin persistencia que ya tienen
   `/posts` y `/todos`
+- Recurso `/albums` de JSONPlaceholder, el que quedaba sin tocar junto con
+  `/photos`: un álbum individual, un id inexistente (404 con cuerpo vacío,
+  mismo patrón que `/todos` y `/comments`), el filtro por `userId` (incluido
+  un usuario inexistente, 200 con lista vacía) combinado con `id` para acotar
+  a la intersección, la ruta anidada `GET /albums/<id>/photos` (50 fotos)
+  comparada en vivo contra `GET /photos?albumId=<id>` del otro recurso que
+  quedaba sin probar, un álbum inexistente por esa misma ruta anidada (200
+  con lista vacía, a diferencia del 404 de pedir el álbum directo), y el
+  mismo patrón de `POST`/`PATCH`/`DELETE` sin persistencia que ya tienen
+  `/posts`, `/todos` y `/comments`
 
 **Desafíos técnicos resueltos:**
 - El `id` de un usuario es un entero en el `GET` (`"id": 2`) pero un **string** en la
@@ -3872,6 +3882,36 @@ tercera corrida, con una sola falla aislada en la segunda
 ya documentada en este README como sensible al renderizado del sustituto de
 Chromium de este sandbox, no un archivo que haya tocado este commit).
 `mypy --ignore-missing-imports .` y `pyflakes .` sobre toda la carpeta, limpios.
+
+**`ApiTest/test_albums.py`: el recurso `/albums` de JSONPlaceholder, el último
+de los seis que quedaba sin ningún test.** Pool de las cuatro fuentes
+agotado otra vez (mismo repaso contra the-internet.herokuapp.com,
+uitestingplayground.com, SauceDemo y ReqRes/Restful Booker) y con los
+candidatos de fixtures ya anotados en `DesafiosPlaywright`, `UiTestingPlaygroundTest`
+y `TestX` reducidos a los excluidos a propósito o pendientes de su propia
+investigación, esta entrada volvió a `ApiTest`: la entrada de `test_comments.py`
+ya había dejado anotado que `/albums` y `/photos` nunca se habían tocado, y de
+los dos, `/albums` es el que tiene identidad propia (`/photos` es casi
+siempre su contraparte anidada, `GET /albums/<id>/photos`, así que probarlo
+de ese lado cubre ambos a la vez con datos reales en vez de inventados).
+
+Se agregó `ApiTest/test_albums.py` con 12 tests: un álbum individual
+(verificado contra la API real antes de escribirlo, los tres campos exactos
+de `/albums/1`), un id inexistente con el mismo 404 de cuerpo vacío que ya
+documentan `/todos` y `/comments`, el filtro por `userId` (10 álbumes por
+usuario, confirmado contra la API en vivo) y por un usuario inexistente
+(200 con lista vacía), `userId` combinado con `id` para acotar a la
+intersección, la ruta anidada `GET /albums/1/photos` (50 fotos) comparada
+en vivo contra `GET /photos?albumId=1` -- mismo patrón que ya usa
+`test_comments.py` para `/posts/<id>/comments` vs. `/comments?postId=<id>` --,
+un álbum inexistente por esa misma ruta anidada (200 con lista vacía, a
+diferencia del 404 de pedir el álbum directo), y el mismo patrón de
+`POST`/`PATCH`/`DELETE` sin persistencia que ya tienen `/posts`, `/todos` y
+`/comments` (`POST` siempre responde `id: 101`, el álbum 101 que sigue al
+100 que JSONPlaceholder ya tiene creados). Los 12 tests se corrieron tres
+veces seguidas en verde, solos, y después la suite completa de `ApiTest`
+(58 tests): también en verde, sin ninguna falla. `mypy --ignore-missing-imports .`
+sobre toda la carpeta, limpio.
 
 ## Instalación
 
