@@ -6,13 +6,13 @@ from TestX.Inventory_Page import InventoryPage
 from TestX.LoginPage import LoginPage
 
 
-def test_logout_vuelve_a_la_pantalla_de_login(page: Page, login_as: Callable[..., LoginPage]) -> None:
-    login = login_as("standard_user")
-    page.wait_for_url("**/inventory.html")
-
-    inventory = InventoryPage(page)
+def test_logout_vuelve_a_la_pantalla_de_login(
+    page: Page, inventory_as: Callable[..., InventoryPage]
+) -> None:
+    inventory = inventory_as("standard_user")
     inventory.cerrar_sesion()
 
+    login = LoginPage(page)
     expect(page).to_have_url("https://www.saucedemo.com/")
     expect(login.login_button).to_be_visible()
     expect(login.username_input).to_have_value("")

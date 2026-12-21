@@ -3845,6 +3845,34 @@ y `mypy`, borrado antes de este commit), y después la carpeta completa de
 `mypy --ignore-missing-imports .` y `pyflakes .` sobre toda la carpeta,
 limpios.
 
+**`TestX/test_logout.py`: el primer test del archivo repetía a mano lo que la
+fixture `inventory_as` ya resuelve.** Pool de las cuatro fuentes agotado otra vez
+(mismo repaso contra the-internet.herokuapp.com, uitestingplayground.com, SauceDemo
+y ReqRes/Restful Booker), y con los candidatos ya anotados de `DesafiosPlaywright` y
+`UiTestingPlaygroundTest` reducidos a los excluidos a propósito o pendientes de su
+propia investigación, esta entrada repasó `TestX` en busca del mismo patrón de
+instanciación manual. `test_logout_vuelve_a_la_pantalla_de_login` usaba `login_as`
+y después repetía `page.wait_for_url("**/inventory.html")` seguido de
+`InventoryPage(page)` a mano -- exactamente lo que ya hace la fixture
+`inventory_as` de `conftest.py`, que los otros dos tests de `test_logout.py` y los
+de `test_checkout_completo.py` ya usan. El único motivo por el que el test no la
+usaba directamente era necesitar el objeto `LoginPage` de antes del login para
+verificar sus campos después del logout -- pero esos locators (`login_button`,
+`username_input`) son del DOM, no del momento en que se instanció el Page Object,
+así que alcanza con crear un `LoginPage(page)` nuevo recién después de cerrar
+sesión, cuando la pantalla de login ya volvió a estar visible. Se cambió el
+parámetro de `login_as` a `inventory_as` y se movió la instanciación de
+`LoginPage` después de `inventory.cerrar_sesion()`. Los 3 tests de
+`test_logout.py` se corrieron tres veces seguidas en verde (contra un
+`browser_type_launch_args` local apuntando a `/opt/pw-browsers/chromium`, el mismo
+mecanismo documentado en entradas anteriores, borrado antes de este commit), y
+después la carpeta completa de `TestX` (45 tests): 45 en verde en la primera y la
+tercera corrida, con una sola falla aislada en la segunda
+(`test_visual_user.py::test_visual_user_la_imagen_de_detalle_de_la_mochila_queda_distorsionada`,
+ya documentada en este README como sensible al renderizado del sustituto de
+Chromium de este sandbox, no un archivo que haya tocado este commit).
+`mypy --ignore-missing-imports .` y `pyflakes .` sobre toda la carpeta, limpios.
+
 ## Instalación
 
 ```bash
