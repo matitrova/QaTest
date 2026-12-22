@@ -1,7 +1,7 @@
 from typing import Iterator
 
 import pytest
-from playwright.sync_api import Page
+from playwright.sync_api import Page, ViewportSize
 
 from config import BASE_URL
 from ABTestingPage import ABTestingPage
@@ -43,6 +43,7 @@ from NetworkConsolePage import NetworkConsolePage
 from PointerEventsPage import PointerEventsPage
 from RadioButtonsPage import RadioButtonsPage
 from ReadonlyInputsPage import ReadonlyInputsPage
+from ResponsivePage import ResponsivePage
 from SecureFileDownloadPage import SecureFileDownloadPage
 from ShadowDomPage import ShadowDomPage
 from SlowApiPage import SlowApiPage
@@ -311,6 +312,18 @@ def radio_buttons_page(page: Page) -> RadioButtonsPage:
 def readonly_page(page: Page) -> ReadonlyInputsPage:
     page.goto(f"{BASE_URL}/readonly")
     return ReadonlyInputsPage(page)
+
+
+@pytest.fixture
+def responsive_page(page: Page) -> ResponsivePage:
+    # A diferencia del resto de las fixtures de página de este archivo, esta
+    # fija el viewport ANTES de navegar: /responsive decide su layout
+    # (desktop o mobile) con un media query evaluado en la primera carga, así
+    # que arrancar en un tamaño de pantalla conocido (desktop) deja a los
+    # tests que no tocan el viewport en un punto de partida consistente.
+    page.set_viewport_size(ViewportSize(width=1280, height=800))
+    page.goto(f"{BASE_URL}/responsive")
+    return ResponsivePage(page)
 
 
 @pytest.fixture

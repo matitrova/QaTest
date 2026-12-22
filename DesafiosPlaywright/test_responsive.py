@@ -1,9 +1,11 @@
-import pytest
 from playwright.sync_api import FloatRect, Page, ViewportSize, expect
 
-from config import BASE_URL
 from ResponsivePage import ResponsivePage
 
+# Mismo tamaño de desktop que usa la fixture "responsive_page" de conftest.py
+# al navegar por primera vez; este test necesita volver a él a mano después
+# de pasar por mobile, así que lo repite en vez de depender de un valor que
+# vive en otro archivo.
 VIEWPORT_DESKTOP = ViewportSize(width=1280, height=800)
 VIEWPORT_MOBILE = ViewportSize(width=375, height=800)
 
@@ -11,13 +13,6 @@ VIEWPORT_MOBILE = ViewportSize(width=375, height=800)
 def _x(caja: FloatRect | None) -> float:
     assert caja is not None
     return caja["x"]
-
-
-@pytest.fixture
-def responsive_page(page: Page) -> ResponsivePage:
-    page.set_viewport_size(VIEWPORT_DESKTOP)
-    page.goto(f"{BASE_URL}/responsive")
-    return ResponsivePage(page)
 
 
 def test_en_desktop_el_boton_hamburguesa_esta_oculto_y_el_layout_es_desktop(

@@ -3958,6 +3958,59 @@ suite completa de `ApiTest` (73 tests): también en verde, sin ninguna
 falla. `mypy --ignore-missing-imports .` y `pyflakes .` sobre toda la
 carpeta, limpios.
 
+**`DesafiosPlaywright/conftest.py`: la fixture de `test_responsive.py`, uno de
+los seis archivos que la migración original había dejado afuera a propósito
+(`geolocation`, `locale`, `chat`, `websocket`, `responsive`,
+`secure_file_download`), anotado desde esa misma entrada como candidato para
+"una futura entrada de este mismo tipo si alguna vez conviene revisarlos de
+nuevo".** Pool de las cuatro fuentes agotado otra vez (confirmado de nuevo,
+página por página, contra las 76 de the-internet.herokuapp.com, las de
+uitestingplayground.com, SauceDemo y ReqRes/Restful Booker) y con JSONPlaceholder
+también agotado desde la entrada de `/users` (los seis recursos tienen ya su
+propio archivo), tocaba revisar ese grupo de seis en vez de asumir que todos
+compartían el mismo motivo real para quedar afuera.
+
+De los seis, `secure_file_download` ya tenía su fixture centralizada
+(`secure_download_page`) desde antes -- solo conserva local el
+`browser_context_args` de las credenciales, igual que `basic_auth` y
+`digest_auth`, algo que ninguna fixture de página puede resolver. `locale`
+sigue documentando en el propio archivo por qué pisar `browser_context_args`
+rompería a sus otros tests. `chat` y `websocket` ya tienen cada uno su propia
+fixture local (`chat_page`, `websocket_page`), pero no son un simple "goto +
+instanciar": las dos esperan a que la conexión en tiempo real quede lista
+antes de devolver la página, así que centralizarlas sin ese paso dejaría a
+cada test esperando a mano otra vez. `geolocation` tampoco encaja todavía:
+sus dos tests están parametrizados por coordenada a través de
+`browser_context_args`, y una fixture de página centralizada no cambiaría
+nada real ahí -- queda anotado para una futura entrada si conviene revisarlo
+aparte.
+
+`responsive` sí encajaba limpio: sus 7 tests repetían, sin ninguna excepción,
+`page.set_viewport_size(VIEWPORT_DESKTOP)` + `page.goto(f"{BASE_URL}/responsive")`
++ `ResponsivePage(page)` -- el mismo patrón simple que ya tienen `dialog_page`,
+`cookie_consent_page`, `challenging_dom_page`, `tables_page`, `frames_page`,
+`ab_testing_page` y `two_factor_page`, con el viewport fijo como único paso de
+más, documentado en la fixture misma. Se sumó `responsive_page` a
+`conftest.py`, en su lugar alfabético entre `readonly_page` y
+`secure_download_page`, y se migraron los 7 tests. El viewport de desktop
+(1280×800) quedó además como constante local en el propio archivo, porque un
+test (`test_el_layout_cambia_de_desktop_a_mobile_y_vuelta_sin_recargar`)
+necesita volver a él a mano después de pasar por mobile -- mover ese valor a
+la fixture lo hubiera dejado sin forma de referenciarlo desde el test.
+
+Los 7 tests de `test_responsive.py` se corrieron dos veces seguidas en verde
+(contra un `conftest.py` local con `browser_type_launch_args` apuntando a
+`/opt/pw-browsers/chromium`, el mismo mecanismo documentado en entradas
+anteriores, borrado antes de este commit), y después la carpeta completa
+(474 tests): 471 en verde, con las mismas 3 fallas de siempre y ya
+documentadas en este mismo README (`digest_auth` x2 contra el sustituto de
+Chromium de este sandbox, y el permiso de `clipboard-read` que Chromium
+cambió) -- ninguna nueva, ninguna en `test_responsive.py`. `mypy
+--ignore-missing-imports .` y `pyflakes .` sobre toda la carpeta, limpios.
+Quedan `geolocation`, `locale`, `chat` y `websocket` sin esta fixture,
+confirmado con el mismo repaso -- los cuatro por un motivo real y ya
+explicado arriba, no por falta de revisión.
+
 ## Instalación
 
 ```bash
