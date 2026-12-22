@@ -3,7 +3,7 @@
 [![Tests](https://github.com/matitrova/QaTest/actions/workflows/tests.yml/badge.svg)](https://github.com/matitrova/QaTest/actions/workflows/tests.yml)
 
 Automatización de pruebas con **Python, Pytest y Playwright**, sobre interfaces web y
-APIs REST. **825 casos de prueba** organizados con el patrón **Page Object Model**, que
+APIs REST. **840 casos de prueba** organizados con el patrón **Page Object Model**, que
 corren en integración continua con **GitHub Actions** en cada push.
 
 Incluye automatización sobre **ISPBoss**, un sistema real de gestión y facturación para
@@ -19,7 +19,7 @@ proveedores de internet en el que trabajé cuatro años como responsable de cali
 | [`TestX`](TestX) | SauceDemo (e-commerce) | 41 | UI |
 | [`ReqResTest`](ReqResTest) | API de ReqRes | 36 | API |
 | [`RestfulBookerTest`](RestfulBookerTest) | API de Restful Booker, con autenticación | 29 | API |
-| [`ApiTest`](ApiTest) | API de JSONPlaceholder | 58 | API |
+| [`ApiTest`](ApiTest) | API de JSONPlaceholder | 73 | API |
 | [`postman/`](postman) | API de Restful Booker, en Postman + Newman | 22 | API |
 | [`practica/`](practica) | Ejercicios de Python y repaso de Playwright | 10 | Práctica |
 
@@ -2358,6 +2358,19 @@ fixture y se envía en la cookie de las operaciones que lo requieren.
   con lista vacía, a diferencia del 404 de pedir el álbum directo), y el
   mismo patrón de `POST`/`PATCH`/`DELETE` sin persistencia que ya tienen
   `/posts`, `/todos` y `/comments`
+- Recurso `/users` de JSONPlaceholder en profundidad, más allá de los `name`/`email`
+  que ya verificaba `test_api.py`: los objetos anidados `address` (con `geo` adentro)
+  y `company` completos de un `GET` individual, el filtro por `username` y por
+  `email` (exacto e inexistente, 200 con lista vacía), `username` combinado con el
+  `id` correcto y con uno incorrecto (intersección vacía, no un filtro ignorado), las
+  tres rutas anidadas que JSONPlaceholder expone bajo un usuario -- `/users/<id>/posts`,
+  `/users/<id>/albums` y `/users/<id>/todos`, cada una con su propia cantidad de items
+  -- comparadas en vivo contra el filtro por `userId` del recurso correspondiente, esas
+  mismas tres rutas para un usuario inexistente (200 con lista vacía en las tres), y el
+  mismo patrón de `POST`/`PATCH`/`DELETE` sin persistencia que ya tienen `/posts`,
+  `/todos`, `/comments` y `/albums` -- con la salvedad de que `/users` es el único de
+  los seis recursos con solo 10 semillas en vez de 100, así que el `id` fake que
+  inventa su `POST` es 11, no el 101 de todos los demás
 
 **Desafíos técnicos resueltos:**
 - El `id` de un usuario es un entero en el `GET` (`"id": 2`) pero un **string** en la
@@ -3912,6 +3925,38 @@ diferencia del 404 de pedir el álbum directo), y el mismo patrón de
 veces seguidas en verde, solos, y después la suite completa de `ApiTest`
 (58 tests): también en verde, sin ninguna falla. `mypy --ignore-missing-imports .`
 sobre toda la carpeta, limpio.
+
+**`ApiTest/test_users.py`: el único de los seis recursos de JSONPlaceholder
+que seguía sin su propio archivo.** Pool de las cuatro fuentes agotado otra
+vez (mismo repaso contra the-internet.herokuapp.com -- las 76 páginas de su
+propio listado, sin excepción --, uitestingplayground.com, SauceDemo y
+ReqRes/Restful Booker), así que esta entrada volvió a JSONPlaceholder:
+`test_api.py` ya tocaba `/users` desde el principio, pero solo con `name` y
+`email` de tres usuarios conocidos, nunca con un archivo propio que lo
+tratara con la misma profundidad que ya tienen `/todos`, `/comments` y
+`/albums`.
+
+Se agregó `ApiTest/test_users.py` con 15 tests (confirmados contra la API
+real con `curl` antes de escribir ninguna aserción): los objetos anidados
+`address` (con `geo` adentro) y `company` completos de `/users/1`, que
+`test_api.py` nunca llegaba a mirar; el filtro por `username` y por `email`
+(exacto e inexistente, 200 con lista vacía); `username` combinado con el
+`id` correcto (mantiene el resultado) y con uno incorrecto (intersección
+vacía, no un filtro que la API ignora); las tres rutas anidadas que
+JSONPlaceholder expone bajo un usuario -- `/users/<id>/posts` (10),
+`/users/<id>/albums` (10) y `/users/<id>/todos` (20), cada una comparada en
+vivo contra el filtro por `userId` del recurso correspondiente, algo que
+ningún otro recurso de este repo tiene (son tres rutas hijas distintas, no
+una sola como `/albums/<id>/photos`); esas mismas tres rutas para un
+usuario inexistente (200 con lista vacía en las tres, parametrizado); y el
+mismo patrón de `POST`/`PATCH`/`DELETE` sin persistencia que ya tienen
+`/posts`, `/todos`, `/comments` y `/albums`, con un detalle que ningún otro
+recurso tiene: `/users` es el único con solo 10 semillas en vez de 100, así
+que el `id` fake que inventa su `POST` es 11, no el 101 de todos los demás.
+Los 15 tests se corrieron tres veces seguidas en verde, solos, y después la
+suite completa de `ApiTest` (73 tests): también en verde, sin ninguna
+falla. `mypy --ignore-missing-imports .` y `pyflakes .` sobre toda la
+carpeta, limpios.
 
 ## Instalación
 
