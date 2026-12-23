@@ -3,7 +3,7 @@
 [![Tests](https://github.com/matitrova/QaTest/actions/workflows/tests.yml/badge.svg)](https://github.com/matitrova/QaTest/actions/workflows/tests.yml)
 
 Automatización de pruebas con **Python, Pytest y Playwright**, sobre interfaces web y
-APIs REST. **840 casos de prueba** organizados con el patrón **Page Object Model**, que
+APIs REST. **850 casos de prueba** organizados con el patrón **Page Object Model**, que
 corren en integración continua con **GitHub Actions** en cada push.
 
 Incluye automatización sobre **ISPBoss**, un sistema real de gestión y facturación para
@@ -19,7 +19,7 @@ proveedores de internet en el que trabajé cuatro años como responsable de cali
 | [`TestX`](TestX) | SauceDemo (e-commerce) | 41 | UI |
 | [`ReqResTest`](ReqResTest) | API de ReqRes | 36 | API |
 | [`RestfulBookerTest`](RestfulBookerTest) | API de Restful Booker, con autenticación | 29 | API |
-| [`ApiTest`](ApiTest) | API de JSONPlaceholder | 73 | API |
+| [`ApiTest`](ApiTest) | API de JSONPlaceholder | 83 | API |
 | [`postman/`](postman) | API de Restful Booker, en Postman + Newman | 22 | API |
 | [`practica/`](practica) | Ejercicios de Python y repaso de Playwright | 10 | Práctica |
 
@@ -4010,6 +4010,36 @@ cambió) -- ninguna nueva, ninguna en `test_responsive.py`. `mypy
 Quedan `geolocation`, `locale`, `chat` y `websocket` sin esta fixture,
 confirmado con el mismo repaso -- los cuatro por un motivo real y ya
 explicado arriba, no por falta de revisión.
+
+**`ApiTest/test_photos.py`: `/photos`, el único de los seis recursos de
+JSONPlaceholder que seguía sin su propio archivo.** Pool de las cuatro
+fuentes agotado otra vez (mismo repaso completo contra las 76 páginas de
+the-internet.herokuapp.com, uitestingplayground.com, SauceDemo y
+ReqRes/Restful Booker, sin ningún caso nuevo), así que esta entrada volvió
+a JSONPlaceholder. La entrada de `test_albums.py` había decidido en su
+momento no darle un archivo propio a `/photos` porque `GET
+/albums/<id>/photos` ya lo ejercitaba con datos reales -- pero esa ruta
+anidada nunca prueba `/photos` directo: ni un id individual, ni el filtro
+por `albumId` desde el lado de `/photos` en vez de `/albums`, ni
+`POST`/`PATCH`/`DELETE` sobre el recurso en sí. Con `/users`, `/todos`,
+`/comments` y `/albums` ya con archivo propio, `/photos` quedaba como el
+único de los seis sin el mismo tratamiento.
+
+Se agregó `ApiTest/test_photos.py` con 10 tests (confirmados contra la API
+real con `curl` antes de escribir ninguna aserción): una foto individual
+con sus cinco campos exactos (`albumId`, `id`, `title`, `url`,
+`thumbnailUrl`), un id inexistente con el mismo 404 de cuerpo vacío que ya
+documentan los otros cinco recursos, el filtro por `albumId` (50 fotos por
+álbum, el mismo número que la ruta anidada de `test_albums.py` ya
+confirmaba, pero ahora pedido directo a `/photos`) y por un álbum
+inexistente (200 con lista vacía), `albumId` combinado con `id` para
+acotar a la intersección, y el mismo patrón de `POST`/`PATCH`/`DELETE` sin
+persistencia que ya tienen los otros cinco recursos -- con una diferencia
+real que había que confirmar y no asumir: `/photos` ya trae 5000 fotos
+seedeadas (50 por álbum × 100 álbumes), así que el id que inventa su
+`POST` es 5001, no el 101 que usan `/albums` o `/posts`. Los 10 tests se
+corrieron tres veces seguidas en verde, solos, y después la suite completa
+de `ApiTest` (83 tests): también en verde, sin ninguna falla.
 
 ## Instalación
 
