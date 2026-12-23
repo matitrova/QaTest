@@ -4041,6 +4041,43 @@ seedeadas (50 por álbum × 100 álbumes), así que el id que inventa su
 corrieron tres veces seguidas en verde, solos, y después la suite completa
 de `ApiTest` (83 tests): también en verde, sin ninguna falla.
 
+**`DesafiosPlaywright/conftest.py`: la fixture de `test_forgot_password.py`,
+un candidato que ninguna entrada anterior había migrado ni descartado por
+nombre.** Pool de las cuatro fuentes agotado otra vez (repaso completo
+contra las 76 páginas de the-internet.herokuapp.com, uitestingplayground.com,
+SauceDemo y ReqRes/Restful Booker) y con los seis recursos de JSONPlaceholder
+también con archivo propio desde `/photos`, tocaba repasar de nuevo el árbol
+de `DesafiosPlaywright` en busca de algo que ninguna entrada anterior hubiera
+cubierto. Las migraciones de fixtures ya hechas (la original, la de 14
+archivos más y la de `test_responsive.py`) nombran explícitamente, archivo
+por archivo, todo lo que dejaron afuera a propósito (`accessibility_issues`,
+`status_codes`, `subdirectories`, `dynamic_content`, `dynamic_loading`,
+`disappearing_elements`, `notification_message`, `redirector`,
+`geolocation`, `locale`, `chat`, `websocket`, `secure_file_download`) -- y
+`test_forgot_password.py` no está en ninguna de esas listas ni en la de
+archivos ya migrados: quedó afuera por omisión, no por un motivo real como
+los de arriba.
+
+Tres de sus cuatro tests repetían, sin ninguna excepción,
+`forgot_password_page = ForgotPasswordPage(page)` + `page.goto(f"{BASE_URL}/forgot_password")`
+-- el mismo patrón simple que ya tienen `tables_page`, `frames_page` y
+`responsive_page`. El cuarto test no usaba el Page Object, solo
+`page.locator("#email")` después del mismo `goto()`: se migró igual a la
+fixture y se cambió esa única aserción para leer `forgot_password_page.email`
+en vez de reconstruir el locator a mano contra `page`, ya que la fixture
+expone el mismo atributo. Se sumó `forgot_password_page` a `conftest.py`, en
+su lugar alfabético entre `floating_menu_page` y `form_authentication_page`.
+
+Los 4 tests de `test_forgot_password.py` se corrieron tres veces seguidas en
+verde (contra un `conftest.py` local con `browser_type_launch_args`
+apuntando a `/opt/pw-browsers/chromium`, el mismo mecanismo ya documentado en
+entradas anteriores, borrado antes de este commit), y después la carpeta
+completa (474 tests): 471 en verde, con las mismas 3 fallas de siempre y ya
+documentadas en este mismo README (`digest_auth` x2 contra el sustituto de
+Chromium de este sandbox, y el permiso de `clipboard-read` que Chromium
+cambió) -- ninguna nueva, ninguna en `test_forgot_password.py`. `mypy
+--ignore-missing-imports .` y `pyflakes .` sobre toda la carpeta, limpios.
+
 ## Instalación
 
 ```bash

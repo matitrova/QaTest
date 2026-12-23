@@ -23,6 +23,7 @@ from DynamicControlsPage import DynamicControlsPage
 from ExitIntentPage import ExitIntentPage
 from FileDownloadPage import FileDownloadPage
 from FloatingMenuPage import FloatingMenuPage
+from ForgotPasswordPage import ForgotPasswordPage
 from FormAuthenticationPage import FormAuthenticationPage
 from FormValidationPage import FormValidationPage
 from FramesPage import FramesPage
@@ -210,6 +211,12 @@ def exit_intent_page(page: Page) -> ExitIntentPage:
 def floating_menu_page(page: Page) -> FloatingMenuPage:
     page.goto(f"{BASE_URL}/floating_menu")
     return FloatingMenuPage(page)
+
+
+@pytest.fixture
+def forgot_password_page(page: Page) -> ForgotPasswordPage:
+    page.goto(f"{BASE_URL}/forgot_password")
+    return ForgotPasswordPage(page)
 
 
 @pytest.fixture

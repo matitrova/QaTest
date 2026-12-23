@@ -1,4 +1,4 @@
-from playwright.sync_api import Page, expect
+from playwright.sync_api import expect
 
 from config import BASE_URL
 from ForgotPasswordPage import ForgotPasswordPage
@@ -10,10 +10,10 @@ from ForgotPasswordPage import ForgotPasswordPage
 # no se puede distinguir de uno válido en el cliente -- hay que mandarlo y ver
 # qué devuelve el servidor en los dos casos.
 
-def test_el_campo_email_no_tiene_validacion_de_formato_html(page: Page) -> None:
-    page.goto(f"{BASE_URL}/forgot_password")
-
-    assert page.locator("#email").get_attribute("type") == "text"
+def test_el_campo_email_no_tiene_validacion_de_formato_html(
+    forgot_password_page: ForgotPasswordPage,
+) -> None:
+    assert forgot_password_page.email.get_attribute("type") == "text"
 
 
 # El servidor ya no devuelve 500: responde 200 y redirige a /email_sent con
@@ -21,10 +21,9 @@ def test_el_campo_email_no_tiene_validacion_de_formato_html(page: Page) -> None:
 # Sigue sin haber ninguna confirmación de que el correo se mandó de verdad --
 # solo un mensaje fijo que el servidor muestra siempre, acierte o no.
 
-def test_envio_con_email_valido_responde_200(page: Page) -> None:
-    forgot_password_page = ForgotPasswordPage(page)
-    page.goto(f"{BASE_URL}/forgot_password")
-
+def test_envio_con_email_valido_responde_200(
+    forgot_password_page: ForgotPasswordPage,
+) -> None:
     response = forgot_password_page.enviar("usuario@example.com")
 
     assert response is not None
@@ -39,10 +38,9 @@ def test_envio_con_email_valido_responde_200(page: Page) -> None:
 # "@" -- en cambio, el resultado es idéntico en los dos casos, lo que
 # confirma que el servidor jamás mira el contenido del campo.
 
-def test_envio_con_email_vacio_tambien_responde_200(page: Page) -> None:
-    forgot_password_page = ForgotPasswordPage(page)
-    page.goto(f"{BASE_URL}/forgot_password")
-
+def test_envio_con_email_vacio_tambien_responde_200(
+    forgot_password_page: ForgotPasswordPage,
+) -> None:
     response = forgot_password_page.enviar("")
 
     assert response is not None
@@ -56,10 +54,9 @@ def test_envio_con_email_vacio_tambien_responde_200(page: Page) -> None:
 # mismo 200 con el mismo mensaje fijo, lo que confirma que el formulario
 # nunca valida nada en el servidor, solo dejó de romperse con un 500.
 
-def test_envio_con_texto_sin_forma_de_email_tambien_responde_200(page: Page) -> None:
-    forgot_password_page = ForgotPasswordPage(page)
-    page.goto(f"{BASE_URL}/forgot_password")
-
+def test_envio_con_texto_sin_forma_de_email_tambien_responde_200(
+    forgot_password_page: ForgotPasswordPage,
+) -> None:
     response = forgot_password_page.enviar("esto no es un email")
 
     assert response is not None
