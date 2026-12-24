@@ -4078,6 +4078,48 @@ Chromium de este sandbox, y el permiso de `clipboard-read` que Chromium
 cambió) -- ninguna nueva, ninguna en `test_forgot_password.py`. `mypy
 --ignore-missing-imports .` y `pyflakes .` sobre toda la carpeta, limpios.
 
+**`DesafiosPlaywright/conftest.py`: la fixture de `test_entry_ad.py`, otro
+candidato que ninguna entrada anterior había migrado ni descartado por
+nombre.** Pool de las cuatro fuentes agotado otra vez (repaso completo
+contra las 76 páginas de the-internet.herokuapp.com, uitestingplayground.com,
+SauceDemo y ReqRes/Restful Booker) y con los seis recursos de JSONPlaceholder
+también agotados, se repasó de nuevo el árbol de `DesafiosPlaywright` en
+busca de un archivo que no apareciera en ninguna de las listas de exclusión
+ya documentadas (`accessibility_issues`, `status_codes`, `subdirectories`,
+`dynamic_content`, `dynamic_loading`, `disappearing_elements`,
+`notification_message`, `redirector`, `geolocation`, `locale`, `chat`,
+`websocket`, `secure_file_download`) ni en la de archivos ya migrados.
+`test_entry_ad.py` no estaba en ninguna de las dos: quedó afuera por omisión,
+el mismo motivo real que ya tuvo `test_forgot_password.py` en la entrada
+anterior, no por navegar distinto en cada test.
+
+De sus cinco tests, cuatro repetían `entry_ad_page = EntryAdPage(page)` +
+`page.goto(f"{BASE_URL}/entry_ad")` como primer paso; el quinto
+(`test_reiniciar_pega_a_un_endpoint_que_no_existe`) nunca navega, pega
+directo con `page.request.post()`, así que se dejó tal cual. Se sumó la
+fixture `entry_ad_page` a `conftest.py`, en su lugar alfabético entre
+`dynamic_controls_page` y `exit_intent_page`, y se migraron los cuatro
+tests restantes. Dos de ellos necesitan además navegar una segunda vez
+dentro del mismo test (para confirmar que el anuncio cerrado no reaparece ni
+se reactiva) -- ese segundo `page.goto()` se dejó igual, a través de
+`entry_ad_page.page` en vez de un segundo parámetro de fixture, el mismo
+patrón que ya usa `test_dialog.py` con `page.keyboard.press()`.
+
+Los 5 tests de `test_entry_ad.py` se corrieron tres veces seguidas en verde
+(contra un `conftest.py` local con `browser_type_launch_args` apuntando a
+`/opt/pw-browsers/chromium`, el mismo mecanismo ya documentado en entradas
+anteriores, borrado antes de este commit), y después la carpeta completa
+(474 tests): 470 en verde, con 4 fallas -- las mismas 3 de siempre y ya
+documentadas en este README (`digest_auth` x2 y el permiso de
+`clipboard-read`) más una nueva, `test_advanced_iframes.py::test_los_tres_iframes_comparten_un_unico_message_log_y_el_ultimo_mensaje_pisa_al_anterior`.
+Investigada aparte: corriendo solo ese archivo tres veces seguidas falló un
+test distinto cada vez (`test_un_click_dentro_del_iframe_sandboxeado_llega_al_padre_por_postmessage`,
+el mismo de arriba, y ninguno la tercera vez) -- flakiness real de los tres
+iframes compitiendo por el mismo `#message-log` compartido bajo carga, no
+una regresión de este cambio ni de ningún archivo que haya tocado. Ninguna
+falla nueva en `test_entry_ad.py`. `mypy --ignore-missing-imports .` y
+`pyflakes .` sobre toda la carpeta, limpios.
+
 ## Instalación
 
 ```bash

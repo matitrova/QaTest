@@ -4,10 +4,7 @@ from config import BASE_URL
 from EntryAdPage import EntryAdPage
 
 
-def test_anuncio_aparece_al_cargar(page: Page) -> None:
-    entry_ad_page = EntryAdPage(page)
-    page.goto(f"{BASE_URL}/entry_ad")
-
+def test_anuncio_aparece_al_cargar(entry_ad_page: EntryAdPage) -> None:
     # El modal arranca en el HTML con style="display:none" y un
     # setTimeout() de 500ms recién después lo muestra -- no está visible
     # apenas termina de cargar la página, hay que esperarlo explícitamente
@@ -22,20 +19,17 @@ def test_anuncio_aparece_al_cargar(page: Page) -> None:
 # probara "cerrar funciona" no distinguiría un cierre intencional de un
 # cierre accidental por tocar el contenido.
 
-def test_clic_dentro_del_modal_no_lo_cierra(page: Page) -> None:
-    entry_ad_page = EntryAdPage(page)
-    page.goto(f"{BASE_URL}/entry_ad")
+def test_clic_dentro_del_modal_no_lo_cierra(entry_ad_page: EntryAdPage) -> None:
     expect(entry_ad_page.modal).to_be_visible(timeout=5000)
 
     entry_ad_page.hacer_clic_dentro_del_modal()
-    page.wait_for_timeout(300)
+    entry_ad_page.page.wait_for_timeout(300)
 
     assert entry_ad_page.anuncio_visible() is True
 
 
-def test_cerrar_anuncio_lo_oculta_y_no_reaparece_al_recargar(page: Page) -> None:
-    entry_ad_page = EntryAdPage(page)
-    page.goto(f"{BASE_URL}/entry_ad")
+def test_cerrar_anuncio_lo_oculta_y_no_reaparece_al_recargar(entry_ad_page: EntryAdPage) -> None:
+    page = entry_ad_page.page
     expect(entry_ad_page.modal).to_be_visible(timeout=5000)
 
     with page.expect_response(lambda r: r.url.endswith("/entry_ad") and r.request.method == "POST"):
@@ -73,9 +67,8 @@ def test_reiniciar_pega_a_un_endpoint_que_no_existe(page: Page) -> None:
 # cerrarlo y clickear ese link, una visita aparte a la página sigue sin
 # mostrar el anuncio.
 
-def test_reiniciar_nunca_reactiva_el_anuncio(page: Page) -> None:
-    entry_ad_page = EntryAdPage(page)
-    page.goto(f"{BASE_URL}/entry_ad")
+def test_reiniciar_nunca_reactiva_el_anuncio(entry_ad_page: EntryAdPage) -> None:
+    page = entry_ad_page.page
     expect(entry_ad_page.modal).to_be_visible(timeout=5000)
 
     with page.expect_response(lambda r: r.url.endswith("/entry_ad") and r.request.method == "POST"):

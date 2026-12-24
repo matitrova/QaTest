@@ -20,6 +20,7 @@ from DatePickersPage import DatePickersPage
 from DragAndDropPage import DragAndDropPage
 from DropdownPage import DropdownPage
 from DynamicControlsPage import DynamicControlsPage
+from EntryAdPage import EntryAdPage
 from ExitIntentPage import ExitIntentPage
 from FileDownloadPage import FileDownloadPage
 from FloatingMenuPage import FloatingMenuPage
@@ -199,6 +200,12 @@ def dropdown_page(page: Page) -> DropdownPage:
 def dynamic_controls_page(page: Page) -> DynamicControlsPage:
     page.goto(f"{BASE_URL}/dynamic_controls")
     return DynamicControlsPage(page)
+
+
+@pytest.fixture
+def entry_ad_page(page: Page) -> EntryAdPage:
+    page.goto(f"{BASE_URL}/entry_ad")
+    return EntryAdPage(page)
 
 
 @pytest.fixture
