@@ -63,6 +63,13 @@ jobs:
   # las mismas carpetas, una por una por el mismo motivo que el de arriba (mezclar
   # módulos de distintas carpetas rompe la resolución de mypy).
   #
+  # --disallow-untyped-defs: sin esta bandera, mypy no se queja de una función
+  # sin ningún type hint (ni en parámetros ni en el retorno) -- simplemente deja
+  # de revisarla, en vez de marcarla como error. Como el código ya venía escrito
+  # con tipado completo en los ~850 tests del repo salvo un único parámetro suelto
+  # (ver el fix en test_jqueryui_menu.py), esta bandera no reporta nada nuevo hoy;
+  # lo que hace es que un futuro test sin anotar ya no pase lint en silencio.
+  #
   # IspbossTest NO entra acá, por el mismo motivo que no entra en el trabajo de
   # arriba. postman/ tampoco: no es código Python.
   lint:
@@ -95,7 +102,7 @@ jobs:
 
       - name: mypy
         working-directory: ${{ matrix.dir }}
-        run: python -m mypy --ignore-missing-imports .
+        run: python -m mypy --ignore-missing-imports --disallow-untyped-defs .
 
       - name: pyflakes
         working-directory: ${{ matrix.dir }}

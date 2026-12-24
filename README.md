@@ -4120,6 +4120,35 @@ una regresión de este cambio ni de ningún archivo que haya tocado. Ninguna
 falla nueva en `test_entry_ad.py`. `mypy --ignore-missing-imports .` y
 `pyflakes .` sobre toda la carpeta, limpios.
 
+**`mypy --disallow-untyped-defs` en la integración continua** (pool de las cuatro
+fuentes confirmado de nuevo contra los sitios reales: the-internet.herokuapp.com
+tiene hoy 73 ejemplos en su propia portada y los 73 están cubiertos uno por uno en
+`DesafiosPlaywright`; uitestingplayground.com tiene 29 y los 29 están en
+`UiTestingPlaygroundTest`; SauceDemo y ReqRes/Restful Booker, igual). Las dos
+entradas anteriores de `mypy` revisaron el repo dos veces en busca de errores con
+`mypy --ignore-missing-imports .`, pero esa bandera por sí sola no exige que una
+función tenga *algún* type hint: una función sin ningún tipo declarado, ni en
+parámetros ni en el retorno, mypy simplemente la deja de revisar en vez de
+marcarla como error. El repo venía con tipado completo igual, por convención
+seguida a mano en los ~850 tests, pero nada en la integración continua lo exigía
+-- un test nuevo sin anotar podía pasar lint en silencio.
+
+Corriendo `--disallow-untyped-defs` sobre las nueve carpetas con código propio
+(`DesafiosPlaywright`, `UiTestingPlaygroundTest`, `TestX`, `ApiTest`,
+`RestfulBookerTest`, `ReqResTest`, `practica/EjerciciosPython`,
+`practica/RepasoPlaywright` y `shared`) apareció un único caso, en
+`DesafiosPlaywright/test_jqueryui_menu.py`: el parámetro `tmp_path` de
+`test_click_en_pdf_dispara_una_descarga_real_del_navegador` sin anotar (es un
+fixture nativo de pytest, así que nunca había hecho falta tipearlo a mano en
+ningún otro archivo de la suite). Se anotó como `Path` y se agregó el import.
+
+Con ese único caso corregido, la bandera se agregó al paso de `mypy` del job
+`lint` en `.github/workflows/tests.yml`, para las nueve carpetas -- de ahora en
+más, una función sin tipar en cualquiera de ellas rompe la integración continua
+en vez de pasar desapercibida. `test_jqueryui_menu.py` (7 tests) corrió dos veces
+seguidas en verde, y `mypy --ignore-missing-imports --disallow-untyped-defs .`
+corre limpio en las nueve carpetas.
+
 ## Instalación
 
 ```bash

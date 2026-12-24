@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import requests
 from playwright.sync_api import Page, expect
 
@@ -71,7 +73,7 @@ def test_los_tres_enlaces_de_descarga_apuntan_a_archivos_reales_y_distintos(
 
 
 def test_click_en_pdf_dispara_una_descarga_real_del_navegador(
-    menu_page: JqueryUiMenuPage, page: Page, tmp_path
+    menu_page: JqueryUiMenuPage, page: Page, tmp_path: Path
 ) -> None:
     menu_page.link_enabled.hover()
     menu_page.link_downloads.hover()
