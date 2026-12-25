@@ -2560,6 +2560,26 @@ fixture y se envía en la cookie de las operaciones que lo requieren.
   `/posts/9999` directo. Verificado corriendo `test_comments.py` solo y la
   suite completa de `ApiTest` (46 tests) dos veces seguidas antes de
   commitear, con `mypy` y `pyflakes` limpios sobre la carpeta.
+- Las cuatro fuentes del pool de casos nuevos siguen agotadas, así que el
+  refactor del día fue sobre `RestfulBookerTest`: era la única de las tres
+  suites de API sin fixture `session` (`requests.Session`), a diferencia de
+  `ApiTest`, que ya lo tenía. Sus cinco archivos de test (`conftest.py`,
+  `test_bookings.py`, `test_auth_errores.py`, `test_filtros.py`,
+  `test_contrato_schema.py`, `test_ping.py`) llamaban a `requests.get/post/
+  put/patch/delete` suelto en cada request -- decenas de llamadas por
+  corrida, cada una abriendo su propia conexión TCP nueva contra la misma
+  API en vez de reusar una conexión keep-alive, el mismo problema que ya se
+  había resuelto en `ApiTest`. Se agregó el fixture `session` a
+  `conftest.py` (mismo patrón que `ApiTest/conftest.py`) y se migraron las
+  cinco funciones de ayuda sueltas (`crear_reserva` en tres archivos
+  distintos, `ids_filtrados`) y las 32 funciones de test para recibirlo y
+  usarlo en vez de `requests` a secas, sin tocar ninguna aserción ni
+  ninguna lógica -- el fixture no fija ningún header por defecto, así que
+  el `Cookie` de autenticación que algunos tests mandan a propósito (o
+  dejan afuera, a propósito, para probar el 403) sigue viajando exactamente
+  igual que antes. Verificado corriendo la suite completa (32 tests) tres
+  veces seguidas antes de commitear, con `mypy` y `pyflakes` limpios sobre
+  la carpeta.
 
 ```bash
 cd ReqResTest && python3 -m pytest -v

@@ -43,7 +43,9 @@ SCHEMA_ITEM_LISTA = {
 }
 
 
-def crear_reserva(totalprice: int | float, additionalneeds: str | None = None) -> requests.Response:
+def crear_reserva(
+    session: requests.Session, totalprice: int | float, additionalneeds: str | None = None
+) -> requests.Response:
     reserva = {
         "firstname": "Schema",
         "lastname": "Contract",
@@ -53,39 +55,41 @@ def crear_reserva(totalprice: int | float, additionalneeds: str | None = None) -
     }
     if additionalneeds is not None:
         reserva["additionalneeds"] = additionalneeds
-    respuesta = requests.post(f"{BASE_URL}/booking", json=reserva)
+    respuesta = session.post(f"{BASE_URL}/booking", json=reserva)
     assert respuesta.status_code == 200
     return respuesta
 
 
-def test_reserva_creada_cumple_el_contrato(reservas_creadas: list[int]) -> None:
-    respuesta = crear_reserva(totalprice=150, additionalneeds="Breakfast")
+def test_reserva_creada_cumple_el_contrato(session: requests.Session, reservas_creadas: list[int]) -> None:
+    respuesta = crear_reserva(session, totalprice=150, additionalneeds="Breakfast")
     jsonschema.validate(respuesta.json(), SCHEMA_RESERVA_CREADA)
     reservas_creadas.append(respuesta.json()["bookingid"])
 
 
-def test_reserva_creada_sin_additionalneeds_tambien_cumple_el_contrato(reservas_creadas: list[int]) -> None:
+def test_reserva_creada_sin_additionalneeds_tambien_cumple_el_contrato(
+    session: requests.Session, reservas_creadas: list[int]
+) -> None:
     # additionalneeds no es obligatorio en el booking enviado, y la respuesta
     # lo omite directamente en vez de devolverlo como "" o null. El esquema
     # tiene que validar igual sin que el campo esté presente.
-    respuesta = crear_reserva(totalprice=150)
+    respuesta = crear_reserva(session, totalprice=150)
     assert "additionalneeds" not in respuesta.json()["booking"]
     jsonschema.validate(respuesta.json(), SCHEMA_RESERVA_CREADA)
     reservas_creadas.append(respuesta.json()["bookingid"])
 
 
-def test_reserva_individual_cumple_el_contrato(reservas_creadas: list[int]) -> None:
-    respuesta_creacion = crear_reserva(totalprice=200)
+def test_reserva_individual_cumple_el_contrato(session: requests.Session, reservas_creadas: list[int]) -> None:
+    respuesta_creacion = crear_reserva(session, totalprice=200)
     booking_id = respuesta_creacion.json()["bookingid"]
     reservas_creadas.append(booking_id)
 
-    respuesta = requests.get(f"{BASE_URL}/booking/{booking_id}")
+    respuesta = session.get(f"{BASE_URL}/booking/{booking_id}")
     assert respuesta.status_code == 200
     jsonschema.validate(respuesta.json(), SCHEMA_RESERVA)
 
 
-def test_lista_de_reservas_cumple_el_contrato() -> None:
-    respuesta = requests.get(f"{BASE_URL}/booking")
+def test_lista_de_reservas_cumple_el_contrato(session: requests.Session) -> None:
+    respuesta = session.get(f"{BASE_URL}/booking")
     assert respuesta.status_code == 200
     datos = respuesta.json()
     assert len(datos) > 0
@@ -93,13 +97,15 @@ def test_lista_de_reservas_cumple_el_contrato() -> None:
         jsonschema.validate(item, SCHEMA_ITEM_LISTA)
 
 
-def test_totalprice_enviado_como_float_se_trunca_a_entero_no_se_redondea(reservas_creadas: list[int]) -> None:
+def test_totalprice_enviado_como_float_se_trunca_a_entero_no_se_redondea(
+    session: requests.Session, reservas_creadas: list[int]
+) -> None:
     # El esquema exige "integer" para totalprice, y la API lo cumple incluso
     # mandando un float: pero no redondeando, sino truncando hacia abajo.
     # 111.9 vuelve como 111, no como 112 ni como el 111.9 original. Un test
     # que solo chequeara el tipo del resultado (int) no detectaría que el
     # valor en sí se perdió.
-    respuesta = crear_reserva(totalprice=111.9)
+    respuesta = crear_reserva(session, totalprice=111.9)
     datos = respuesta.json()
     jsonschema.validate(datos, SCHEMA_RESERVA_CREADA)
     assert datos["booking"]["totalprice"] == 111
