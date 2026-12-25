@@ -48,7 +48,6 @@ def test_obtener_token() -> None:
 def test_usar_token(token: str) -> None:
     assert isinstance(token, str)
     assert len(token) > 0
-    print(f"Token recibido: {token}")
 
 
 def test_obtener_reservas(token: str) -> None:

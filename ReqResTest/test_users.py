@@ -1,5 +1,3 @@
-from typing import Any
-
 import requests
 import pytest
 from config import BASE_URL
@@ -17,12 +15,10 @@ def test_obtener_token(headers: dict[str, str]) -> None:
     assert respuesta.status_code == 200
     datos = respuesta.json()
     assert "token" in datos
-    print(f"Token recibido: {datos['token']}")
 
-def test_usar_token(obtener_token: Any) -> None:
+def test_usar_token(obtener_token: str) -> None:
     assert isinstance(obtener_token, str)
     assert len(obtener_token) > 0
-    print(f"Token recibido: {obtener_token}")
 
 @pytest.mark.parametrize(
     "credenciales",

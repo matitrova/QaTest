@@ -4149,6 +4149,31 @@ en vez de pasar desapercibida. `test_jqueryui_menu.py` (7 tests) corrió dos vec
 seguidas en verde, y `mypy --ignore-missing-imports --disallow-untyped-defs .`
 corre limpio en las nueve carpetas.
 
+**Tres `print()` de debug sueltos y un `Any` que tapaba el tipo real de una
+fixture.** Pool de las cuatro fuentes confirmado agotado una vez más (73
+páginas de the-internet.herokuapp.com, 29 de uitestingplayground.com,
+SauceDemo y ReqRes/Restful Booker, todas ya cubiertas), así que el repaso del
+día fue sobre el código existente de las dos suites de API con autenticación
+por token. `ReqResTest/test_users.py` tenía dos `print(f"Token recibido:
+...")` en `test_obtener_token` y `test_usar_token` -- no son asserts, no
+aportan nada a la corrida ni al reporte de CI, solo quedaron de cuando se
+escribieron esos tests a mano. `RestfulBookerTest/test_bookings.py` tenía el
+mismo `print()` suelto en su propio `test_usar_token`. Los tres se borraron.
+
+De paso, `test_usar_token(obtener_token: Any)` en `ReqResTest/test_users.py`
+tipaba el parámetro como `Any` pese a que la fixture `obtener_token` de
+`conftest.py` declara su retorno como `str` -- el `--disallow-untyped-defs`
+que exige la integración continua no lo detecta, porque `Any` sigue siendo
+una anotación válida: exige que *haya* un tipo, no que sea el correcto. Se
+cambió a `obtener_token: str`, el mismo tipo que ya usa el `token: str`
+equivalente en `RestfulBookerTest/test_bookings.py`, y se borró el `from
+typing import Any` que quedó sin otro uso en el archivo. Ningún assert
+cambió. Se corrieron `test_users.py` (15 tests) y la suite completa de ReqRes
+(36 tests) dos veces seguidas, más `test_bookings.py` (11 tests) de Restful
+Booker dos veces seguidas: mismos resultados en los tres casos. `mypy
+--ignore-missing-imports --disallow-untyped-defs .` y `pyflakes .` sobre
+ambas carpetas, limpios.
+
 ## Instalación
 
 ```bash
