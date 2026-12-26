@@ -4194,6 +4194,36 @@ Booker dos veces seguidas: mismos resultados en los tres casos. `mypy
 --ignore-missing-imports --disallow-untyped-defs .` y `pyflakes .` sobre
 ambas carpetas, limpios.
 
+**`DesafiosPlaywright/conftest.py`: la fixture de `test_upload.py`, un archivo de un
+solo test que ninguna entrada anterior había migrado ni descartado por nombre.** Pool
+de las cuatro fuentes agotado otra vez (repaso completo contra las 76 páginas de
+the-internet.herokuapp.com, uitestingplayground.com, SauceDemo y ReqRes/Restful
+Booker, sin ningún caso nuevo), así que esta entrada volvió a repasar el árbol de
+`DesafiosPlaywright` buscando un archivo que no apareciera en ninguna de las listas
+de exclusión ya documentadas (`accessibility_issues`, `status_codes`,
+`subdirectories`, `dynamic_content`, `dynamic_loading`, `disappearing_elements`,
+`notification_message`, `redirector`, `geolocation`, `locale`, `chat`, `websocket`,
+`secure_file_download`, `typos`, `basic_auth`, `digest_auth`,
+`browser_permissions`) ni en la de archivos ya migrados. `test_upload.py` no estaba
+en ninguna de las dos: su único test repetía, sin ninguna excepción, el mismo
+`upload_page = UploadPage(page)` + `page.goto(f"{BASE_URL}/upload")` antes de operar
+-- el mismo patrón simple ya migrado en `forgot_password_page` y `entry_ad_page`.
+
+Se sumó la fixture `upload_page` a `conftest.py`, en su lugar alfabético entre
+`two_factor_page` y `virtual_list_page`, y se migró el único test del archivo, que
+ahora la recibe como parámetro en vez de instanciar el Page Object a mano. Ningún
+locator ni ninguna aserción cambió.
+
+El test de `test_upload.py` se corrió tres veces seguidas en verde (contra un
+`conftest.py` local con `browser_type_launch_args` apuntando a
+`/opt/pw-browsers/chromium`, el mismo mecanismo ya documentado en entradas
+anteriores, borrado antes de este commit), y después la carpeta completa (474
+tests): 471 en verde, con las mismas 3 fallas de siempre y ya documentadas en este
+mismo README (`digest_auth` x2 contra el sustituto de Chromium de este sandbox, y
+el permiso de `clipboard-read` que Chromium cambió) -- ninguna nueva, ninguna en
+`test_upload.py`. `mypy --ignore-missing-imports --disallow-untyped-defs .` y
+`pyflakes .` sobre toda la carpeta, limpios.
+
 ## Instalación
 
 ```bash

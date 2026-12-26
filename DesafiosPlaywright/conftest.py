@@ -57,6 +57,7 @@ from TablesPage import TablesPage
 from TinyMcePage import TinyMcePage
 from ToastsPage import ToastsPage
 from TwoFactorLoginPage import TwoFactorLoginPage
+from UploadPage import UploadPage
 from VirtualListPage import VirtualListPage
 from WindowsPage import WindowsPage
 
@@ -415,6 +416,12 @@ def toasts_page(page: Page) -> ToastsPage:
 def two_factor_page(page: Page) -> TwoFactorLoginPage:
     page.goto(f"{BASE_URL}/two_factor")
     return TwoFactorLoginPage(page)
+
+
+@pytest.fixture
+def upload_page(page: Page) -> UploadPage:
+    page.goto(f"{BASE_URL}/upload")
+    return UploadPage(page)
 
 
 @pytest.fixture
