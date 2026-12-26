@@ -4224,6 +4224,39 @@ el permiso de `clipboard-read` que Chromium cambió) -- ninguna nueva, ninguna e
 `test_upload.py`. `mypy --ignore-missing-imports --disallow-untyped-defs .` y
 `pyflakes .` sobre toda la carpeta, limpios.
 
+**`DesafiosPlaywright/conftest.py`: la fixture de `test_javascript_error.py`, para el
+único de sus cuatro tests que no necesita un listener puesto antes de navegar.** Pool
+de las cuatro fuentes agotado otra vez (repaso completo contra las 76 páginas de
+the-internet.herokuapp.com, uitestingplayground.com, SauceDemo y ReqRes/Restful
+Booker, sin ningún caso nuevo), así que esta entrada volvió a repasar `DesafiosPlaywright`
+buscando un archivo fuera de la lista de exclusión ya documentada y de los ya
+migrados. `test_javascript_error.py` tiene cuatro tests: los primeros tres registran
+`page.on("pageerror", ...)` o `page.on("console", ...)` *antes* de `page.goto()` a
+propósito -- el error del propio `<body onload>` de la página se dispara dentro del
+evento "load" que `goto()` ya espera, así que un listener puesto después de ese punto
+lo pierde, el mismo motivo documentado en `test_network_console.py` y en el único test
+que `test_dynamic_table.py` había dejado afuera de su propia fixture. Solo el cuarto
+test, `test_el_error_del_onload_no_impide_que_el_contenido_se_vea`, no registra ningún
+listener: repetía, sin ninguna excepción, el mismo `JavascriptErrorPage(page)` +
+`page.goto(f"{BASE_URL}/javascript_error")` que ya migraron `upload_page` y
+`entry_ad_page`.
+
+Se sumó la fixture `javascript_error_page` a `conftest.py`, en su lugar alfabético
+entre `inputs_page` y `key_presses_page`, y se migró ese único test, que ahora la
+recibe como parámetro en vez de instanciar el Page Object y navegar a mano. Los otros
+tres tests del archivo quedan exactamente igual, por el mismo motivo que los excluye
+de la fixture. Ningún locator ni ninguna aserción cambió.
+
+Los 4 tests de `test_javascript_error.py` se corrieron tres veces seguidas en verde
+(contra el mismo `conftest.py` local con `browser_type_launch_args` apuntando a
+`/opt/pw-browsers/chromium`, documentado en entradas anteriores, borrado antes de
+este commit), y después la carpeta completa (474 tests): 471 en verde, con las
+mismas 3 fallas de siempre y ya documentadas en este mismo README (`digest_auth` x2
+contra el sustituto de Chromium de este sandbox, y el permiso de `clipboard-read`
+que Chromium cambió) -- ninguna nueva, ninguna en `test_javascript_error.py`. `mypy
+--ignore-missing-imports --disallow-untyped-defs .` y `pyflakes .` sobre toda la
+carpeta, limpios.
+
 ## Instalación
 
 ```bash

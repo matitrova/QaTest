@@ -33,6 +33,7 @@ from HoversPage import HoversPage
 from InfiniteScrollPage import InfiniteScrollPage
 from InputsPage import InputsPage
 from JavascriptAlertsPage import JavascriptAlertsPage
+from JavascriptErrorPage import JavascriptErrorPage
 from JqueryUiMenuPage import JqueryUiMenuPage
 from KeyPressesPage import KeyPressesPage
 from LargeDomPage import LargeDomPage
@@ -261,6 +262,12 @@ def infinite_scroll_page(page: Page) -> InfiniteScrollPage:
 def inputs_page(page: Page) -> InputsPage:
     page.goto(f"{BASE_URL}/inputs")
     return InputsPage(page)
+
+
+@pytest.fixture
+def javascript_error_page(page: Page) -> JavascriptErrorPage:
+    page.goto(f"{BASE_URL}/javascript_error")
+    return JavascriptErrorPage(page)
 
 
 @pytest.fixture

@@ -62,14 +62,12 @@ def test_la_excepcion_no_llega_como_mensaje_de_consola(page: Page) -> None:
     assert mensajes_consola == []
 
 
-def test_el_error_del_onload_no_impide_que_el_contenido_se_vea(page: Page) -> None:
+def test_el_error_del_onload_no_impide_que_el_contenido_se_vea(
+    page: Page, javascript_error_page: JavascriptErrorPage
+) -> None:
     # La excepción interrumpe el resto de la función loadError(), pero no
     # el renderizado del documento en sí -- el <body> ya estaba armado por
     # el HTML antes de que el navegador dispare onload. El párrafo se ve
     # igual de bien que si la página no tuviera ningún error.
-    javascript_error_page = JavascriptErrorPage(page)
-
-    page.goto(f"{BASE_URL}/javascript_error")
-
     assert page.title() == "Page with JavaScript errors on load"
     assert "error in the onload event" in javascript_error_page.parrafo.inner_text()
