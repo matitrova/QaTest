@@ -48,21 +48,23 @@ SCHEMA_USUARIO_CREADO = {
 }
 
 
-def test_usuario_individual_cumple_el_contrato(headers: dict[str, str]) -> None:
-    respuesta = requests.get(f"{BASE_URL}/api/users/2", headers=headers)
+def test_usuario_individual_cumple_el_contrato(session: requests.Session, headers: dict[str, str]) -> None:
+    respuesta = session.get(f"{BASE_URL}/api/users/2", headers=headers)
     assert respuesta.status_code == 200
     jsonschema.validate(respuesta.json(), SCHEMA_USUARIO_INDIVIDUAL)
 
 
-def test_lista_de_usuarios_cumple_el_contrato(headers: dict[str, str]) -> None:
-    respuesta = requests.get(f"{BASE_URL}/api/users?page=1", headers=headers)
+def test_lista_de_usuarios_cumple_el_contrato(session: requests.Session, headers: dict[str, str]) -> None:
+    respuesta = session.get(f"{BASE_URL}/api/users?page=1", headers=headers)
     assert respuesta.status_code == 200
     jsonschema.validate(respuesta.json(), SCHEMA_LISTA_USUARIOS)
 
 
-def test_usuario_creado_cumple_su_propio_contrato_no_el_del_get(headers: dict[str, str]) -> None:
+def test_usuario_creado_cumple_su_propio_contrato_no_el_del_get(
+    session: requests.Session, headers: dict[str, str]
+) -> None:
     nuevo_usuario = {"name": "morpheus", "job": "leader"}
-    respuesta = requests.post(f"{BASE_URL}/api/users", json=nuevo_usuario, headers=headers)
+    respuesta = session.post(f"{BASE_URL}/api/users", json=nuevo_usuario, headers=headers)
     assert respuesta.status_code == 201
     jsonschema.validate(respuesta.json(), SCHEMA_USUARIO_CREADO)
 

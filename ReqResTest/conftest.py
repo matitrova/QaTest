@@ -1,15 +1,28 @@
-import requests
+from typing import Iterator
+
 import pytest
+import requests
 from config import BASE_URL
 
+
 @pytest.fixture
-def obtener_token(headers: dict[str, str]) -> str:
+def session() -> Iterator[requests.Session]:
+    # Mismo fixture que ApiTest/conftest.py y RestfulBookerTest/conftest.py:
+    # evita que cada request de la suite abra su propia conexión TCP nueva
+    # contra la misma API. Con requests.Session() de por medio se reusa la
+    # conexión keep-alive entre llamadas.
+    with requests.Session() as sesion:
+        yield sesion
+
+
+@pytest.fixture
+def obtener_token(session: requests.Session, headers: dict[str, str]) -> str:
     credenciales = {
         "email": "eve.holt@reqres.in",
         "password": "cityslicka"
     }
 
-    respuesta = requests.post(
+    respuesta = session.post(
         f"{BASE_URL}/api/login",
         json=credenciales,
         headers=headers

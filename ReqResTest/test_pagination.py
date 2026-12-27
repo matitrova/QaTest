@@ -4,8 +4,8 @@ import requests
 from config import BASE_URL
 
 
-def test_pagina_1_trae_los_primeros_seis(headers: dict[str, str]) -> None:
-    respuesta = requests.get(f"{BASE_URL}/api/users?page=1", headers=headers)
+def test_pagina_1_trae_los_primeros_seis(session: requests.Session, headers: dict[str, str]) -> None:
+    respuesta = session.get(f"{BASE_URL}/api/users?page=1", headers=headers)
     assert respuesta.status_code == 200
     datos = respuesta.json()
 
@@ -16,11 +16,11 @@ def test_pagina_1_trae_los_primeros_seis(headers: dict[str, str]) -> None:
     assert [usuario["id"] for usuario in datos["data"]] == [1, 2, 3, 4, 5, 6]
 
 
-def test_pagina_2_no_repite_usuarios_de_la_1(headers: dict[str, str]) -> None:
-    ids_pagina_1 = requests.get(f"{BASE_URL}/api/users?page=1", headers=headers).json()
+def test_pagina_2_no_repite_usuarios_de_la_1(session: requests.Session, headers: dict[str, str]) -> None:
+    ids_pagina_1 = session.get(f"{BASE_URL}/api/users?page=1", headers=headers).json()
     ids_pagina_1 = {usuario["id"] for usuario in ids_pagina_1["data"]}
 
-    respuesta = requests.get(f"{BASE_URL}/api/users?page=2", headers=headers)
+    respuesta = session.get(f"{BASE_URL}/api/users?page=2", headers=headers)
     assert respuesta.status_code == 200
     datos = respuesta.json()
     ids_pagina_2 = {usuario["id"] for usuario in datos["data"]}
@@ -31,9 +31,9 @@ def test_pagina_2_no_repite_usuarios_de_la_1(headers: dict[str, str]) -> None:
     assert ids_pagina_1 | ids_pagina_2 == set(range(1, datos["total"] + 1))
 
 
-def test_sin_parametro_page_devuelve_la_primera_pagina(headers: dict[str, str]) -> None:
+def test_sin_parametro_page_devuelve_la_primera_pagina(session: requests.Session, headers: dict[str, str]) -> None:
     # El endpoint no exige "page": sin él, se comporta igual que page=1.
-    respuesta = requests.get(f"{BASE_URL}/api/users", headers=headers)
+    respuesta = session.get(f"{BASE_URL}/api/users", headers=headers)
     assert respuesta.status_code == 200
     datos = respuesta.json()
 
@@ -41,8 +41,10 @@ def test_sin_parametro_page_devuelve_la_primera_pagina(headers: dict[str, str]) 
     assert [usuario["id"] for usuario in datos["data"]] == [1, 2, 3, 4, 5, 6]
 
 
-def test_per_page_cambia_el_tamano_y_recalcula_total_pages(headers: dict[str, str]) -> None:
-    respuesta = requests.get(f"{BASE_URL}/api/users?per_page=3", headers=headers)
+def test_per_page_cambia_el_tamano_y_recalcula_total_pages(
+    session: requests.Session, headers: dict[str, str]
+) -> None:
+    respuesta = session.get(f"{BASE_URL}/api/users?per_page=3", headers=headers)
     assert respuesta.status_code == 200
     datos = respuesta.json()
 
@@ -53,12 +55,14 @@ def test_per_page_cambia_el_tamano_y_recalcula_total_pages(headers: dict[str, st
     assert datos["total_pages"] == math.ceil(datos["total"] / datos["per_page"])
 
 
-def test_pagina_fuera_de_rango_devuelve_200_con_lista_vacia(headers: dict[str, str]) -> None:
+def test_pagina_fuera_de_rango_devuelve_200_con_lista_vacia(
+    session: requests.Session, headers: dict[str, str]
+) -> None:
     # No es un 404: ReqRes responde 200 igual, con el número de página
     # que se pidió reflejado en el cuerpo aunque no exista, y "data"
     # vacío en vez de un error. Un test que solo mirara el status code
     # daría esto por una página más, cuando en realidad no hay datos.
-    respuesta = requests.get(f"{BASE_URL}/api/users?page=999", headers=headers)
+    respuesta = session.get(f"{BASE_URL}/api/users?page=999", headers=headers)
     assert respuesta.status_code == 200
     datos = respuesta.json()
 

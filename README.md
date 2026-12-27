@@ -4298,6 +4298,48 @@ flakiness ya documentada de `test_advanced_iframes.py` compitiendo por
 `mypy --ignore-missing-imports --disallow-untyped-defs .` y `pyflakes .` sobre toda
 la carpeta, limpios.
 
+**`ReqResTest`: fixture `session` (`requests.Session`), mismo patrón que `ApiTest`
+y `RestfulBookerTest`.** Pool de las cuatro fuentes agotado otra vez, y repasado
+`DesafiosPlaywright` completo sin encontrar ningún archivo fuera de la lista de
+exclusión documentada ni de los ya migrados. De las tres suites de API, ReqRes era
+la única que seguía llamando a `requests.get/post/put/patch/delete` suelto en cada
+request -- el mismo problema que ya se había resuelto en `ApiTest` y, hace dos
+entradas, en `RestfulBookerTest` -- abriendo una conexión TCP nueva por request en
+vez de reusar una conexión keep-alive contra la misma API.
+
+Se sumó la fixture `session` a `conftest.py`, igual a las otras dos suites, y se
+migraron las 23 funciones de test de los seis archivos (`test_api_key.py`,
+`test_colors.py`, `test_contrato_schema.py`, `test_delay.py`,
+`test_pagination.py`, `test_users.py`) más la fixture `obtener_token` del propio
+`conftest.py`, para recibir y usar el fixture en vez de llamar al módulo
+`requests` directo. Ningún locator, assertion ni header por defecto cambió: la
+fixture `headers` (el `x-api-key`) sigue viajando igual que antes.
+
+Verificando con tres corridas seguidas apareció un hallazgo real, no causado por
+esta migración: `test_delay_devuelve_los_mismos_datos_que_sin_delay` comparaba el
+cuerpo completo de dos respuestas esperando igualdad exacta, pero el campo
+`"support"` (un bloque de promoción) rota al azar entre pedidos -- confirmado
+contra el sitio real con `curl` puro, sin ninguna sesión de por medio, pidiendo la
+misma URL seis veces seguidas y viendo cambiar la url/texto de ese campo en una de
+ellas. No tiene ninguna relación con el parámetro `?delay`, así que comparar el
+cuerpo completo incluyéndolo hacía flaky este test en una fracción real de
+corridas. Se lo corrigió para descartar `"support"` de los dos lados antes de
+comparar el resto, y confirmar aparte que sigue teniendo la forma esperada
+(`url` con el prefijo conocido, `text` no vacío).
+
+La corrida inmediatamente después de ese fix dio las 36 funciones en verde.
+Corridas siguientes de la suite completa, y de pruebas sueltas repetidas durante
+esta misma verificación, empezaron a fallar con 429 y
+`"error":"rate_limit_exceeded"` -- la propia API confirma en el cuerpo el límite
+real de 250 requests/día de la x-api-key de demo (la misma que ya documenta
+`test_api_key.py`), agotado por la suma de corridas repetidas de esta
+verificación más los `curl` sueltos para confirmar lo de `"support"`, no por
+ningún defecto del código: los headers de la respuesta 429
+(`x-ratelimit-remaining: 0`, `resets_at` a la medianoche UTC) lo confirman como
+cupo diario, no como error propio. `mypy --ignore-missing-imports
+--disallow-untyped-defs .` y `pyflakes .` sobre la carpeta, limpios antes y
+después del fix.
+
 ## Instalación
 
 ```bash
