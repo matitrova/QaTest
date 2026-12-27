@@ -60,6 +60,7 @@ from ToastsPage import ToastsPage
 from TwoFactorLoginPage import TwoFactorLoginPage
 from UploadPage import UploadPage
 from VirtualListPage import VirtualListPage
+from VisualDifferencesPage import VisualDifferencesPage
 from WindowsPage import WindowsPage
 
 
@@ -435,6 +436,12 @@ def upload_page(page: Page) -> UploadPage:
 def virtual_list_page(page: Page) -> VirtualListPage:
     page.goto(f"{BASE_URL}/virtual_list")
     return VirtualListPage(page)
+
+
+@pytest.fixture
+def visual_differences_page(page: Page) -> VisualDifferencesPage:
+    page.goto(f"{BASE_URL}/visual_diff")
+    return VisualDifferencesPage(page)
 
 
 @pytest.fixture

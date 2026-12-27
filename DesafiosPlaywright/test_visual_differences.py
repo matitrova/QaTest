@@ -8,10 +8,9 @@ TITULO_BASE = "Sign up for our newsletter"
 COLOR_BASE = "#043423"
 
 
-def test_la_tarjeta_base_no_tiene_ningun_cambio_activado(page: Page) -> None:
-    visual_differences_page = VisualDifferencesPage(page)
-    page.goto(f"{BASE_URL}/visual_diff")
-
+def test_la_tarjeta_base_no_tiene_ningun_cambio_activado(
+    visual_differences_page: VisualDifferencesPage,
+) -> None:
     assert visual_differences_page.texto_titulo() == TITULO_BASE
     assert visual_differences_page.logo_es_visible()
     assert visual_differences_page.estilo_de_la_tarjeta() is None

@@ -4257,6 +4257,47 @@ que Chromium cambió) -- ninguna nueva, ninguna en `test_javascript_error.py`. `
 --ignore-missing-imports --disallow-untyped-defs .` y `pyflakes .` sobre toda la
 carpeta, limpios.
 
+**`DesafiosPlaywright/conftest.py`: la fixture de `test_visual_differences.py`, para
+el único de sus siete tests que no depende de un query param distinto por caso.**
+Pool de las cuatro fuentes agotado otra vez (repaso completo contra las 76 páginas
+de the-internet.herokuapp.com, uitestingplayground.com, SauceDemo y ReqRes/Restful
+Booker, sin ningún caso nuevo), así que esta entrada volvió a repasar
+`DesafiosPlaywright` buscando un archivo fuera de la lista de exclusión ya
+documentada (`accessibility_issues`, `status_codes`, `subdirectories`,
+`dynamic_content`, `dynamic_loading`, `disappearing_elements`,
+`notification_message`, `redirector`, `geolocation`, `locale`, `chat`, `websocket`,
+`secure_file_download`, `typos`, `basic_auth`, `digest_auth`, `browser_permissions`)
+y de los ya migrados. `test_visual_differences.py` tiene siete tests: seis navegan a
+`/visual_diff` con un query param distinto en cada uno (`shift`, `color`, `font`,
+`hide_logo`, `typo`, cada uno parametrizado o no según el caso) para activar un
+cambio visual puntual de la tarjeta -- el mismo motivo real que ya excluyó a
+`dynamic_loading` (rutas `/1` y `/2` distintas) y a `live_updates` (`count` e
+`interval` distintos por test), no una omisión. Solo el primero,
+`test_la_tarjeta_base_no_tiene_ningun_cambio_activado`, navega a la URL base sin
+ningún parámetro, para confirmar que la tarjeta arranca sin ningún cambio activado:
+repetía, sin ninguna variación, el mismo `VisualDifferencesPage(page)` +
+`page.goto(f"{BASE_URL}/visual_diff")` que ya migraron `upload_page`,
+`entry_ad_page` y el único test de `javascript_error_page`.
+
+Se sumó la fixture `visual_differences_page` a `conftest.py`, en su lugar
+alfabético entre `virtual_list_page` y `windows_page`, y se migró ese único test,
+que ahora la recibe como parámetro en vez de instanciar el Page Object y navegar a
+mano. Los otros seis tests del archivo quedan exactamente igual, por el mismo
+motivo que los excluye de la fixture. Ningún locator ni ninguna aserción cambió.
+
+El test migrado se corrió tres veces seguidas en verde, solo (contra un
+`conftest.py` local con `browser_type_launch_args` apuntando a
+`/opt/pw-browsers/chromium`, el mismo mecanismo ya documentado en entradas
+anteriores, borrado antes de este commit), y después `test_visual_differences.py`
+completo (16 tests, con los seis parametrizados): también en verde. La carpeta
+completa (474 tests) dio 470 en verde con 4 fallas -- las mismas 3 de siempre y ya
+documentadas en este README (`digest_auth` x2 contra el sustituto de Chromium de
+este sandbox, y el permiso de `clipboard-read` que Chromium cambió) más la
+flakiness ya documentada de `test_advanced_iframes.py` compitiendo por
+`#message-log` bajo carga -- ninguna nueva, ninguna en `test_visual_differences.py`.
+`mypy --ignore-missing-imports --disallow-untyped-defs .` y `pyflakes .` sobre toda
+la carpeta, limpios.
+
 ## Instalación
 
 ```bash
