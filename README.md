@@ -4340,6 +4340,42 @@ cupo diario, no como error propio. `mypy --ignore-missing-imports
 --disallow-untyped-defs .` y `pyflakes .` sobre la carpeta, limpios antes y
 después del fix.
 
+**`shared/api_fixtures.py`: la fixture `session` de `ApiTest`, `RestfulBookerTest`
+y `ReqResTest`, antes triplicada, ahora en un solo lugar.** Pool de las cuatro
+fuentes agotado otra vez (repasados los 76 ejemplos de the-internet.herokuapp.com
+uno por uno contra el árbol de `DesafiosPlaywright`, sin ningún nombre afuera;
+`uitestingplayground.com` no respondió hoy -- el `curl` del dominio real corta con
+un error de certificado TLS en vez de servir ninguna página, el mismo síntoma que
+ya quedó anotado en la entrada de `forgot_password` como sitio caído o migrado, no
+como bloqueo de este sandbox; SauceDemo y ReqRes/Restful Booker, cubiertos). Las
+tres entradas anteriores habían migrado `ApiTest`, `RestfulBookerTest` y
+`ReqResTest`, cada una por separado, al mismo fixture `session` de
+`requests.Session()` -- las tres copias quedaron con el cuerpo idéntico
+(`with requests.Session() as sesion: yield sesion`), el mismo problema que ya
+había resuelto `shared/base_page.py` para las tres suites de UI (`DesafiosPlaywright`,
+`UiTestingPlaygroundTest`, `TestX`) hace varias entradas.
+
+Se creó `shared/api_fixtures.py` con esa única definición, y los tres `conftest.py`
+ahora la reexportan con `importlib.util.spec_from_file_location` apuntando a
+`Path(__file__).resolve().parent.parent / "shared" / "api_fixtures.py"` -- el mismo
+mecanismo, carácter por carácter, que ya usan `DesafiosPlaywright/base_page.py`,
+`UiTestingPlaygroundTest/base_page.py` y `TestX/base_page.py` para reexportar
+`BasePage`. Hace falta por el mismo motivo que ahí: cada suite corre con su propia
+carpeta en `sys.path` (ver `.github/workflows/tests.yml`), no son un paquete común,
+así que un `from shared.api_fixtures import session` directo no resolvería. En
+`ReqResTest/conftest.py` el import de `Iterator` quedó sin otro uso tras sacar la
+definición local del fixture y se borró; en `ApiTest/conftest.py` y
+`RestfulBookerTest/conftest.py` no hizo falta tocar ningún otro import. Ningún
+fixture que dependía de `session` (`token`, `reservas_creadas` en
+`RestfulBookerTest`; `obtener_token` en `ReqResTest`) cambió de firma ni de
+comportamiento: siguen recibiendo el mismo objeto `requests.Session`, ahora
+construido en un solo lugar.
+
+Las tres suites (`ApiTest` 83 tests, `RestfulBookerTest` 32, `ReqResTest` 36) se
+corrieron dos veces seguidas cada una, todas en verde, sin ningún 429 de la
+x-api-key de demo de ReqRes esta vez. `pyflakes` y `mypy --ignore-missing-imports
+--disallow-untyped-defs` sobre las nueve carpetas con código propio, limpios.
+
 ## Instalación
 
 ```bash
