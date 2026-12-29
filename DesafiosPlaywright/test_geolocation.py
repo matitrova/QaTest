@@ -17,8 +17,8 @@ def coordenadas_simuladas(request: pytest.FixtureRequest) -> tuple[float, float]
 
 @pytest.fixture
 def browser_context_args(
-    browser_context_args: dict, coordenadas_simuladas: tuple[float, float]
-) -> dict:
+    browser_context_args: dict[str, object], coordenadas_simuladas: tuple[float, float]
+) -> dict[str, object]:
     # navigator.geolocation.getCurrentPosition() pide permiso del navegador
     # y depende del GPS/red real de la máquina: sin mockearlo, el test
     # quedaría esperando un diálogo de permiso que headless nunca resuelve,

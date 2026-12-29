@@ -1,4 +1,5 @@
 import time
+from typing import Any
 
 import pytest
 import requests
@@ -98,7 +99,7 @@ IDS_CASOS_BLOQUEADOS = [
     "valores", CASOS_BLOQUEADOS_POR_EL_NAVEGADOR, ids=IDS_CASOS_BLOQUEADOS
 )
 def test_campo_invalido_el_navegador_bloquea_el_envio_sin_pegarle_al_servidor(
-    form_page: FormValidationPage, valores: dict
+    form_page: FormValidationPage, valores: dict[str, Any]
 ) -> None:
     pedidos_post = []
     form_page.page.on(

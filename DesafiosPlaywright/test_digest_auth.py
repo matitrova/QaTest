@@ -8,7 +8,7 @@ from DigestAuthPage import DigestAuthPage
 
 
 @pytest.fixture(scope="function")
-def browser_context_args(browser_context_args: dict) -> dict:
+def browser_context_args(browser_context_args: dict[str, object]) -> dict[str, object]:
     # Al igual que Basic Auth, las credenciales tienen que estar puestas en
     # el contexto ANTES de navegar: Chromium resuelve todo el intercambio de
     # Digest (nonce, realm, qop) por su cuenta, Playwright solo le pasa el

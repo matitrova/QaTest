@@ -4419,6 +4419,51 @@ entrada de `--disallow-untyped-defs`. `mypy --ignore-missing-imports
 --warn-unreachable .` corre limpio en las nueve carpetas, confirmado dos veces
 seguidas antes de este commit.
 
+**`mypy --disallow-any-generics`: los 12 casos que quedaron anotados en la entrada
+anterior, arreglados.** Pool de las cuatro fuentes confirmado agotado de nuevo: los
+76 ejemplos de the-internet.herokuapp.com siguen 1 a 1 en `DesafiosPlaywright`, los
+29 de `uitestingplayground.com` (hoy alcanzable por HTTP, a diferencia de las dos
+últimas veces) siguen 1 a 1 en `UiTestingPlaygroundTest`, y SauceDemo y
+ReqRes/Restful Booker no sumaron ningún endpoint nuevo. Los 12 casos eran todos
+`dict` o `tuple` sin sus parámetros de tipo (`[K, V]` / `[T, ...]`), repartidos en
+ocho archivos: seis fixtures `browser_context_args` que pisan la de
+`pytest-playwright` (`test_basic_auth.py`, `test_digest_auth.py`,
+`test_secure_file_download.py`, `test_geolocation.py` -- esta última también en el
+propio `coordenadas_simuladas`), dos parámetros `valores` de tests parametrizados
+(`test_form_validation.py`, `test_large_form.py`), cuatro firmas con el `tuple` de
+ocho strings de cada caso de `test_locale.py`, y el retorno de
+`GeolocationPage.error_crudo_de_get_current_position()` en
+`UiTestingPlaygroundTest`.
+
+Cada uno se tipó con el genérico más preciso que el propio código permite en vez de
+uno de relleno: `dict[str, object]` para los `browser_context_args`, que
+realmente mezclan valores de tipos distintos (`str`, `dict` anidado) entre los
+distintos tests que los pisan; `tuple[float, float]` ya estaba puesto a mano en
+`coordenadas_simuladas` y solo hacía falta repetirlo en la firma que lo recibe;
+`dict[str, str]` en `test_large_form.py`, porque sus dos casos (`CASOS_BLOQUEADOS`)
+solo tienen valores string; un alias `CasoDeLocale = tuple[str, str, str, str, str,
+str, str, str]` en `test_locale.py`, para no repetir un tuple de ocho elementos en
+las cuatro firmas que lo reciben; y `dict[str, Any]` -- el mismo patrón que ya usa
+`RestfulBookerTest/test_bookings.py` -- en los dos casos donde un tipo preciso no
+alcanzaba: `test_form_validation.py` desempaqueta `valores` con `**valores` contra
+`FormValidationPage.completar()`, que mezcla parámetros `str` y uno `bool`, así que
+cualquier unión de tipos concreta choca con mypy al desempaquetarla como kwargs; y
+`GeolocationPage.error_crudo_de_get_current_position()` arma su diccionario de
+retorno con ramas de forma distinta (`{ok, lat, lon}` contra `{ok, code, message}`)
+según si `getCurrentPosition()` resuelve o rechaza, así que tampoco hay un tipo de
+valor único y honesto para sus claves.
+
+Se agregó `--disallow-any-generics` al paso de `mypy` del job `lint`, que ahora
+corre con las siete banderas de la entrada anterior más esta octava sobre las
+nueve carpetas, confirmado limpio dos veces seguidas antes de este commit. De
+ahora en más, un `dict` o `tuple` sin sus parámetros de tipo rompe la integración
+continua igual que ya pasaba con una función sin anotar o una llamada sin tipar.
+Las dos suites de UI afectadas (`DesafiosPlaywright`, los siete archivos tocados;
+`UiTestingPlaygroundTest`, `test_geolocation.py`) se corrieron dos veces seguidas
+después del cambio, las dos en verde (60 tests y 5 tests respectivamente) -- es un
+cambio de anotaciones de tipo únicamente, ningún `.py` cambió de comportamiento en
+runtime.
+
 ## Instalación
 
 ```bash

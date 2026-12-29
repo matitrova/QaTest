@@ -1,3 +1,5 @@
+from typing import Any
+
 from base_page import BasePage
 from playwright.sync_api import Page
 
@@ -19,7 +21,7 @@ class GeolocationPage(BasePage):
         self.page.context.grant_permissions(["geolocation"])
         self.page.context.set_geolocation({"latitude": latitud, "longitude": longitud})
 
-    def error_crudo_de_get_current_position(self) -> dict:
+    def error_crudo_de_get_current_position(self) -> dict[str, Any]:
         # Llama a `getCurrentPosition()` directo por JS, sin pasar por el botón
         # ni por el texto que la página termina mostrando, para capturar el
         # `code`/`message` reales del `GeolocationPositionError` del navegador

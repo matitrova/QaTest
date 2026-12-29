@@ -10,7 +10,9 @@ from LocalePage import LocalePage
 #  idioma que debería detectar el servidor, saludo del servidor,
 #  zona horaria que debería mostrar el navegador,
 #  fecha/número/precio que Intl debería formatear en el navegador)
-CASOS_DE_LOCALE = [
+CasoDeLocale = tuple[str, str, str, str, str, str, str, str]
+
+CASOS_DE_LOCALE: list[CasoDeLocale] = [
     (
         "en-US",
         "UTC",
@@ -65,12 +67,12 @@ CASOS_DE_LOCALE = [
 
 
 @pytest.fixture(params=CASOS_DE_LOCALE, ids=[caso[0] for caso in CASOS_DE_LOCALE])
-def caso_de_locale(request: pytest.FixtureRequest) -> tuple:
+def caso_de_locale(request: pytest.FixtureRequest) -> CasoDeLocale:
     return request.param
 
 
 @pytest.fixture
-def pagina_con_locale(browser: Browser, caso_de_locale: tuple) -> Iterator[Page]:
+def pagina_con_locale(browser: Browser, caso_de_locale: CasoDeLocale) -> Iterator[Page]:
     # Esta suite arma su propio contexto por caso (en vez de pisar el
     # fixture "browser_context_args" de pytest-playwright, como hace
     # test_geolocation.py) porque solo DOS de los cuatro tests de este
@@ -87,7 +89,7 @@ def pagina_con_locale(browser: Browser, caso_de_locale: tuple) -> Iterator[Page]
 
 
 def test_el_saludo_del_servidor_sigue_el_accept_language_del_contexto(
-    pagina_con_locale: Page, caso_de_locale: tuple
+    pagina_con_locale: Page, caso_de_locale: CasoDeLocale
 ) -> None:
     _locale, _tz, idioma_esperado, saludo_esperado, *_resto = caso_de_locale
     locale_page = LocalePage(pagina_con_locale)
@@ -98,7 +100,7 @@ def test_el_saludo_del_servidor_sigue_el_accept_language_del_contexto(
 
 
 def test_el_navegador_formatea_fecha_numero_y_precio_con_su_locale_y_zona(
-    pagina_con_locale: Page, caso_de_locale: tuple
+    pagina_con_locale: Page, caso_de_locale: CasoDeLocale
 ) -> None:
     (
         locale,

@@ -14,7 +14,7 @@ from SecureFileDownloadPage import SecureFileDownloadPage
 
 
 @pytest.fixture(scope="function")
-def browser_context_args(browser_context_args: dict) -> dict:
+def browser_context_args(browser_context_args: dict[str, object]) -> dict[str, object]:
     # Mismo motivo que en test_basic_auth.py: las credenciales tienen que
     # estar puestas en el contexto antes de navegar, porque el diálogo de
     # Basic Auth es nativo del navegador y Playwright no puede responderlo

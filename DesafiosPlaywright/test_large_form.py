@@ -72,7 +72,7 @@ IDS_CASOS_BLOQUEADOS = ["email_sin_forma_de_email", "edad_por_encima_del_maximo"
 
 @pytest.mark.parametrize("valores", CASOS_BLOQUEADOS, ids=IDS_CASOS_BLOQUEADOS)
 def test_campo_invalido_bloquea_el_envio_sin_pegarle_al_servidor(
-    large_form_page: LargeFormPage, valores: dict
+    large_form_page: LargeFormPage, valores: dict[str, str]
 ) -> None:
     pedidos_post: list[str] = []
     large_form_page.page.on(

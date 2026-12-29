@@ -7,7 +7,7 @@ from BasicAuthPage import BasicAuthPage
 
 
 @pytest.fixture(scope="function")
-def browser_context_args(browser_context_args: dict) -> dict:
+def browser_context_args(browser_context_args: dict[str, object]) -> dict[str, object]:
     # HTTP Basic Auth es un diálogo nativo del navegador, no un dialog de JS:
     # no hay ningún "accept()" posible una vez que page.goto() ya disparó el
     # pedido, se queda esperando una interacción que Playwright no puede dar.
