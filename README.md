@@ -4376,6 +4376,49 @@ corrieron dos veces seguidas cada una, todas en verde, sin ningún 429 de la
 x-api-key de demo de ReqRes esta vez. `pyflakes` y `mypy --ignore-missing-imports
 --disallow-untyped-defs` sobre las nueve carpetas con código propio, limpios.
 
+**`mypy` más estricto en la integración continua: seis banderas nuevas, cero
+cambios de código.** Pool de las cuatro fuentes confirmado agotado una vez más,
+contra los sitios reales: the-internet.herokuapp.com tiene hoy 76 ejemplos en su
+propia portada (subieron 3 desde la última vez que se los contó, en la entrada de
+`shared/api_fixtures.py`) y los 76 siguen 1 a 1 en `DesafiosPlaywright`, repasados
+por nombre de archivo contra el HTML real de la home, sin ningún faltante ni
+ningún test de más; `uitestingplayground.com` devolvió esta vez un 503 al
+pedirlo (antes había sido un error de certificado TLS, misma imposibilidad de
+confirmarlo desde este sandbox contra el sitio real, causa distinta) pero
+`UiTestingPlaygroundTest` ya cubre, archivo por archivo, el mismo pool de 29
+casos documentado hace varias entradas; SauceDemo y ReqRes/Restful Booker,
+repasados contra sus propios test files, sin ningún endpoint nuevo.
+
+El job `lint` de `.github/workflows/tests.yml` venía corriendo `mypy
+--ignore-missing-imports --disallow-untyped-defs` desde la entrada de esa
+bandera. Esa combinación exige que toda función tenga algún tipo declarado, pero
+no mira más allá: una llamada sin tipar hecha desde una función que sí lo está,
+un `# type: ignore` que dejó de hacer falta, un `cast()` redundante o una rama
+que el propio mypy puede probar que nunca se ejecuta pasan todos en silencio. Se
+probaron seis banderas adicionales (`--disallow-untyped-calls`,
+`--check-untyped-defs`, `--disallow-untyped-decorators`, `--warn-redundant-casts`,
+`--warn-unused-ignores`, `--warn-unreachable`), corriendo `mypy` dos veces
+seguidas sobre las nueve carpetas con código propio (`DesafiosPlaywright`,
+`UiTestingPlaygroundTest`, `TestX`, `ApiTest`, `RestfulBookerTest`, `ReqResTest`,
+`practica/EjerciciosPython`, `practica/RepasoPlaywright`, `shared`): las nueve ya
+las cumplían sin necesitar ningún cambio de código, a diferencia de la entrada
+original de `--disallow-untyped-defs`, que sí había encontrado un parámetro sin
+anotar. (Se probó también `--disallow-any-generics`, que sí encontró 12 casos
+reales -- `dict` y `tuple` sin sus parámetros de tipo, en ocho archivos: siete de
+`DesafiosPlaywright` y uno de `UiTestingPlaygroundTest` -- pero arreglarlos no es
+un cambio chico de config como este, así que queda anotado acá para una entrada
+propia en vez de mezclarlo con esta.)
+
+Se agregaron las seis banderas al paso de `mypy` del job `lint`. De ahora en más,
+una llamada sin tipar a una función que sí lo está, un `type: ignore` de más o un
+`cast()` redundante rompen la integración continua en vez de pasar
+desapercibidos, igual que ya pasaba con una función entera sin anotar desde la
+entrada de `--disallow-untyped-defs`. `mypy --ignore-missing-imports
+--disallow-untyped-defs --disallow-untyped-calls --check-untyped-defs
+--disallow-untyped-decorators --warn-redundant-casts --warn-unused-ignores
+--warn-unreachable .` corre limpio en las nueve carpetas, confirmado dos veces
+seguidas antes de este commit.
+
 ## Instalación
 
 ```bash

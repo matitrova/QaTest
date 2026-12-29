@@ -70,6 +70,14 @@ jobs:
   # (ver el fix en test_jqueryui_menu.py), esta bandera no reporta nada nuevo hoy;
   # lo que hace es que un futuro test sin anotar ya no pase lint en silencio.
   #
+  # --disallow-untyped-calls, --check-untyped-defs, --disallow-untyped-decorators,
+  # --warn-redundant-casts, --warn-unused-ignores, --warn-unreachable: seis
+  # banderas que --disallow-untyped-defs no cubre por sí sola (una llamada sin
+  # tipar hecha desde una función sí tipada, un cast() o un type: ignore que
+  # dejó de hacer falta, una rama que mypy puede probar que nunca corre), ver
+  # README ("mejoras sobre lo existente") para el detalle de qué agregó cada
+  # una.
+  #
   # IspbossTest NO entra acá, por el mismo motivo que no entra en el trabajo de
   # arriba. postman/ tampoco: no es código Python.
   lint:
@@ -102,7 +110,10 @@ jobs:
 
       - name: mypy
         working-directory: ${{ matrix.dir }}
-        run: python -m mypy --ignore-missing-imports --disallow-untyped-defs .
+        run: >
+          python -m mypy --ignore-missing-imports --disallow-untyped-defs
+          --disallow-untyped-calls --check-untyped-defs --disallow-untyped-decorators
+          --warn-redundant-casts --warn-unused-ignores --warn-unreachable .
 
       - name: pyflakes
         working-directory: ${{ matrix.dir }}
