@@ -1,3 +1,5 @@
+from typing import cast
+
 from base_page import BasePage
 from playwright.sync_api import Locator, Page
 
@@ -28,9 +30,12 @@ class ShadowDomPage(BasePage):
         return self.parrafos_internos.nth(indice).text_content() or ""
 
     def tiene_shadow_root_abierto(self, indice: int) -> bool:
-        return self.hosts.nth(indice).evaluate("el => el.shadowRoot !== null")
+        return cast(bool, self.hosts.nth(indice).evaluate("el => el.shadowRoot !== null"))
 
     def nodo_proyectado_al_slot(self, indice: int) -> str:
-        return self.hosts.nth(indice).evaluate(
-            "el => el.shadowRoot.querySelector('slot').assignedNodes()[0].tagName"
+        return cast(
+            str,
+            self.hosts.nth(indice).evaluate(
+                "el => el.shadowRoot.querySelector('slot').assignedNodes()[0].tagName"
+            ),
         )

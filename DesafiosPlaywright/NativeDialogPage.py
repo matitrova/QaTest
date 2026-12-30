@@ -1,3 +1,5 @@
+from typing import cast
+
 from base_page import BasePage
 from playwright.sync_api import Locator, Page
 
@@ -36,4 +38,4 @@ class NativeDialogPage(BasePage):
         self.non_modal_close.click()
 
     def esta_abierto(self, dialogo: Locator) -> bool:
-        return dialogo.evaluate("el => el.open")
+        return cast(bool, dialogo.evaluate("el => el.open"))

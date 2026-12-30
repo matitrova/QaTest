@@ -84,6 +84,24 @@ jobs:
   # probó, en ocho archivos (ver README para el detalle de cada tipo
   # elegido).
   #
+  # --strict-equality, --warn-return-any: --strict-equality no encontró nada
+  # (ninguna comparación del repo mezcla tipos que no puedan ser iguales).
+  # --warn-return-any sí: encontró 60 casos reales, y de esos 32 no eran un
+  # `Any` genuino sino un punto ciego: `self.page` venía sin tipo en las tres
+  # suites de UI porque mypy no puede seguir el
+  # `importlib.util.spec_from_file_location` con el que `base_page.py`
+  # reexporta `BasePage` (`reveal_type(BasePage)` daba `Any`), así que
+  # cualquier método que devolviera `self.page.algo(...)` pasaba en silencio
+  # sin importar lo preciso que fuera su `-> tipo` declarado -- resuelto con
+  # un `base_page.pyi` al lado, sin tocar el `.py` real. Arreglar eso destapó
+  # además un bug real sin relación (un índice sobre `ViewportSize | None` sin
+  # chequear `None` antes, en `test_scroll_to_click.py`). Los 28 casos
+  # restantes sí eran `Any` genuino -- `evaluate()`/`eval_on_selector()`/
+  # `evaluate_all()` de Playwright o `response.json()` de `requests`, que
+  # devuelven Any por diseño (JS y JSON son dinámicos) -- resueltos con
+  # `cast()` al tipo que cada función ya declaraba. Ver README para el
+  # detalle de cada caso.
+  #
   # IspbossTest NO entra acá, por el mismo motivo que no entra en el trabajo de
   # arriba. postman/ tampoco: no es código Python.
   lint:
@@ -120,7 +138,7 @@ jobs:
           python -m mypy --ignore-missing-imports --disallow-untyped-defs
           --disallow-untyped-calls --check-untyped-defs --disallow-untyped-decorators
           --warn-redundant-casts --warn-unused-ignores --warn-unreachable
-          --disallow-any-generics .
+          --disallow-any-generics --strict-equality --warn-return-any .
 
       - name: pyflakes
         working-directory: ${{ matrix.dir }}

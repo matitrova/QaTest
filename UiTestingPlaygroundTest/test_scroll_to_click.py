@@ -15,7 +15,9 @@ def test_el_boton_fuera_del_viewport_se_clickea_sin_scroll_manual(
     # scrollear el elemento al viewport antes de intentar el click.
     caja = scroll_to_click_page.boton_1.bounding_box()
     assert caja is not None
-    assert caja["y"] > scroll_to_click_page.page.viewport_size["height"]
+    viewport = scroll_to_click_page.page.viewport_size
+    assert viewport is not None
+    assert caja["y"] > viewport["height"]
 
     scroll_to_click_page.boton_1.click(timeout=3000)
 

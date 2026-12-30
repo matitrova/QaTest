@@ -1,3 +1,5 @@
+from typing import cast
+
 from base_page import BasePage
 from playwright.sync_api import Locator, Page
 
@@ -21,7 +23,10 @@ class ResponsivePage(BasePage):
         # que leerlo con `getComputedStyle(el, "::after").content`, que además
         # devuelve el valor con comillas literales (`'"desktop"'`) porque así
         # serializa la propiedad CSS `content`.
-        valor = self.page.eval_on_selector(
-            "#layout-name", "el => getComputedStyle(el, '::after').content"
+        valor = cast(
+            str,
+            self.page.eval_on_selector(
+                "#layout-name", "el => getComputedStyle(el, '::after').content"
+            ),
         )
         return valor.strip('"')

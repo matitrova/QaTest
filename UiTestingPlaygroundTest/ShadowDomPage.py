@@ -1,3 +1,5 @@
+from typing import cast
+
 from base_page import BasePage
 from playwright.sync_api import Page
 
@@ -26,7 +28,9 @@ class ShadowDomPage(BasePage):
         return self.campo_guid.input_value()
 
     def esta_dentro_de_un_shadow_root(self) -> bool:
-        return self.campo_guid.evaluate("el => el.getRootNode() instanceof ShadowRoot")
+        return cast(
+            bool, self.campo_guid.evaluate("el => el.getRootNode() instanceof ShadowRoot")
+        )
 
     def encontrable_desde_el_document_global(self) -> bool:
         return self.page.evaluate("() => document.querySelector('#editField')") is not None

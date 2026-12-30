@@ -1,5 +1,6 @@
 import importlib.util
 from pathlib import Path
+from typing import cast
 
 import pytest
 import requests
@@ -36,7 +37,7 @@ def obtener_token(session: requests.Session, headers: dict[str, str]) -> str:
     assert respuesta.status_code == 200
     datos = respuesta.json()
     assert "token" in datos
-    return datos["token"]
+    return cast(str, datos["token"])
 
 @pytest.fixture
 def headers() -> dict[str, str]:

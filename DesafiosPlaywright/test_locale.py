@@ -1,4 +1,4 @@
-from typing import Iterator
+from typing import Iterator, cast
 
 import pytest
 from playwright.sync_api import Browser, Page, expect
@@ -68,7 +68,7 @@ CASOS_DE_LOCALE: list[CasoDeLocale] = [
 
 @pytest.fixture(params=CASOS_DE_LOCALE, ids=[caso[0] for caso in CASOS_DE_LOCALE])
 def caso_de_locale(request: pytest.FixtureRequest) -> CasoDeLocale:
-    return request.param
+    return cast(CasoDeLocale, request.param)
 
 
 @pytest.fixture

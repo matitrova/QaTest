@@ -1,4 +1,5 @@
 import math
+from typing import cast
 
 from base_page import BasePage
 from playwright.sync_api import Locator, Page
@@ -22,13 +23,13 @@ class VirtualListPage(BasePage):
         return self.viewport.get_by_text(texto, exact=True)
 
     def alto_de_viewport(self) -> int:
-        return self.viewport.evaluate("el => el.clientHeight")
+        return cast(int, self.viewport.evaluate("el => el.clientHeight"))
 
     def scroll_top_actual(self) -> int:
-        return self.viewport.evaluate("el => el.scrollTop")
+        return cast(int, self.viewport.evaluate("el => el.scrollTop"))
 
     def alto_total_del_contenido(self) -> int:
-        return self.page.locator("#spacer").evaluate("el => el.scrollHeight")
+        return cast(int, self.page.locator("#spacer").evaluate("el => el.scrollHeight"))
 
     def scrollear_a(self, scroll_top: int) -> None:
         self.viewport.evaluate("(el, top) => { el.scrollTop = top; }", scroll_top)

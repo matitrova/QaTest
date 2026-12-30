@@ -1,4 +1,4 @@
-from typing import List, Optional
+from typing import List, Optional, cast
 
 from base_page import BasePage
 from playwright.sync_api import Locator, Page
@@ -32,19 +32,22 @@ class AdvancedShadowDomPage(BasePage):
         self.resultado_form: Locator = page.locator("#form-result")
 
     def shadow_root_cerrado_es_null(self) -> bool:
-        return self.host_cerrado.evaluate("el => el.shadowRoot === null")
+        return cast(bool, self.host_cerrado.evaluate("el => el.shadowRoot === null"))
 
     def texto_asignado_al_slot(self, nombre: str) -> Optional[str]:
         # Lee el nodo que el navegador proyectó de verdad en cada <slot> del
         # shadow root (vía assignedNodes()), no el fallback declarado ahí
         # mismo. Cuando ningún nodo liviano tiene slot=nombre, la lista viene
         # vacía y el método devuelve None -- ahí es donde se ve el fallback.
-        return self.host_slots.evaluate(
-            "(el, nombre) => { "
-            "const slot = el.shadowRoot.querySelector(`slot[name=${nombre}]`); "
-            "const nodos = slot.assignedNodes(); "
-            "return nodos.length ? nodos[0].textContent : null; }",
-            nombre,
+        return cast(
+            Optional[str],
+            self.host_slots.evaluate(
+                "(el, nombre) => { "
+                "const slot = el.shadowRoot.querySelector(`slot[name=${nombre}]`); "
+                "const nodos = slot.assignedNodes(); "
+                "return nodos.length ? nodos[0].textContent : null; }",
+                nombre,
+            ),
         )
 
     def elegir_estrella(self, numero: int) -> None:
@@ -56,8 +59,11 @@ class AdvancedShadowDomPage(BasePage):
         self.page.locator(f"#star-{numero}").click()
 
     def iconos_de_estrellas(self) -> List[str]:
-        return self.page.locator("#rating").evaluate(
-            "el => Array.from(el.shadowRoot.querySelectorAll('button')).map(b => b.innerHTML)"
+        return cast(
+            List[str],
+            self.page.locator("#rating").evaluate(
+                "el => Array.from(el.shadowRoot.querySelectorAll('button')).map(b => b.innerHTML)"
+            ),
         )
 
     def enviar_formulario(self) -> None:

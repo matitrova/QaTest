@@ -1,4 +1,5 @@
 import uuid
+from typing import cast
 
 import requests
 
@@ -20,7 +21,7 @@ def crear_reserva(
         },
     )
     assert respuesta.status_code == 200
-    return respuesta.json()["bookingid"]
+    return cast(int, respuesta.json()["bookingid"])
 
 
 def ids_filtrados(session: requests.Session, **params: str) -> set[int]:

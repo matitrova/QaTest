@@ -1,3 +1,5 @@
+from typing import cast
+
 from base_page import BasePage
 from playwright.sync_api import Locator, Page
 
@@ -17,11 +19,14 @@ class AccessibilityIssuesPage(BasePage):
         self.skipped_heading = page.locator("#skipped-heading")
 
     def reglas_documentadas(self) -> list[str]:
-        return self.filas_tabla.evaluate_all("filas => filas.map(f => f.dataset.rule)")
+        return cast(
+            list[str],
+            self.filas_tabla.evaluate_all("filas => filas.map(f => f.dataset.rule)"),
+        )
 
     def tiene_label_asociado(self, control: Locator) -> bool:
         id_del_control = control.get_attribute("id")
         return self.page.locator(f"label[for='{id_del_control}']").count() > 0
 
     def etiqueta_del_heading(self) -> str:
-        return self.skipped_heading.evaluate("el => el.tagName")
+        return cast(str, self.skipped_heading.evaluate("el => el.tagName"))

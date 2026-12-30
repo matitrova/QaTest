@@ -1,3 +1,5 @@
+from typing import cast
+
 from base_page import BasePage
 from playwright.sync_api import Locator, Page
 
@@ -21,4 +23,4 @@ class SpaPage(BasePage):
         self.page.evaluate("window.__sin_reload = true")
 
     def hubo_reload(self) -> bool:
-        return self.page.evaluate("window.__sin_reload !== true")
+        return cast(bool, self.page.evaluate("window.__sin_reload !== true"))

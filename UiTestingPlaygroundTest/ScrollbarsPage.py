@@ -1,3 +1,5 @@
+from typing import cast
+
 from base_page import BasePage
 from playwright.sync_api import FloatRect, Page
 
@@ -19,4 +21,4 @@ class ScrollbarsPage(BasePage):
         return self.boton.bounding_box()
 
     def scroll_actual(self) -> list[float]:
-        return self.contenedor.evaluate("el => [el.scrollLeft, el.scrollTop]")
+        return cast(list[float], self.contenedor.evaluate("el => [el.scrollLeft, el.scrollTop]"))

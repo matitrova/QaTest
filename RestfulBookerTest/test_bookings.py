@@ -1,4 +1,4 @@
-from typing import Any
+from typing import Any, cast
 
 import requests
 
@@ -27,7 +27,7 @@ def crear_reserva(
         },
     )
     assert respuesta.status_code == 200
-    return respuesta.json()["bookingid"]
+    return cast(int, respuesta.json()["bookingid"])
 
 
 def test_obtener_token(session: requests.Session) -> None:

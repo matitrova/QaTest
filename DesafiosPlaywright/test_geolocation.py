@@ -1,3 +1,5 @@
+from typing import cast
+
 import pytest
 from playwright.sync_api import Page
 
@@ -12,7 +14,7 @@ COORDENADAS = [
 
 @pytest.fixture(params=COORDENADAS)
 def coordenadas_simuladas(request: pytest.FixtureRequest) -> tuple[float, float]:
-    return request.param
+    return cast(tuple[float, float], request.param)
 
 
 @pytest.fixture

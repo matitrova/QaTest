@@ -1,3 +1,5 @@
+from typing import cast
+
 from base_page import BasePage
 from playwright.sync_api import Locator, Page
 
@@ -57,8 +59,11 @@ class CssSelectorsPage(BasePage):
         return self.botones_de_la_seccion_visibilidad.locator(":visible")
 
     def host_del_shadow_dom_externo_es_visible_para_el_document(self) -> bool:
-        return self.page.evaluate(
-            "() => document.querySelector('css-outer-component') !== null"
+        return cast(
+            bool,
+            self.page.evaluate(
+                "() => document.querySelector('css-outer-component') !== null"
+            ),
         )
 
     def boton_mas_profundo_no_es_visible_para_el_document_global(self) -> bool:

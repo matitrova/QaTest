@@ -1,3 +1,5 @@
+from typing import cast
+
 from base_page import BasePage
 from playwright.sync_api import Page
 
@@ -15,6 +17,6 @@ class BrokenImagesPage(BasePage):
         # imagen válida (404, acá), y reflejan el tamaño real del archivo
         # en cualquier otro caso.
         imagen = self.imagenes.nth(indice)
-        ancho = imagen.evaluate("img => img.naturalWidth")
-        alto = imagen.evaluate("img => img.naturalHeight")
+        ancho = cast(int, imagen.evaluate("img => img.naturalWidth"))
+        alto = cast(int, imagen.evaluate("img => img.naturalHeight"))
         return ancho == 0 and alto == 0

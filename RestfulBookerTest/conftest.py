@@ -1,6 +1,6 @@
 import importlib.util
 from pathlib import Path
-from typing import Iterator
+from typing import Iterator, cast
 
 import pytest
 import requests
@@ -33,7 +33,7 @@ def token(session: requests.Session) -> str:
         f"{BASE_URL}/auth",
         json=credenciales
     )
-    return respuesta.json()["token"]
+    return cast(str, respuesta.json()["token"])
 
 
 @pytest.fixture

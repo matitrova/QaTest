@@ -3,7 +3,7 @@
 [![Tests](https://github.com/matitrova/QaTest/actions/workflows/tests.yml/badge.svg)](https://github.com/matitrova/QaTest/actions/workflows/tests.yml)
 
 Automatización de pruebas con **Python, Pytest y Playwright**, sobre interfaces web y
-APIs REST. **850 casos de prueba** organizados con el patrón **Page Object Model**, que
+APIs REST. **860 casos de prueba** organizados con el patrón **Page Object Model**, que
 corren en integración continua con **GitHub Actions** en cada push.
 
 Incluye automatización sobre **ISPBoss**, un sistema real de gestión y facturación para
@@ -14,11 +14,11 @@ proveedores de internet en el que trabajé cuatro años como responsable de cali
 | Suite | Sobre qué | Tests | Tipo |
 |---|---|---|---|
 | [`IspbossTest`](IspbossTest) | ISPBoss, sistema real (entorno beta) | 3 | UI · E2E |
-| [`DesafiosPlaywright`](DesafiosPlaywright) | the-internet.herokuapp.com | 471 | UI |
+| [`DesafiosPlaywright`](DesafiosPlaywright) | the-internet.herokuapp.com | 474 | UI |
 | [`UiTestingPlaygroundTest`](UiTestingPlaygroundTest) | uitestingplayground.com | 155 | UI |
-| [`TestX`](TestX) | SauceDemo (e-commerce) | 41 | UI |
+| [`TestX`](TestX) | SauceDemo (e-commerce) | 45 | UI |
 | [`ReqResTest`](ReqResTest) | API de ReqRes | 36 | API |
-| [`RestfulBookerTest`](RestfulBookerTest) | API de Restful Booker, con autenticación | 29 | API |
+| [`RestfulBookerTest`](RestfulBookerTest) | API de Restful Booker, con autenticación | 32 | API |
 | [`ApiTest`](ApiTest) | API de JSONPlaceholder | 83 | API |
 | [`postman/`](postman) | API de Restful Booker, en Postman + Newman | 22 | API |
 | [`practica/`](practica) | Ejercicios de Python y repaso de Playwright | 10 | Práctica |
@@ -4463,6 +4463,87 @@ Las dos suites de UI afectadas (`DesafiosPlaywright`, los siete archivos tocados
 después del cambio, las dos en verde (60 tests y 5 tests respectivamente) -- es un
 cambio de anotaciones de tipo únicamente, ningún `.py` cambió de comportamiento en
 runtime.
+
+**`mypy --warn-return-any`: encontró un bug de verdad disfrazado de nada -- `self.page`
+venía sin tipo en las tres suites de UI desde el refactor de `shared/base_page.py`.**
+Pool de las cuatro fuentes confirmado agotado de nuevo, contra los sitios reales: los
+76 ejemplos de `the-internet.herokuapp.com` (mismo número que la entrada anterior)
+siguen 1 a 1 en `DesafiosPlaywright`, los 29 de `uitestingplayground.com` siguen 1 a 1
+en `UiTestingPlaygroundTest`, y SauceDemo y ReqRes/Restful Booker no sumaron ningún
+endpoint nuevo. Se probaron dos banderas más de `mypy --strict`: `--strict-equality`
+(cero hallazgos, ninguna comparación del repo mezcla tipos que no puedan ser iguales)
+y `--warn-return-any` (una función que devuelve `Any` desde algo tipado más preciso
+pasa en silencio sin ella). Esta segunda encontró **84 casos** la primera vez que se
+probó -- con un detalle que casi hace descartar el hallazgo entero: corrida sin
+`playwright` instalado de verdad en este sandbox, `--ignore-missing-imports` trata
+todo `playwright.sync_api` como `Any`, así que cualquier `self.page.lo-que-sea(...)`
+devuelve Any por esa sola razón y el resultado es puro ruido. Confirmado el motivo
+con un repro de una línea (`reveal_type` sobre un import sin instalar vs. con
+`pip install -r requirements.txt` corrido de verdad primero), y repetido el chequeo
+con el paquete real: **60 casos siguieron ahí**, ya no explicables por un import
+roto.
+
+De esos 60, investigar de a uno en vez de tiparlos todos con `cast()` a ciegas
+encontró la causa real de más de la mitad: `reveal_type(BasePage)` sobre el import
+normal de `base_page.py` (cualquiera de las tres suites de UI) da **`Any`**, no la
+clase real -- mypy no puede seguir el `importlib.util.spec_from_file_location` con
+el que ese archivo reexporta `shared/base_page.py` (ver su propio docstring), así
+que la clase entera, y por herencia cualquier `self.page` de cualquier Page Object
+de `DesafiosPlaywright`, `UiTestingPlaygroundTest` y `TestX`, queda sin tipo para
+mypy aunque en runtime sea exactamente la `Page` de Playwright que siempre fue. El
+refactor que centralizó `BasePage` hace varias entradas (para borrar la copia y
+pega de una clase de tres líneas en las tres suites) abrió sin que nadie lo viera
+este punto ciego de tipado, invisible hasta hoy porque ninguna bandera anterior
+miraba el tipo de retorno de una función ya anotada -- sólo si tenía anotación o
+no.
+
+La solución no fue tocar `base_page.py` (reexporta bien en runtime, el problema es
+sólo que mypy no puede seguirlo) sino agregarle un `.pyi` al lado: un stub de tipos
+que mypy lee en vez del `.py` real, con la misma forma exacta que ya tiene
+`shared/base_page.py` (`page: Page` más su `__init__`). Python ignora los `.pyi`
+por completo al ejecutar -- nunca corren, así que el mecanismo de reexportación con
+`importlib` sigue intacto en runtime -- pero mypy sí los usa para resolver tipos, y
+con él puesto `reveal_type(BasePage)` pasó a dar la clase real. Se agregó el mismo
+`base_page.pyi` a las tres suites (`DesafiosPlaywright`, `UiTestingPlaygroundTest`,
+`TestX`): bajó los 60 casos a 29, con `TestX` (los tres que tenía) en cero.
+
+El propio cambio destapó un bug real que ninguna corrida de tests había atrapado:
+con `self.page` ya tipado, `UiTestingPlaygroundTest/test_scroll_to_click.py` pasó a
+marcar `scroll_to_click_page.page.viewport_size["height"]` como un índice sobre
+`ViewportSize | None` -- `viewport_size` puede ser `None` según el propio stub de
+Playwright (contexto sin viewport fijo), y el test lo indexaba directo, sin el
+mismo `assert ... is not None` que dos líneas antes sí se le exige a
+`bounding_box()`. Nunca falló en la práctica porque el viewport por default de
+Playwright siempre trae uno, pero era el mismo tipo de suposición no verificada que
+el propio test comenta estar evitando con `caja`. Se agregó el `assert` que
+faltaba, mismo patrón que el de al lado -- con eso resuelto (no es un `Any` que
+tiparle a nada, es un chequeo que faltaba), quedaron 28 casos reales de `Any` por
+tipar.
+
+Los 28 casos restantes (16 en `DesafiosPlaywright`, 7 en `UiTestingPlaygroundTest`,
+4 en `RestfulBookerTest`, 1 en `ReqResTest`) no eran el mismo bug: son `evaluate()` /
+`evaluate_all()` / `eval_on_selector()` de Playwright y `response.json()` de
+`requests`, que devuelven `Any` por diseño -- el contenido de una página o de un
+JSON es dinámico, ninguna librería podría tiparlo más preciso sin mentir. Se
+envolvió cada uno con `cast()` al tipo exacto que la función ya declaraba
+(`cast(int, ...)`, `cast(bool, ...)`, `cast(list[str], ...)`, el alias
+`CasoDeLocale` ya existente para el `request.param` de `test_locale.py`, el
+`bookingid`/`token` de las tres funciones `crear_reserva()` y los dos fixtures
+`token`/`obtener_token` de `RestfulBookerTest` y `ReqResTest`, etc.), nunca a un
+tipo más laxo "para que pase": documenta lo que el código ya asume que ese `Any`
+va a ser, en vez de dejarlo sin marcar.
+
+Se agregaron `--strict-equality --warn-return-any` al paso de `mypy` del job `lint`.
+Las tres suites de UI (`DesafiosPlaywright` 474 tests, `UiTestingPlaygroundTest` 155,
+`TestX` 45) y las dos de API tocadas (`RestfulBookerTest` 32, `ReqResTest` 36) se
+corrieron dos veces seguidas cada una después de todos los cambios, todas en verde
+-- la única diferencia de comportamiento real en runtime es el `assert` agregado en
+`test_scroll_to_click.py`; los `.pyi` y los `cast()` son anotaciones de tipo puras.
+`mypy` con las diez banderas y `pyflakes`, limpios en las nueve carpetas. De paso,
+tres conteos de la tabla "Qué cubre" habían quedado desactualizados desde la última
+vez que alguien los recalculó a mano (`DesafiosPlaywright` 471→474,
+`RestfulBookerTest` 29→32, `TestX` 41→45, confirmados con
+`pytest --collect-only` en vez de a ojo): se corrigieron junto con el total.
 
 ## Instalación
 

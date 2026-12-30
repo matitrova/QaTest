@@ -1,4 +1,5 @@
 import re
+from typing import cast
 
 from base_page import BasePage
 from playwright.sync_api import Locator, Page
@@ -26,7 +27,10 @@ class SelectPage(BasePage):
         self.status_frutas = page.locator("#statusFruits")
 
     def valores_seleccionados(self, select: Locator) -> list[str]:
-        return select.evaluate("el => Array.from(el.selectedOptions).map(o => o.value)")
+        return cast(
+            list[str],
+            select.evaluate("el => Array.from(el.selectedOptions).map(o => o.value)"),
+        )
 
     def texto_crudo_de_la_opcion(self, select: Locator, valor: str) -> str | None:
         return select.locator(f"option[value='{valor}']").text_content()

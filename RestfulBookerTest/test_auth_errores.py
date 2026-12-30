@@ -1,3 +1,5 @@
+from typing import cast
+
 import requests
 
 from config import BASE_URL
@@ -16,7 +18,7 @@ def crear_reserva(session: requests.Session) -> int:
         },
     )
     assert respuesta.status_code == 200
-    return respuesta.json()["bookingid"]
+    return cast(int, respuesta.json()["bookingid"])
 
 
 def test_auth_con_password_incorrecta_responde_200_sin_token(session: requests.Session) -> None:

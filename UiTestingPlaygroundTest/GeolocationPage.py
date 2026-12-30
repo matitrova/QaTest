@@ -1,4 +1,4 @@
-from typing import Any
+from typing import Any, cast
 
 from base_page import BasePage
 from playwright.sync_api import Page
@@ -27,19 +27,22 @@ class GeolocationPage(BasePage):
         # `code`/`message` reales del `GeolocationPositionError` del navegador
         # en vez del "unavailable" genérico al que la página reduce cualquier
         # error.
-        return self.page.evaluate(
-            """
-            () => new Promise((resolve) => {
-                navigator.geolocation.getCurrentPosition(
-                    (pos) => resolve({ok: true, lat: pos.coords.latitude, lon: pos.coords.longitude}),
-                    (err) => resolve({ok: false, code: err.code, message: err.message})
-                );
-            })
-            """
+        return cast(
+            dict[str, Any],
+            self.page.evaluate(
+                """
+                () => new Promise((resolve) => {
+                    navigator.geolocation.getCurrentPosition(
+                        (pos) => resolve({ok: true, lat: pos.coords.latitude, lon: pos.coords.longitude}),
+                        (err) => resolve({ok: false, code: err.code, message: err.message})
+                    );
+                })
+                """
+            ),
         )
 
     def navigator_tiene_geolocation(self) -> bool:
-        return self.page.evaluate("() => !!navigator.geolocation")
+        return cast(bool, self.page.evaluate("() => !!navigator.geolocation"))
 
     def es_contexto_seguro(self) -> bool:
-        return self.page.evaluate("() => window.isSecureContext")
+        return cast(bool, self.page.evaluate("() => window.isSecureContext"))
