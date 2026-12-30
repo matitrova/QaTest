@@ -102,6 +102,15 @@ jobs:
   # `cast()` al tipo que cada función ya declaraba. Ver README para el
   # detalle de cada caso.
   #
+  # --disallow-subclassing-any, --disallow-incomplete-defs,
+  # --no-implicit-reexport, --extra-checks: las cuatro banderas que faltaban
+  # para correr exactamente el conjunto que agrupa `mypy --strict` (trece en
+  # total, más `--ignore-missing-imports` y `--warn-unreachable`, que no son
+  # parte de `--strict`). Cero hallazgos en las nueve carpetas -- en
+  # particular, `--no-implicit-reexport` no marca nada porque las tres
+  # suites de UI reexportan `BasePage` con `importlib`, no con un `import`
+  # estático, que es lo único que esa bandera revisa. Ver README.
+  #
   # IspbossTest NO entra acá, por el mismo motivo que no entra en el trabajo de
   # arriba. postman/ tampoco: no es código Python.
   lint:
@@ -138,7 +147,9 @@ jobs:
           python -m mypy --ignore-missing-imports --disallow-untyped-defs
           --disallow-untyped-calls --check-untyped-defs --disallow-untyped-decorators
           --warn-redundant-casts --warn-unused-ignores --warn-unreachable
-          --disallow-any-generics --strict-equality --warn-return-any .
+          --disallow-any-generics --strict-equality --warn-return-any
+          --disallow-subclassing-any --disallow-incomplete-defs
+          --no-implicit-reexport --extra-checks .
 
       - name: pyflakes
         working-directory: ${{ matrix.dir }}

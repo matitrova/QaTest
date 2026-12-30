@@ -4545,6 +4545,47 @@ vez que alguien los recalculó a mano (`DesafiosPlaywright` 471→474,
 `RestfulBookerTest` 29→32, `TestX` 41→45, confirmados con
 `pytest --collect-only` en vez de a ojo): se corrigieron junto con el total.
 
+**`mypy --strict` completo en la integración continua: las cuatro banderas que
+faltaban, cero cambios de código.** Pool de las cuatro fuentes confirmado agotado
+una vez más, contra los sitios reales: `the-internet.herokuapp.com` sigue con los
+mismos 76 ejemplos de la entrada anterior, repasados 1 a 1 contra `DesafiosPlaywright`
+sin ningún faltante ni ninguno de más; `uitestingplayground.com` volvió a devolver
+un error de certificado TLS al pedirlo desde este sandbox -- el mismo problema
+puntual de entradas anteriores, no un cambio del lado del sitio -- pero
+`UiTestingPlaygroundTest` ya cubre, archivo por archivo, los 29 casos documentados
+hace varias entradas; SauceDemo y ReqRes/Restful Booker, repasados contra sus
+propios test files, sin ningún endpoint nuevo.
+
+El job `lint` venía corriendo nueve de las trece banderas que agrupa el atajo
+`mypy --strict` (ver entradas anteriores), escritas una por una en vez de usar
+ese atajo. Las cuatro que faltaban eran `--disallow-subclassing-any`,
+`--disallow-incomplete-defs`, `--no-implicit-reexport` y `--extra-checks`. Se
+probaron las cuatro juntas, corriendo `mypy` dos veces seguidas sobre las nueve
+carpetas con código propio (`DesafiosPlaywright`, `UiTestingPlaygroundTest`,
+`TestX`, `ApiTest`, `RestfulBookerTest`, `ReqResTest`, `practica/EjerciciosPython`,
+`practica/RepasoPlaywright`, `shared`): cero hallazgos en las nueve, las dos veces.
+
+`--no-implicit-reexport` era la que más parecía poder encontrar algo real: tres
+suites de UI (`DesafiosPlaywright`, `UiTestingPlaygroundTest`, `TestX`) reexportan
+`BasePage` con `importlib.util.spec_from_file_location` en vez de un `import`
+común (ver la entrada de `shared/base_page.py`), y esa bandera existe justo para
+marcar un nombre importado que no se vuelve a exportar explícitamente. Pero
+`--no-implicit-reexport` solo revisa declaraciones `import ...` / `from ... import
+...` estáticas -- el mecanismo con `importlib` no pasa por ninguna de las dos, así
+que no hay nada que la bandera pueda ver ahí. Tampoco encontró nada en los
+`conftest.py` de `ApiTest`/`RestfulBookerTest`/`ReqResTest`, que reexportan
+`session` de `shared/api_fixtures.py` por el mismo mecanismo.
+
+Se agregaron las cuatro banderas al paso de `mypy` del job `lint`, que con esto
+queda corriendo exactamente el conjunto completo de `mypy --strict` -- trece
+banderas -- más `--ignore-missing-imports` (necesaria porque este sandbox no
+siempre tiene `playwright` instalado de verdad al correr mypy a mano) y
+`--warn-unreachable`, que no es parte de `--strict` pero ya se había agregado
+hace varias entradas. Es un cambio puramente de configuración de CI: ninguna
+línea de código Python se tocó, así que no hizo falta volver a correr las
+suites de tests -- sí se corrió `mypy` dos veces seguidas sobre las nueve
+carpetas después del cambio, limpio en las nueve las dos veces.
+
 ## Instalación
 
 ```bash
