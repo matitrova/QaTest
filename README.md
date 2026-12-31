@@ -4630,6 +4630,44 @@ revisar en esta serie de migraciones: los que siguen sin fixture propia
 `secure_file_download` por su `browser_context_args` propio) ya están
 documentados arriba como exclusiones a propósito, no pendientes.
 
+**`pytest.raises(Exception)` en dos archivos: una aserción tan amplia que un bug no
+relacionado la hubiera dejado pasar igual.** Pool de las cuatro fuentes confirmado
+agotado una vez más contra los sitios reales (`the-internet.herokuapp.com` repasado
+contra sus 76 casos, `uitestingplayground.com` contra sus 29, SauceDemo contra sus 6
+usuarios, ReqRes/Restful Booker contra lo que quedaba anotado de paginación, filtros
+y contratos de schema: ningún caso real sin cubrir en ninguna de las cuatro). Se
+probó `ruff check --select ALL` sobre las nueve carpetas con código propio como
+segunda opinión de lint, sin agregarlo al repo: con todas las reglas activas marca
+miles de preferencias de estilo (orden de imports, longitud de línea, falta de
+docstrings) que no vale la pena perseguir, pero con la regla puntual `B017`
+(`flake8-bugbear`, "assert raised exception is too broad") encontró cuatro casos
+reales en `DesafiosPlaywright`: tres en `test_readonly_inputs.py` y uno en
+`test_dynamic_controls.py`, todos con la misma forma, `with pytest.raises(Exception):`
+alrededor de un `.fill()` o un `.click()` con `timeout` corto para confirmar que
+Playwright rechaza una acción sobre un campo `readonly`/`disabled` o un botón
+bloqueado durante un delay. El problema no es que el assert falle: es que, al capturar
+`Exception` (la base de la que heredan prácticamente todos los errores de Python,
+incluyendo `AttributeError` o `TypeError`), el test pasa igual de "verde" si el
+timeout nunca ocurre y lo que se dispara en cambio es un error no relacionado -- un
+typo en el selector del Page Object, por ejemplo. Reproducido a mano antes de tocar
+nada: un `with pytest.raises(Exception): raise AttributeError("typo en el selector")`
+en un test suelto pasa sin quejarse, exactamente como pasaría si la acción hubiera
+tirado el timeout esperado. Confirmado también qué tipo concreto lanza Playwright en
+este caso (`reveal_type` más una prueba directa): `playwright.sync_api.TimeoutError`,
+subclase de `playwright.sync_api.Error`, no de ningún otro error de Python. Se
+angostaron los cuatro `pytest.raises(Exception)` a `pytest.raises(PlaywrightTimeoutError)`
+(`from playwright.sync_api import TimeoutError as PlaywrightTimeoutError`, con alias
+para no tapar el `TimeoutError` nativo de Python), así el assert vuelve a probar lo
+que el test dice probar -- que la acción expiró por no ser accionable -- y no
+cualquier excepción que pase por ahí. Las 12 tests de los dos archivos corrieron tres
+veces seguidas en verde. `mypy` (con el conjunto completo de `--strict` que ya corre
+en CI) y `pyflakes` sobre los dos archivos, limpios. No se agregó `ruff` al lint de
+la integración continua: encontrar estos cuatro casos no alcanza todavía para
+justificar sumar una herramienta más al pipeline, a diferencia de cada bandera de
+`mypy` de entradas anteriores, que sí se agregaron una por una porque quedaban
+corriendo para siempre. Queda anotado como candidato para revisar si en algún
+momento se vuelve a correr `ruff --select B017` contra el resto de las carpetas.
+
 ## Instalación
 
 ```bash

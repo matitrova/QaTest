@@ -1,4 +1,5 @@
 import pytest
+from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 from playwright.sync_api import expect
 
 from DynamicControlsPage import DynamicControlsPage
@@ -51,7 +52,7 @@ def test_el_boton_queda_disabled_durante_el_delay_y_bloquea_un_segundo_click(
     expect(dynamic_controls_page.boton_checkbox).to_be_disabled()
     expect(dynamic_controls_page.loading_checkbox).to_be_visible()
 
-    with pytest.raises(Exception):
+    with pytest.raises(PlaywrightTimeoutError):
         dynamic_controls_page.boton_checkbox.click(timeout=500)
 
     expect(dynamic_controls_page.boton_checkbox).to_be_enabled(timeout=4000)

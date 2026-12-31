@@ -1,4 +1,5 @@
 import pytest
+from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 from playwright.sync_api import expect
 
 from ReadonlyInputsPage import ReadonlyInputsPage
@@ -24,7 +25,7 @@ def test_campo_siempre_readonly_no_acepta_texto(readonly_page: ReadonlyInputsPag
     # solo no se puede modificar su valor.
     expect(readonly_page.always_readonly).to_be_enabled()
 
-    with pytest.raises(Exception):
+    with pytest.raises(PlaywrightTimeoutError):
         readonly_page.always_readonly.fill("intento de edición", timeout=1000)
 
     expect(readonly_page.always_readonly).to_have_value("You cannot change me")
@@ -34,7 +35,7 @@ def test_campo_disabled_no_acepta_texto(readonly_page: ReadonlyInputsPage) -> No
     expect(readonly_page.disabled).to_be_disabled()
     expect(readonly_page.disabled).not_to_be_editable()
 
-    with pytest.raises(Exception):
+    with pytest.raises(PlaywrightTimeoutError):
         readonly_page.disabled.fill("intento de edición", timeout=1000)
 
     expect(readonly_page.disabled).to_have_value("I am disabled")
@@ -55,7 +56,7 @@ def test_tildar_el_checkbox_vuelve_readonly_al_textfield_y_pisa_su_valor(
     expect(readonly_page.textfield).not_to_be_editable()
     expect(readonly_page.textfield).to_have_value("You cannot change me")
 
-    with pytest.raises(Exception):
+    with pytest.raises(PlaywrightTimeoutError):
         readonly_page.textfield.fill("otro intento", timeout=1000)
 
 
