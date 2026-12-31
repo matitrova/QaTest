@@ -58,6 +58,7 @@ from TablesPage import TablesPage
 from TinyMcePage import TinyMcePage
 from ToastsPage import ToastsPage
 from TwoFactorLoginPage import TwoFactorLoginPage
+from TyposPage import TyposPage
 from UploadPage import UploadPage
 from VirtualListPage import VirtualListPage
 from VisualDifferencesPage import VisualDifferencesPage
@@ -424,6 +425,12 @@ def toasts_page(page: Page) -> ToastsPage:
 def two_factor_page(page: Page) -> TwoFactorLoginPage:
     page.goto(f"{BASE_URL}/two_factor")
     return TwoFactorLoginPage(page)
+
+
+@pytest.fixture
+def typos_page(page: Page) -> TyposPage:
+    page.goto(f"{BASE_URL}/typos")
+    return TyposPage(page)
 
 
 @pytest.fixture

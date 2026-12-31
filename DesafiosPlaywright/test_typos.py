@@ -9,10 +9,7 @@ TEXTO_CON_TYPO = "Sometimes you'll see a typo, other times you won,t."
 VARIANTES_CONOCIDAS = {TEXTO_SIN_TYPO, TEXTO_CON_TYPO}
 
 
-def test_titulo_y_parrafo_introductorio_son_fijos(page: Page) -> None:
-    typos_page = TyposPage(page)
-    page.goto(f"{BASE_URL}/typos")
-
+def test_titulo_y_parrafo_introductorio_son_fijos(typos_page: TyposPage) -> None:
     assert typos_page.texto_titulo() == "Typos"
     assert typos_page.texto_introductorio() == (
         "This example demonstrates a typo being introduced. "
@@ -29,17 +26,11 @@ def test_titulo_y_parrafo_introductorio_son_fijos(page: Page) -> None:
 # autocierra también al segundo -- confirmado contando los <p> reales del
 # DOM en vez de confiar en cómo se ve el HTML fuente.
 
-def test_el_html_roto_resuelve_en_dos_parrafos_reales(page: Page) -> None:
-    typos_page = TyposPage(page)
-    page.goto(f"{BASE_URL}/typos")
-
+def test_el_html_roto_resuelve_en_dos_parrafos_reales(typos_page: TyposPage) -> None:
     assert typos_page.cantidad_de_parrafos() == 2
 
 
-def test_el_parrafo_variable_es_uno_de_los_dos_textos_conocidos(page: Page) -> None:
-    typos_page = TyposPage(page)
-    page.goto(f"{BASE_URL}/typos")
-
+def test_el_parrafo_variable_es_uno_de_los_dos_textos_conocidos(typos_page: TyposPage) -> None:
     assert typos_page.texto_variable() in VARIANTES_CONOCIDAS
 
 

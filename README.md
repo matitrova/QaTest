@@ -4586,6 +4586,50 @@ línea de código Python se tocó, así que no hizo falta volver a correr las
 suites de tests -- sí se corrió `mypy` dos veces seguidas sobre las nueve
 carpetas después del cambio, limpio en las nueve las dos veces.
 
+**`DesafiosPlaywright/conftest.py`: la fixture de `test_typos.py`, el último archivo
+con el patrón manual que quedaba sin revisar de esta serie.** Pool de las cuatro
+fuentes confirmado agotado una vez más contra los sitios reales (`the-internet.herokuapp.com`
+repasado página por página contra los 76 casos ya documentados, sin ningún
+faltante), se repasó qué archivos de `DesafiosPlaywright` seguían sin fixture
+propia después de las migraciones anteriores (29 fixtures originales + 14 +
+`dialog_page` + `cookie_consent_page` + `challenging_dom_page` + `tables_page` +
+`frames_page` + `ab_testing_page` + `two_factor_page` + `responsive_page` +
+`forgot_password_page` + `entry_ad_page` + `upload_page` + `javascript_error_page`
++ `visual_differences_page`): `test_typos.py` nunca había entrado a ninguna
+tanda, y no encajaba del todo en ninguna de las dos listas de exclusión ya
+documentadas -- tres de sus siete tests navegan una sola vez y arman el Page
+Object sin tocar nada más (`test_titulo_y_parrafo_introductorio_son_fijos`,
+`test_el_html_roto_resuelve_en_dos_parrafos_reales`,
+`test_el_parrafo_variable_es_uno_de_los_dos_textos_conocidos`), pero los otros
+cuatro no: tres recargan en un loop buscando una variante al azar (mismo patrón
+ya excluido de `/notification_message` y `/disappearing_elements`) y uno no usa
+`page` en absoluto, solo compara los dos strings constantes carácter por
+carácter.
+
+Se agregó la fixture `typos_page` a `conftest.py` (import de `TyposPage`
+incluido) y se migraron únicamente los tres tests que navegan una sola vez; los
+otros cuatro siguen recibiendo `page` sin cambios, porque una fixture no evita
+ninguna duplicación real ahí. Los 7 tests de `test_typos.py` se corrieron tres
+veces seguidas en verde (contra el mismo `conftest.py` local con
+`browser_type_launch_args` apuntando a `/opt/pw-browsers/chromium` que ya
+documentan varias entradas anteriores, borrado antes de este commit). También
+se corrió la carpeta completa dos veces seguidas: la primera, 3 fallos
+(`test_digest_auth.py` x2 y `test_browser_permissions.py` x1, los mismos ya
+documentados y causados por el sustituto de Chromium de este sandbox); la
+segunda, 4 fallos -- los mismos tres más uno aislado de
+`test_advanced_iframes.py`, que una entrada anterior ya había caracterizado
+como flakiness real del sitio (cada corrida falla en un test distinto del
+archivo). Ninguno de los dos corridas tocó `test_typos.py` ni ningún otro
+archivo de este commit. `mypy --ignore-missing-imports .` y `pyflakes .` sobre
+toda la carpeta, limpios. No queda ningún archivo de `DesafiosPlaywright` sin
+revisar en esta serie de migraciones: los que siguen sin fixture propia
+(`test_accessibility_issues.py`, `test_status_codes.py`,
+`test_subdirectories.py`, `test_dynamic_content.py`, `test_dynamic_loading.py`,
+`test_disappearing_elements.py`, `test_notification_message.py`,
+`test_redirector.py`, `geolocation`, `locale`, `chat`, `websocket` y
+`secure_file_download` por su `browser_context_args` propio) ya están
+documentados arriba como exclusiones a propósito, no pendientes.
+
 ## Instalación
 
 ```bash
