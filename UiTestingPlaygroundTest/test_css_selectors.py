@@ -1,3 +1,4 @@
+from playwright.sync_api import Error as PlaywrightError
 from playwright.sync_api import expect
 
 from CssSelectorsPage import CssSelectorsPage
@@ -151,7 +152,7 @@ def test_pseudo_clase_visible_filtra_los_mismos_cuatro_que_to_be_visible(
     try:
         css_selectors_page.page.locator("#visibility-section button:hidden").count()
         assert False, "se esperaba un SyntaxError: ':hidden' no es una pseudo-clase válida"
-    except Exception as error:
+    except PlaywrightError as error:
         assert "not a valid selector" in str(error)
 
 

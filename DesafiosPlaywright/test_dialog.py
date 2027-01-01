@@ -1,4 +1,5 @@
 import pytest
+from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 from playwright.sync_api import expect
 
 from NativeDialogPage import NativeDialogPage
@@ -57,7 +58,7 @@ def test_modal_abierto_bloquea_un_click_real_sobre_el_campo_de_la_pagina(
 ) -> None:
     dialog_page.abrir_modal()
 
-    with pytest.raises(Exception, match="Timeout"):
+    with pytest.raises(PlaywrightTimeoutError):
         dialog_page.page_input.click(timeout=2000)
 
 

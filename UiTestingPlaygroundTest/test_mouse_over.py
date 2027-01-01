@@ -1,3 +1,4 @@
+from playwright.sync_api import Error as PlaywrightError
 from playwright.sync_api import Page
 
 from MouseOverPage import MouseOverPage
@@ -62,7 +63,7 @@ def test_referencia_obsoleta_al_elemento_no_se_puede_clickear_tras_el_hover(
     try:
         referencia_vieja.click()
         assert False, "se esperaba que el click sobre la referencia obsoleta fallara"
-    except Exception as error:
+    except PlaywrightError as error:
         assert "not attached to the DOM" in str(error)
 
     # El click sobre la referencia vieja no tuvo ningún efecto en la

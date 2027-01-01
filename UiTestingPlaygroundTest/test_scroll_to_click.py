@@ -1,4 +1,5 @@
 import pytest
+from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 from playwright.sync_api import expect
 
 from ScrollToClickPage import ScrollToClickPage
@@ -78,7 +79,7 @@ def test_el_boton_oculto_por_hover_no_lo_resuelve_el_auto_scroll_de_click(
         "el => getComputedStyle(el).visibility"
     ) == "hidden"
 
-    with pytest.raises(Exception, match="Timeout"):
+    with pytest.raises(PlaywrightTimeoutError):
         scroll_to_click_page.boton_4.click(timeout=1000)
 
     scroll_to_click_page.fila_4.hover()

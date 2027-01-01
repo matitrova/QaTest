@@ -1,4 +1,5 @@
 import pytest
+from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 from playwright.sync_api import expect
 
 from AutoWaitPage import AutoWaitPage
@@ -35,7 +36,7 @@ def test_destildar_enabled_tambien_colapsa_el_tamano_sin_tocar_nonzero(
 
     # Con las dos trabas puestas (disabled + sin área), un click con poco
     # margen tiene que agotar su propio timeout.
-    with pytest.raises(Exception, match="Timeout"):
+    with pytest.raises(PlaywrightTimeoutError):
         auto_wait_page.target.click(timeout=500)
 
     # El mismo click(), sin ningún wait manual ni expect() de por medio,
@@ -69,7 +70,7 @@ def test_tocar_nonzero_antes_evita_el_colapso_y_destildar_visible_solo_oculta(
     assert caja_oculta["width"] > 0
     assert caja_oculta["height"] > 0
 
-    with pytest.raises(Exception, match="Timeout"):
+    with pytest.raises(PlaywrightTimeoutError):
         auto_wait_page.target.click(timeout=500)
 
     auto_wait_page.target.click(timeout=6000)
@@ -92,7 +93,7 @@ def test_destildar_ontop_tapa_el_boton_con_un_overlay_que_intercepta_el_click(
     expect(auto_wait_page.target).to_be_visible()
     expect(auto_wait_page.target).to_be_enabled()
 
-    with pytest.raises(Exception, match="Timeout"):
+    with pytest.raises(PlaywrightTimeoutError):
         auto_wait_page.target.click(timeout=500)
 
     auto_wait_page.target.click(timeout=6000)
@@ -113,7 +114,7 @@ def test_destildar_editable_en_un_input_bloquea_el_fill_hasta_que_se_restaura(
 
     expect(auto_wait_page.target).to_have_attribute("readonly", "")
 
-    with pytest.raises(Exception, match="Timeout"):
+    with pytest.raises(PlaywrightTimeoutError):
         auto_wait_page.target.fill("qa", timeout=500)
     assert auto_wait_page.target.input_value() == ""
 

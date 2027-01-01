@@ -1,5 +1,6 @@
 import pytest
 from playwright.sync_api import Page, expect
+from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 
 from CustomDropdownPage import CustomDropdownPage
 
@@ -51,7 +52,7 @@ def test_click_en_cherry_deshabilitada_no_selecciona_nada(
 ) -> None:
     custom_dropdown_page.combo.click()
 
-    with pytest.raises(Exception, match="Timeout"):
+    with pytest.raises(PlaywrightTimeoutError):
         custom_dropdown_page.opcion("cherry").click(timeout=2000)
 
     expect(custom_dropdown_page.resultado).to_have_text("Selected: nothing")

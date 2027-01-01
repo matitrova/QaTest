@@ -1,4 +1,5 @@
 import pytest
+from playwright.sync_api import Error as PlaywrightError
 from playwright.sync_api import expect
 
 from ClearInputPage import CAMPO_CONTENTEDITABLE, CAMPOS_ESTANDAR, TODOS_LOS_CAMPOS, ClearInputPage
@@ -20,7 +21,7 @@ def test_input_value_no_sirve_para_leer_el_contenteditable(clear_input_page: Cle
     # pero un <div contenteditable> no es uno: no tiene la propiedad .value
     # que ese método necesita, y Playwright lo rechaza antes de intentar
     # leer nada, con el mismo error que daría sobre cualquier <div> común.
-    with pytest.raises(Exception, match="not an <input>, <textarea> or <select>"):
+    with pytest.raises(PlaywrightError, match="not an <input>, <textarea> or <select>"):
         clear_input_page.valor_estandar(CAMPO_CONTENTEDITABLE)
 
 

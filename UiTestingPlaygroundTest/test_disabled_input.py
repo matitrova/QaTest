@@ -1,4 +1,5 @@
 import pytest
+from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 from playwright.sync_api import expect
 
 from DisabledInputPage import DisabledInputPage
@@ -35,7 +36,7 @@ def test_escribir_mientras_esta_deshabilitado_no_tiene_efecto(
     # de click(), que necesita además que el punto reciba eventos de
     # puntero): contra un campo disabled reintenta hasta agotar su propio
     # timeout y recién ahí falla, sin forzar ningún valor.
-    with pytest.raises(Exception, match="Timeout"):
+    with pytest.raises(PlaywrightTimeoutError):
         disabled_input_page.campo.fill("texto", timeout=1000)
 
     assert disabled_input_page.campo.input_value() == ""

@@ -1,4 +1,5 @@
 import pytest
+from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 from playwright.sync_api import expect
 
 from RadioButtonsPage import RadioButtonsPage
@@ -91,7 +92,7 @@ def test_hockey_esta_deshabilitado_y_no_se_puede_tildar(
 ) -> None:
     expect(radio_buttons_page.hockey).to_be_disabled()
 
-    with pytest.raises(Exception, match="Timeout"):
+    with pytest.raises(PlaywrightTimeoutError):
         radio_buttons_page.hockey.click(timeout=2000)
 
     expect(radio_buttons_page.hockey).not_to_be_checked()
@@ -103,7 +104,7 @@ def test_el_click_fallido_sobre_hockey_no_altera_ningun_otro_estado(
     radio_buttons_page.green.click()
     radio_buttons_page.football.click()
 
-    with pytest.raises(Exception, match="Timeout"):
+    with pytest.raises(PlaywrightTimeoutError):
         radio_buttons_page.hockey.click(timeout=2000)
 
     expect(radio_buttons_page.resultado).to_have_text("Color: green, Sport: football")

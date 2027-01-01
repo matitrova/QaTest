@@ -1,4 +1,5 @@
 import pytest
+from playwright.sync_api import Error as PlaywrightError
 from playwright.sync_api import expect
 
 from StaleElementPage import StaleElementPage
@@ -69,7 +70,7 @@ def test_leer_texto_de_un_handle_obsoleto_no_falla_pero_clickearlo_si(
     # click() en cambio necesita que el elemento esté realmente en la
     # página (visible, estable, dentro del viewport) para poder clickearlo
     # de verdad, y ahí sí se nota que el nodo quedó obsoleto.
-    with pytest.raises(Exception, match="not attached to the DOM"):
+    with pytest.raises(PlaywrightError, match="not attached to the DOM"):
         handle.click(timeout=2000)
 
 

@@ -4668,6 +4668,49 @@ justificar sumar una herramienta más al pipeline, a diferencia de cada bandera 
 corriendo para siempre. Queda anotado como candidato para revisar si en algún
 momento se vuelve a correr `ruff --select B017` contra el resto de las carpetas.
 
+**El resto de los `pytest.raises(Exception, match=...)` y `except Exception` que la
+entrada anterior dejó anotados: catorce casos más, en diez archivos.** La entrada
+anterior angostó cuatro `pytest.raises(Exception)` sin `match` -- los únicos que
+`ruff --select B017` puede ver, porque esa regla de `flake8-bugbear` deja de marcar
+la excepción amplia en cuanto el assert lleva un `match`, aunque el tipo real siga
+sin acotarse -- y quedó anotado revisar el resto a mano. Grep sobre las nueve
+carpetas con código propio (fuera de `IspbossTest` y `practica`) encontró catorce
+casos más, repartidos en diez archivos de `DesafiosPlaywright` y
+`UiTestingPlaygroundTest`, con la misma forma de fondo: diez
+`pytest.raises(Exception, match="Timeout")` alrededor de un `.click()`/`.fill()` con
+timeout corto contra un control bloqueado, y cuatro más -- dos
+`pytest.raises(Exception, match=...)` y dos `except Exception as error:` -- alrededor
+de un selector inválido, un elemento obsoleto tras reconstruir una lista, y un
+`contenteditable` al que se lo trata como si tuviera `.value`. El `match` ya reduce
+el riesgo práctico (una excepción sin relación necesitaría además coincidir con el
+texto exacto), pero no evita que `ruff` deje de ver el problema, ni deja en el tipo
+lo que cada test ya sabe por el mensaje que espera.
+
+Confirmado con `reveal_type` más una prueba directa, igual que la entrada anterior:
+los diez casos de "Timeout" lanzan `playwright.sync_api.TimeoutError`; los otros
+cuatro lanzan `playwright.sync_api.Error`, su clase base, no una subclase más
+específica -- una falla de selector, un nodo desconectado del DOM o un
+`contenteditable` sin `.value` no recorren el mismo camino que un timeout de
+actionability, así que agruparlos bajo un único tipo hubiera sido tan impreciso como
+no tiparlos. Se angostaron los diez primeros a `pytest.raises(PlaywrightTimeoutError)`
+sin `match` (mismo alias que ayer, `from playwright.sync_api import TimeoutError as
+PlaywrightTimeoutError`) y los otros cuatro a `PlaywrightError` --
+`pytest.raises(PlaywrightError, match=...)` o `except PlaywrightError as error:`
+(`from playwright.sync_api import Error as PlaywrightError`) -- conservando el
+`match` en estos últimos porque `Error` sigue agrupando formas de fallo bien
+distintas entre sí.
+
+Las dos suites completas se corrieron de punta a punta en verde --
+`UiTestingPlaygroundTest` (155 tests) y `DesafiosPlaywright` (474 tests) -- más los
+diez archivos tocados corridos aparte dos veces más cada uno, sin un solo fallo en
+ninguna corrida: ninguno de los fallos ya conocidos y anotados en entradas
+anteriores (`browser_permissions`, `chat`, `floating_menu`, `forgot_password`,
+`digest_auth`) apareció esta vez. `mypy` (el conjunto completo de `--strict` que ya
+corre en CI) y `pyflakes` sobre las dos carpetas, limpios. `ruff --select B017`
+vuelve a dar limpio sobre las nueve carpetas, igual que antes de este cambio -- la
+regla nunca iba a marcar estos catorce casos porque todos llevaban `match`, así que
+quedó confirmado a mano en vez de con la herramienta.
+
 ## Instalación
 
 ```bash
