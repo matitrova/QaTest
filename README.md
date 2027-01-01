@@ -3,7 +3,7 @@
 [![Tests](https://github.com/matitrova/QaTest/actions/workflows/tests.yml/badge.svg)](https://github.com/matitrova/QaTest/actions/workflows/tests.yml)
 
 Automatización de pruebas con **Python, Pytest y Playwright**, sobre interfaces web y
-APIs REST. **860 casos de prueba** organizados con el patrón **Page Object Model**, que
+APIs REST. **864 casos de prueba** organizados con el patrón **Page Object Model**, que
 corren en integración continua con **GitHub Actions** en cada push.
 
 Incluye automatización sobre **ISPBoss**, un sistema real de gestión y facturación para
@@ -19,7 +19,7 @@ proveedores de internet en el que trabajé cuatro años como responsable de cali
 | [`TestX`](TestX) | SauceDemo (e-commerce) | 45 | UI |
 | [`ReqResTest`](ReqResTest) | API de ReqRes | 36 | API |
 | [`RestfulBookerTest`](RestfulBookerTest) | API de Restful Booker, con autenticación | 32 | API |
-| [`ApiTest`](ApiTest) | API de JSONPlaceholder | 83 | API |
+| [`ApiTest`](ApiTest) | API de JSONPlaceholder | 87 | API |
 | [`postman/`](postman) | API de Restful Booker, en Postman + Newman | 22 | API |
 | [`practica/`](practica) | Ejercicios de Python y repaso de Playwright | 10 | Práctica |
 
@@ -2334,7 +2334,12 @@ fixture y se envía en la cookie de las operaciones que lo requieren.
   un cuerpo vacío (`{}`) en vez de una estructura de error, y que el `POST /posts`
   de creación devuelva siempre el mismo `id` fijo sin importar el contenido
   enviado, más dos tests que confirman que el esquema rechaza un documento
-  inválido, mismo patrón que ya usan ReqRes y Restful Booker
+  inválido, mismo patrón que ya usan ReqRes y Restful Booker. Extendido a los dos
+  recursos que se habían quedado sin su propio contrato (`/albums` y `/photos`, que
+  `test_albums.py` y `test_photos.py` solo comparaban contra un dict literal): un
+  álbum y una foto individual contra `SCHEMA_ALBUM` y `SCHEMA_PHOTO`, más dos tests
+  que confirman que cada esquema rechaza un documento inválido (`userId` como string
+  en el álbum, una foto sin `url`)
 - Recurso `/todos` de JSONPlaceholder: una tarea individual y su contrato de schema,
   un id inexistente con el mismo 404 de cuerpo vacío que `/users` y `/posts`, el
   filtro por `userId` (incluido un usuario que no existe, 200 con lista vacía), el
@@ -4710,6 +4715,31 @@ corre en CI) y `pyflakes` sobre las dos carpetas, limpios. `ruff --select B017`
 vuelve a dar limpio sobre las nueve carpetas, igual que antes de este cambio -- la
 regla nunca iba a marcar estos catorce casos porque todos llevaban `match`, así que
 quedó confirmado a mano en vez de con la herramienta.
+
+**`ApiTest/test_contrato_schema.py`: `/albums` y `/photos`, los dos únicos recursos de
+JSONPlaceholder sin su propio contrato de schema.** Pool de las cuatro fuentes
+confirmado agotado de nuevo contra los sitios reales (`the-internet.herokuapp.com`
+repasado contra sus 73 casos listados en el menú más los 3 que quedan fuera de él
+(`basic_auth`, `digest_auth`, `2fa`), `uitestingplayground.com` contra sus 29, los
+seis usuarios de SauceDemo, y ReqRes/Restful Booker/JSONPlaceholder contra paginación,
+filtros y contratos: ningún caso real sin cubrir). De los seis recursos de
+JSONPlaceholder, `test_contrato_schema.py` ya tenía esquema para `/users`, `/posts`,
+`/todos` y `/comments`, pero no para `/albums` ni `/photos` -- sus propios archivos
+(`test_albums.py`, `test_photos.py`) verifican el JSON de un recurso individual
+comparándolo entero contra un dict literal, que prueba ese id puntual pero no deja
+una forma reusable para validar cualquier otra respuesta del mismo recurso.
+
+Se agregaron `SCHEMA_ALBUM` (`userId`, `id`, `title`) y `SCHEMA_PHOTO` (`albumId`,
+`id`, `title`, `url`, `thumbnailUrl`), verificados contra `GET /albums/1` y
+`GET /photos/1` reales antes de escribirlos, y cuatro tests: uno de contrato por
+recurso (`test_album_individual_cumple_el_contrato`,
+`test_foto_individual_cumple_el_contrato`) y uno que confirma que cada esquema
+rechaza un documento inválido -- `userId` como string en el álbum, mismo caso que ya
+prueba `SCHEMA_USUARIO`, y una foto sin el campo `url`, mismo patrón que el "avatar
+sin url" de ReqRes -- para no confiar en un esquema que por error aceptara cualquier
+cosa. Los 14 tests de `test_contrato_schema.py` y la carpeta completa de `ApiTest`
+(87 tests) corrieron tres veces seguidas en verde. `mypy` (el conjunto completo de
+`--strict` que ya corre en CI) y `pyflakes` sobre la carpeta, limpios.
 
 ## Instalación
 

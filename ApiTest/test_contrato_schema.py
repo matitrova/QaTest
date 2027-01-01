@@ -84,6 +84,28 @@ SCHEMA_COMMENT = {
     },
 }
 
+SCHEMA_ALBUM = {
+    "type": "object",
+    "required": ["userId", "id", "title"],
+    "properties": {
+        "userId": {"type": "integer"},
+        "id": {"type": "integer"},
+        "title": {"type": "string", "minLength": 1},
+    },
+}
+
+SCHEMA_PHOTO = {
+    "type": "object",
+    "required": ["albumId", "id", "title", "url", "thumbnailUrl"],
+    "properties": {
+        "albumId": {"type": "integer"},
+        "id": {"type": "integer"},
+        "title": {"type": "string", "minLength": 1},
+        "url": {"type": "string", "minLength": 1},
+        "thumbnailUrl": {"type": "string", "minLength": 1},
+    },
+}
+
 
 def test_usuario_individual_cumple_el_contrato(session: requests.Session) -> None:
     respuesta = session.get(f"{BASE_URL}/users/2")
@@ -107,6 +129,37 @@ def test_comentario_individual_cumple_el_contrato(session: requests.Session) -> 
     respuesta = session.get(f"{BASE_URL}/comments/1")
     assert respuesta.status_code == 200
     jsonschema.validate(respuesta.json(), SCHEMA_COMMENT)
+
+
+def test_album_individual_cumple_el_contrato(session: requests.Session) -> None:
+    # /albums y /photos eran los dos únicos recursos de los seis que
+    # test_albums.py y test_photos.py ya prueban pero que nunca habían
+    # entrado a este archivo: sus tests existentes verifican el JSON
+    # completo a mano (== un dict literal), no la forma general del
+    # contrato contra cualquier id.
+    respuesta = session.get(f"{BASE_URL}/albums/1")
+    assert respuesta.status_code == 200
+    jsonschema.validate(respuesta.json(), SCHEMA_ALBUM)
+
+
+def test_foto_individual_cumple_el_contrato(session: requests.Session) -> None:
+    respuesta = session.get(f"{BASE_URL}/photos/1")
+    assert respuesta.status_code == 200
+    jsonschema.validate(respuesta.json(), SCHEMA_PHOTO)
+
+
+def test_el_esquema_de_album_rechaza_userid_como_string(session: requests.Session) -> None:
+    album_con_userid_invalido = dict(session.get(f"{BASE_URL}/albums/1").json())
+    album_con_userid_invalido["userId"] = str(album_con_userid_invalido["userId"])
+    with pytest.raises(jsonschema.exceptions.ValidationError):
+        jsonschema.validate(album_con_userid_invalido, SCHEMA_ALBUM)
+
+
+def test_el_esquema_de_foto_rechaza_una_foto_sin_url(session: requests.Session) -> None:
+    foto_sin_url = dict(session.get(f"{BASE_URL}/photos/1").json())
+    del foto_sin_url["url"]
+    with pytest.raises(jsonschema.exceptions.ValidationError):
+        jsonschema.validate(foto_sin_url, SCHEMA_PHOTO)
 
 
 def test_el_esquema_de_comentario_rechaza_un_email_invalido() -> None:
